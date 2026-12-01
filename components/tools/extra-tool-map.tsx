@@ -38,6 +38,9 @@ const ShortsSafeZoneCheckerTool = dynamic(() => import("./ShortsSafeZoneCheckerT
 const LinkedInPostFormatterTool = dynamic(() => import("./LinkedInPostFormatterTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const TeleprompterTool = dynamic(() => import("./TeleprompterTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -50,4 +53,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "whatsapp-link-generator": WhatsAppLinkGeneratorTool,
   "shorts-tiktok-safe-zone-checker": ShortsSafeZoneCheckerTool,
   "linkedin-post-formatter": LinkedInPostFormatterTool,
+  "online-teleprompter": TeleprompterTool,
 };

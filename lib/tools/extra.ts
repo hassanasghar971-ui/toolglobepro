@@ -8,6 +8,7 @@ import textFileSplitterTool from "./text-file-splitter";
 import whatsappLinkGeneratorTool from "./whatsapp-link-generator";
 import shortsTiktokSafeZoneCheckerTool from "./shorts-tiktok-safe-zone-checker";
 import linkedinPostFormatterTool from "./linkedin-post-formatter";
+import onlineTeleprompterTool from "./online-teleprompter";
 
 export const EXTRA_TOOLS = [
   percentageCalculatorTool,
@@ -20,4 +21,5 @@ export const EXTRA_TOOLS = [
   whatsappLinkGeneratorTool,
   shortsTiktokSafeZoneCheckerTool,
   linkedinPostFormatterTool,
+  onlineTeleprompterTool,
 ];

@@ -7,40 +7,65 @@ function ExtraSkeleton() {
   return <div className="card animate-pulse" style={{ minHeight: 240 }} aria-busy="true" />;
 }
 
-const PercentageCalculatorTool = dynamic(() => import("./PercentageCalculatorTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const PomodoroTimerTool = dynamic(() => import("./PomodoroTimerTool"), {
-  loading: () => <ExtraSkeleton />,
-});
+const PercentageCalculatorTool = dynamic(
+  () => import("./PercentageCalculatorTool"),
+  { loading: () => <ExtraSkeleton /> },
+);
+
+const PomodoroTimerTool = dynamic(
+  () => import("./PomodoroTimerTool"),
+  { loading: () => <ExtraSkeleton /> },
+);
+
 const SocialMediaCharacterCounterTool = dynamic(
   () => import("./SocialMediaCharacterCounterTool"),
   { loading: () => <ExtraSkeleton /> },
 );
-const EmiCalculatorTool = dynamic(() => import("./EmiCalculatorTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const MetaTagGeneratorTool = dynamic(() => import("./MetaTagGeneratorTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const BrowserInfoTool = dynamic(() => import("./BrowserInfoTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const TextFileSplitterTool = dynamic(() => import("./TextFileSplitterTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const WhatsAppLinkGeneratorTool = dynamic(() => import("./WhatsAppLinkGeneratorTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const ShortsSafeZoneCheckerTool = dynamic(() => import("./ShortsSafeZoneCheckerTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const LinkedInPostFormatterTool = dynamic(() => import("./LinkedInPostFormatterTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const TeleprompterTool = dynamic(() => import("./TeleprompterTool"), {
-  loading: () => <ExtraSkeleton />,
-});
+
+const EmiCalculatorTool = dynamic(
+  () => import("./EmiCalculatorTool"),
+  { loading: () => <ExtraSkeleton /> },
+);
+
+const MetaTagGeneratorTool = dynamic(
+  () => import("./MetaTagGeneratorTool"),
+  { loading: () => <ExtraSkeleton /> },
+);
+
+const BrowserInfoTool = dynamic(
+  () => import("./BrowserInfoTool"),
+  { loading: () => <ExtraSkeleton /> },
+);
+
+const TextFileSplitterTool = dynamic(
+  () => import("./TextFileSplitterTool"),
+  { loading: () => <ExtraSkeleton /> },
+);
+
+const WhatsAppLinkGeneratorTool = dynamic(
+  () => import("./WhatsAppLinkGeneratorTool"),
+  { loading: () => <ExtraSkeleton /> },
+);
+
+const ShortsSafeZoneCheckerTool = dynamic(
+  () => import("./ShortsSafeZoneCheckerTool"),
+  { loading: () => <ExtraSkeleton /> },
+);
+
+const LinkedInPostFormatterTool = dynamic(
+  () => import("./LinkedInPostFormatterTool"),
+  { loading: () => <ExtraSkeleton /> },
+);
+
+const TeleprompterTool = dynamic(
+  () => import("./TeleprompterTool"),
+  { loading: () => <ExtraSkeleton /> },
+);
+
+const WebpConverterTool = dynamic(
+  () => import("./WebpConverterTool"),
+  { loading: () => <ExtraSkeleton /> },
+);
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -54,4 +79,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "shorts-tiktok-safe-zone-checker": ShortsSafeZoneCheckerTool,
   "linkedin-post-formatter": LinkedInPostFormatterTool,
   "online-teleprompter": TeleprompterTool,
+  "image-to-webp-converter": WebpConverterTool,
 };

@@ -6,6 +6,7 @@ import metaTagGeneratorTool from "./meta-tag-generator";
 import browserInfoTool from "./browser-info";
 import textFileSplitterTool from "./text-file-splitter";
 import whatsappLinkGeneratorTool from "./whatsapp-link-generator";
+import shortsTiktokSafeZoneCheckerTool from "./shorts-tiktok-safe-zone-checker";
 
 export const EXTRA_TOOLS = [
   percentageCalculatorTool,
@@ -16,4 +17,5 @@ export const EXTRA_TOOLS = [
   browserInfoTool,
   textFileSplitterTool,
   whatsappLinkGeneratorTool,
+  shortsTiktokSafeZoneCheckerTool,
 ];

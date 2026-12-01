@@ -32,6 +32,9 @@ const TextFileSplitterTool = dynamic(() => import("./TextFileSplitterTool"), {
 const WhatsAppLinkGeneratorTool = dynamic(() => import("./WhatsAppLinkGeneratorTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const ShortsSafeZoneCheckerTool = dynamic(() => import("./ShortsSafeZoneCheckerTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -42,4 +45,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "browser-info": BrowserInfoTool,
   "text-file-splitter": TextFileSplitterTool,
   "whatsapp-link-generator": WhatsAppLinkGeneratorTool,
+  "shorts-tiktok-safe-zone-checker": ShortsSafeZoneCheckerTool,
 };

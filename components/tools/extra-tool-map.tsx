@@ -35,6 +35,9 @@ const WhatsAppLinkGeneratorTool = dynamic(() => import("./WhatsAppLinkGeneratorT
 const ShortsSafeZoneCheckerTool = dynamic(() => import("./ShortsSafeZoneCheckerTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const LinkedInPostFormatterTool = dynamic(() => import("./LinkedInPostFormatterTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -46,4 +49,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "text-file-splitter": TextFileSplitterTool,
   "whatsapp-link-generator": WhatsAppLinkGeneratorTool,
   "shorts-tiktok-safe-zone-checker": ShortsSafeZoneCheckerTool,
+  "linkedin-post-formatter": LinkedInPostFormatterTool,
 };

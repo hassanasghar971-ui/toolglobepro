@@ -13,10 +13,9 @@ const PercentageCalculatorTool = dynamic(() => import("./PercentageCalculatorToo
 const PomodoroTimerTool = dynamic(() => import("./PomodoroTimerTool"), {
   loading: () => <ExtraSkeleton />,
 });
-const SocialMediaCharacterCounterTool = dynamic(
-  () => import("./SocialMediaCharacterCounterTool"),
-  { loading: () => <ExtraSkeleton /> },
-);
+const SocialMediaCharacterCounterTool = dynamic(() => import("./SocialMediaCharacterCounterTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 const EmiCalculatorTool = dynamic(() => import("./EmiCalculatorTool"), {
   loading: () => <ExtraSkeleton />,
 });
@@ -65,6 +64,9 @@ const SubnetCalculatorTool = dynamic(() => import("./SubnetCalculatorTool"), {
 const TextBinaryConverterTool = dynamic(() => import("./TextBinaryConverterTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const TextRedactorTool = dynamic(() => import("./TextRedactorTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -86,4 +88,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "color-contrast-checker": ContrastCheckerTool,
   "ip-subnet-calculator": SubnetCalculatorTool,
   "text-to-binary-converter": TextBinaryConverterTool,
+  "text-redactor": TextRedactorTool,
 };

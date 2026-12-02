@@ -72,6 +72,16 @@ const CaptionLineBreakTool = dynamic(
   { loading: () => <ExtraSkeleton /> },
 );
 
+const JsonToCsvTool = dynamic(
+  () => import("./JsonToCsvTool"),
+  { loading: () => <ExtraSkeleton /> },
+);
+
+const AgeCalculatorTool = dynamic(
+  () => import("./AgeCalculatorTool"),
+  { loading: () => <ExtraSkeleton /> },
+);
+
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
   "pomodoro-timer": PomodoroTimerTool,
@@ -86,4 +96,6 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "online-teleprompter": TeleprompterTool,
   "image-to-webp-converter": WebpConverterTool,
   "instagram-caption-line-break-generator": CaptionLineBreakTool,
+  "json-to-csv-converter": JsonToCsvTool,
+  "age-calculator": AgeCalculatorTool,
 };

@@ -14,6 +14,7 @@ import instagramCaptionLineBreakGeneratorTool from "./instagram-caption-line-bre
 import jsonToCsvConverterTool from "./json-to-csv-converter";
 import ageCalculatorTool from "./age-calculator";
 import utmLinkBuilderTool from "./utm-link-builder";
+import colorContrastCheckerTool from "./color-contrast-checker";
 
 export const EXTRA_TOOLS = [
   percentageCalculatorTool,
@@ -32,4 +33,5 @@ export const EXTRA_TOOLS = [
   jsonToCsvConverterTool,
   ageCalculatorTool,
   utmLinkBuilderTool,
+  colorContrastCheckerTool,
 ];

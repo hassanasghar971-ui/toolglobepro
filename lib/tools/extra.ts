@@ -16,6 +16,7 @@ import ageCalculatorTool from "./age-calculator";
 import utmLinkBuilderTool from "./utm-link-builder";
 import colorContrastCheckerTool from "./color-contrast-checker";
 import ipSubnetCalculatorTool from "./ip-subnet-calculator";
+import textToBinaryConverterTool from "./text-to-binary-converter";
 
 export const EXTRA_TOOLS = [
   percentageCalculatorTool,
@@ -36,4 +37,5 @@ export const EXTRA_TOOLS = [
   utmLinkBuilderTool,
   colorContrastCheckerTool,
   ipSubnetCalculatorTool,
+  textToBinaryConverterTool,
 ];

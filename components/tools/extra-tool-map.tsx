@@ -67,6 +67,9 @@ const TextBinaryConverterTool = dynamic(() => import("./TextBinaryConverterTool"
 const TextRedactorTool = dynamic(() => import("./TextRedactorTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const CompoundInterestTool = dynamic(() => import("./CompoundInterestTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -89,4 +92,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "ip-subnet-calculator": SubnetCalculatorTool,
   "text-to-binary-converter": TextBinaryConverterTool,
   "text-redactor": TextRedactorTool,
+  "compound-interest-calculator": CompoundInterestTool,
 };

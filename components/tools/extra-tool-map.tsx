@@ -67,6 +67,11 @@ const WebpConverterTool = dynamic(
   { loading: () => <ExtraSkeleton /> },
 );
 
+const CaptionLineBreakTool = dynamic(
+  () => import("./CaptionLineBreakTool"),
+  { loading: () => <ExtraSkeleton /> },
+);
+
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
   "pomodoro-timer": PomodoroTimerTool,
@@ -80,4 +85,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "linkedin-post-formatter": LinkedInPostFormatterTool,
   "online-teleprompter": TeleprompterTool,
   "image-to-webp-converter": WebpConverterTool,
+  "instagram-caption-line-break-generator": CaptionLineBreakTool,
 };

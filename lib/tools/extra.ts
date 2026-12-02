@@ -13,6 +13,7 @@ import imageToWebpConverterTool from "./image-to-webp-converter";
 import instagramCaptionLineBreakGeneratorTool from "./instagram-caption-line-break-generator";
 import jsonToCsvConverterTool from "./json-to-csv-converter";
 import ageCalculatorTool from "./age-calculator";
+import utmLinkBuilderTool from "./utm-link-builder";
 
 export const EXTRA_TOOLS = [
   percentageCalculatorTool,
@@ -30,4 +31,5 @@ export const EXTRA_TOOLS = [
   instagramCaptionLineBreakGeneratorTool,
   jsonToCsvConverterTool,
   ageCalculatorTool,
+  utmLinkBuilderTool,
 ];

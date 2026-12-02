@@ -19,6 +19,7 @@ import ipSubnetCalculatorTool from "./ip-subnet-calculator";
 import textToBinaryConverterTool from "./text-to-binary-converter";
 import textRedactorTool from "./text-redactor";
 import compoundInterestCalculatorTool from "./compound-interest-calculator";
+import cookingMeasurementConverterTool from "./cooking-measurement-converter";
 
 export const EXTRA_TOOLS = [
   percentageCalculatorTool,
@@ -42,4 +43,5 @@ export const EXTRA_TOOLS = [
   textToBinaryConverterTool,
   textRedactorTool,
   compoundInterestCalculatorTool,
+  cookingMeasurementConverterTool,
 ];

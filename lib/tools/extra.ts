@@ -15,6 +15,7 @@ import jsonToCsvConverterTool from "./json-to-csv-converter";
 import ageCalculatorTool from "./age-calculator";
 import utmLinkBuilderTool from "./utm-link-builder";
 import colorContrastCheckerTool from "./color-contrast-checker";
+import ipSubnetCalculatorTool from "./ip-subnet-calculator";
 
 export const EXTRA_TOOLS = [
   percentageCalculatorTool,
@@ -34,4 +35,5 @@ export const EXTRA_TOOLS = [
   ageCalculatorTool,
   utmLinkBuilderTool,
   colorContrastCheckerTool,
+  ipSubnetCalculatorTool,
 ];

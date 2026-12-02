@@ -18,6 +18,7 @@ import colorContrastCheckerTool from "./color-contrast-checker";
 import ipSubnetCalculatorTool from "./ip-subnet-calculator";
 import textToBinaryConverterTool from "./text-to-binary-converter";
 import textRedactorTool from "./text-redactor";
+import compoundInterestCalculatorTool from "./compound-interest-calculator";
 
 export const EXTRA_TOOLS = [
   percentageCalculatorTool,
@@ -40,4 +41,5 @@ export const EXTRA_TOOLS = [
   ipSubnetCalculatorTool,
   textToBinaryConverterTool,
   textRedactorTool,
+  compoundInterestCalculatorTool,
 ];

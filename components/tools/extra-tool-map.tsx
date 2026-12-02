@@ -62,6 +62,9 @@ const ContrastCheckerTool = dynamic(() => import("./ContrastCheckerTool"), {
 const SubnetCalculatorTool = dynamic(() => import("./SubnetCalculatorTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const TextBinaryConverterTool = dynamic(() => import("./TextBinaryConverterTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -82,4 +85,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "utm-link-builder": UtmBuilderTool,
   "color-contrast-checker": ContrastCheckerTool,
   "ip-subnet-calculator": SubnetCalculatorTool,
+  "text-to-binary-converter": TextBinaryConverterTool,
 };

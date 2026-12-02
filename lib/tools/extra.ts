@@ -22,6 +22,7 @@ import compoundInterestCalculatorTool from "./compound-interest-calculator";
 import cookingMeasurementConverterTool from "./cooking-measurement-converter";
 import randomNamePickerTool from "./random-name-picker";
 import jwtDecoderTool from "./jwt-decoder";
+import readabilityScoreCheckerTool from "./readability-score-checker";
 
 export const EXTRA_TOOLS = [
   percentageCalculatorTool,
@@ -48,4 +49,5 @@ export const EXTRA_TOOLS = [
   cookingMeasurementConverterTool,
   randomNamePickerTool,
   jwtDecoderTool,
+  readabilityScoreCheckerTool,
 ];

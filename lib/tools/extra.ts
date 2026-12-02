@@ -20,6 +20,7 @@ import textToBinaryConverterTool from "./text-to-binary-converter";
 import textRedactorTool from "./text-redactor";
 import compoundInterestCalculatorTool from "./compound-interest-calculator";
 import cookingMeasurementConverterTool from "./cooking-measurement-converter";
+import randomNamePickerTool from "./random-name-picker";
 
 export const EXTRA_TOOLS = [
   percentageCalculatorTool,
@@ -44,4 +45,5 @@ export const EXTRA_TOOLS = [
   textRedactorTool,
   compoundInterestCalculatorTool,
   cookingMeasurementConverterTool,
+  randomNamePickerTool,
 ];

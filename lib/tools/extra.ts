@@ -11,6 +11,8 @@ import linkedinPostFormatterTool from "./linkedin-post-formatter";
 import onlineTeleprompterTool from "./online-teleprompter";
 import imageToWebpConverterTool from "./image-to-webp-converter";
 import instagramCaptionLineBreakGeneratorTool from "./instagram-caption-line-break-generator";
+import jsonToCsvConverterTool from "./json-to-csv-converter";
+import ageCalculatorTool from "./age-calculator";
 
 export const EXTRA_TOOLS = [
   percentageCalculatorTool,
@@ -26,4 +28,6 @@ export const EXTRA_TOOLS = [
   onlineTeleprompterTool,
   imageToWebpConverterTool,
   instagramCaptionLineBreakGeneratorTool,
+  jsonToCsvConverterTool,
+  ageCalculatorTool,
 ];

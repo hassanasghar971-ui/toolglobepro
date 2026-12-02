@@ -59,6 +59,9 @@ const UtmBuilderTool = dynamic(() => import("./UtmBuilderTool"), {
 const ContrastCheckerTool = dynamic(() => import("./ContrastCheckerTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const SubnetCalculatorTool = dynamic(() => import("./SubnetCalculatorTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -78,4 +81,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "age-calculator": AgeCalculatorTool,
   "utm-link-builder": UtmBuilderTool,
   "color-contrast-checker": ContrastCheckerTool,
+  "ip-subnet-calculator": SubnetCalculatorTool,
 };

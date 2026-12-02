@@ -70,6 +70,9 @@ const TextRedactorTool = dynamic(() => import("./TextRedactorTool"), {
 const CompoundInterestTool = dynamic(() => import("./CompoundInterestTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const CookingConverterTool = dynamic(() => import("./CookingConverterTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -93,4 +96,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "text-to-binary-converter": TextBinaryConverterTool,
   "text-redactor": TextRedactorTool,
   "compound-interest-calculator": CompoundInterestTool,
+  "cooking-measurement-converter": CookingConverterTool,
 };

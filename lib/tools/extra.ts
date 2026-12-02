@@ -10,6 +10,7 @@ import shortsTiktokSafeZoneCheckerTool from "./shorts-tiktok-safe-zone-checker";
 import linkedinPostFormatterTool from "./linkedin-post-formatter";
 import onlineTeleprompterTool from "./online-teleprompter";
 import imageToWebpConverterTool from "./image-to-webp-converter";
+import instagramCaptionLineBreakGeneratorTool from "./instagram-caption-line-break-generator";
 
 export const EXTRA_TOOLS = [
   percentageCalculatorTool,
@@ -24,4 +25,5 @@ export const EXTRA_TOOLS = [
   linkedinPostFormatterTool,
   onlineTeleprompterTool,
   imageToWebpConverterTool,
+  instagramCaptionLineBreakGeneratorTool,
 ];

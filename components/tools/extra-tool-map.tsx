@@ -56,6 +56,9 @@ const AgeCalculatorTool = dynamic(() => import("./AgeCalculatorTool"), {
 const UtmBuilderTool = dynamic(() => import("./UtmBuilderTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const ContrastCheckerTool = dynamic(() => import("./ContrastCheckerTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -74,4 +77,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "json-to-csv-converter": JsonToCsvTool,
   "age-calculator": AgeCalculatorTool,
   "utm-link-builder": UtmBuilderTool,
+  "color-contrast-checker": ContrastCheckerTool,
 };

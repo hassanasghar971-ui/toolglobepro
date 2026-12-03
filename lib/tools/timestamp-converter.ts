@@ -4,7 +4,7 @@ export const timestampConverterTool: Tool = {
   slug: "timestamp-converter",
   name: "Timestamp Converter",
   description:
-    "Convert Unix timestamps to readable dates and dates back to Unix time, with time zones, a live clock and batch conversion.",
+    "Turn Unix timestamps into readable dates and dates back into Unix time, with time zones, a live clock and batch conversion.",
   category: "developer-tools",
   icon: "clock",
   keywords: [
@@ -18,10 +18,14 @@ export const timestampConverterTool: Tool = {
     "iso 8601 converter",
     "time zone converter",
     "current unix time",
+    "convert 13 digit timestamp to date",
+    "milliseconds to date online",
+    "epoch to iso 8601 converter",
+    "batch convert unix timestamps",
   ],
-  seoTitle: "Timestamp Converter – Unix Time to Date & Back",
+  seoTitle: "Free Unix Timestamp Converter Online",
   seoDescription:
-    "Free Unix timestamp converter. Turn epoch seconds or milliseconds into dates in any time zone, convert dates to timestamps and batch convert lists.",
+    "Free online Unix timestamp converter, no sign-up. Turn epoch seconds or milliseconds into dates in any time zone. Batch mode, runs in your browser.",
   related: ["unit-converter", "json-formatter", "base64-converter"],
   article: [
     {
@@ -83,6 +87,16 @@ export const timestampConverterTool: Tool = {
       question: "Is my data uploaded anywhere?",
       answer:
         "No. Every conversion runs in your browser using built-in JavaScript date and Intl features. Nothing you type is sent to a server or stored.",
+    },
+    {
+      question: "How do I convert a 13-digit timestamp to a date?",
+      answer:
+        "A 13-digit number is Unix time in milliseconds. Paste it into the converter and auto-detect picks milliseconds for you, then shows the date in ISO 8601 and in the time zone you choose. If the result looks wrong, switch the unit by hand.",
+    },
+    {
+      question: "How do I find the current Unix timestamp?",
+      answer:
+        "The live clock at the top of the converter shows the current time as Unix seconds and milliseconds. Copy it from there whenever you need a fresh value for a log entry, a test or a script.",
     },
   ],
 };

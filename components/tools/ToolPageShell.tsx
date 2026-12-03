@@ -35,6 +35,9 @@ export default function ToolPageShell({ tool, children }: { tool: ToolDefinition
             <Icon name="check" size={14} /> Free forever
           </li>
           <li className="chip">
+            <Icon name="check" size={14} /> No sign-up
+          </li>
+          <li className="chip">
             <Icon name="lock" size={14} /> Runs in your browser
           </li>
           {tool.maxFileMB ? (

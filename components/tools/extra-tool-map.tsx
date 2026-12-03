@@ -88,6 +88,9 @@ const FileMergerTool = dynamic(() => import("./FileMergerTool"), {
 const SvgConverterTool = dynamic(() => import("./SvgConverterTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const TypingSpeedTool = dynamic(() => import("./TypingSpeedTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -117,4 +120,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "readability-score-checker": ReadabilityCheckerTool,
   "text-csv-file-merger": FileMergerTool,
   "svg-to-png-converter": SvgConverterTool,
+  "typing-speed-test": TypingSpeedTool,
 };

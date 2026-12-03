@@ -23,6 +23,7 @@ import cookingMeasurementConverterTool from "./cooking-measurement-converter";
 import randomNamePickerTool from "./random-name-picker";
 import jwtDecoderTool from "./jwt-decoder";
 import readabilityScoreCheckerTool from "./readability-score-checker";
+import textCsvFileMergerTool from "./text-csv-file-merger";
 import { withSeoOverride } from "./seo-overrides";
 
 const BASE_EXTRA_TOOLS = [
@@ -51,6 +52,7 @@ const BASE_EXTRA_TOOLS = [
   randomNamePickerTool,
   jwtDecoderTool,
   readabilityScoreCheckerTool,
+  textCsvFileMergerTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withSeoOverride(t));

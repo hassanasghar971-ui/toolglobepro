@@ -1,10 +1,11 @@
-import type { Tool } from "@/lib/types";
-
-export const base64ConverterTool: Tool = {
+export const base64ConverterTool = {
   slug: "base64-converter",
   name: "Base64 Encoder & Decoder",
+  h1: "Free Online Base64 Encoder & Decoder",
   description:
     "Encode or decode Base64 for text and files up to 600 MB. UTF-8 safe, URL-safe option, line wrapping and data URIs, all in your browser.",
+  tagline:
+    "Encode or decode text and files to Base64, with UTF-8, URL-safe and data URI options.",
   category: "converters",
   icon: "swap",
   keywords: [
@@ -16,10 +17,29 @@ export const base64ConverterTool: Tool = {
     "base64 data uri",
     "url safe base64",
     "utf-8 base64",
+    "encode image to base64 for html",
+    "base64 to file online",
+    "decode base64 to text utf-8",
   ],
-  seoTitle: "Base64 Encoder & Decoder Online – Text & Large Files (600 MB)",
+  seoTitle: "Free Online Base64 Encoder & Decoder",
   seoDescription:
-    "Free Base64 encoder and decoder that runs in your browser. UTF-8 safe text, files up to 600 MB, URL-safe mode, line wrapping and data URIs. No uploads.",
+    "Free online Base64 encoder and decoder, no sign-up needed. Handles UTF-8 text and files up to 600 MB in your browser. URL-safe mode, nothing is uploaded.",
+  intro:
+    "This free online Base64 encoder and decoder needs no sign-up. Paste text or drop a file of up to 600 MB, and the conversion runs in your browser with UTF-8, URL-safe and data URI options. Nothing is uploaded, and the tool is free forever.",
+  howTo: [
+    "Pick encode or decode, then paste your text or switch to file mode and drop a file (up to 600 MB).",
+    "Set the options you need: URL-safe output, line wrapping at 64 or 76 characters, or a data URI prefix.",
+    "Watch the progress bar on large files. You can cancel at any time.",
+    "Copy the result or download it. If decoded data is not text, download the raw bytes.",
+  ],
+  features: [
+    "UTF-8 safe, so emoji and non-Latin text round-trip correctly",
+    "Files up to 600 MB, processed in a background Web Worker",
+    "URL-safe mode, line wrapping and data URI prefix",
+    "Data URI prefixes are detected and removed when decoding",
+    "Runs in your browser, nothing is uploaded",
+  ],
+  dateModified: "2026-11-27",
   article: [
     {
       heading: "What Base64 does and why it exists",
@@ -87,7 +107,21 @@ export const base64ConverterTool: Tool = {
       answer:
         "No. Base64 is an encoding, not encryption. Anyone can reverse it instantly, so never use it to protect secrets.",
     },
+    {
+      question: "Why is the Base64 output longer than the original?",
+      answer:
+        "Base64 writes every three bytes as four characters, so the output is about 33% larger, and slightly more when line wrapping is on. That is normal and is the price of turning binary data into plain text.",
+    },
+    {
+      question: "How do I turn an image into a Base64 data URI?",
+      answer:
+        "Use file mode, drop the image and switch on the data URI option. The result starts with a prefix such as data:image/png;base64, so you can paste it into an HTML img tag or a CSS background. Large images make very long strings, so keep inline images small.",
+    },
+    {
+      question: "How do I save decoded Base64 as a file?",
+      answer:
+        "Use file mode or the download button after decoding. When the input has a data URI prefix, its MIME type is used to suggest a file extension, so an image saves as an image instead of garbled text.",
+    },
   ],
 };
-
 export default base64ConverterTool;

@@ -4,7 +4,7 @@ export const qrCodeGeneratorTool: Tool = {
   slug: "qr-code-generator",
   name: "QR Code Generator",
   description:
-    "Create free QR codes for links, text, Wi-Fi, contacts, email, SMS and WhatsApp. Choose colours and error correction, then download PNG or SVG.",
+    "Make free QR codes for links, text, Wi-Fi, contacts, email, SMS and WhatsApp. Pick colours and error correction, then download PNG or SVG.",
   category: "developer",
   icon: "qr",
   keywords: [
@@ -16,10 +16,14 @@ export const qrCodeGeneratorTool: Tool = {
     "qr code svg",
     "qr code png download",
     "url to qr code",
+    "wifi qr code generator for guests",
+    "whatsapp chat link qr code",
+    "qr code svg for print",
+    "qr code that never expires",
   ],
-  seoTitle: "Free QR Code Generator – URL, Wi-Fi, vCard, WhatsApp | PNG & SVG",
+  seoTitle: "Free QR Code Generator Online, No Sign-Up",
   seoDescription:
-    "Free QR code generator that runs in your browser. Make QR codes for URLs, Wi-Fi, contacts, email, SMS and WhatsApp with custom colours and download PNG or SVG. No sign-up, no expiry.",
+    "Free online QR code generator, no sign-up. Make QR codes for URLs, Wi-Fi, contacts and WhatsApp, then download PNG or SVG. No watermark, no expiry.",
   article: [
     {
       heading: "What is inside a QR code",
@@ -86,6 +90,16 @@ export const qrCodeGeneratorTool: Tool = {
       question: "How much can a QR code hold?",
       answer:
         "Up to about 2,950 bytes of text, 4,296 alphanumeric characters or 7,089 digits at the lowest correction level. Higher correction levels hold less.",
+    },
+    {
+      question: "How do I make a QR code for my Wi-Fi password?",
+      answer:
+        "Choose the Wi-Fi type, enter your network details and download the code as PNG or SVG. Guests scan it with their phone camera and join without typing the password. Everything is built in your browser, so the password is not sent anywhere.",
+    },
+    {
+      question: "Do these QR codes expire or track scans?",
+      answer:
+        "No. They are static codes that hold your content directly, so there is no redirect, no scan counting and nothing to switch off. The flip side is that you cannot change the destination after printing, so check the link first.",
     },
   ],
 };

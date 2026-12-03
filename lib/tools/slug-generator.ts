@@ -1,11 +1,12 @@
-import type { Tool } from "@/lib/types";
-
-export const slugGeneratorTool: Tool = {
+export const slugGeneratorTool = {
   slug: "slug-generator",
   name: "URL Slug Generator",
+  h1: "Free URL Slug Generator: Clean, SEO-Friendly Slugs",
+  tagline:
+    "Turn any title into a clean URL slug, with accents, umlauts and other alphabets handled.",
   description:
     "Turn any title into a clean, SEO-friendly URL slug. Handles accents, German umlauts, Cyrillic, Greek and Arabic, with bulk mode and CSV export.",
-  category: "developer",
+  category: "seo-tools",
   icon: "link",
   keywords: [
     "slug generator",
@@ -16,10 +17,31 @@ export const slugGeneratorTool: Tool = {
     "permalink generator",
     "transliterate to ascii",
     "bulk slug generator",
+    "slug generator with umlauts",
   ],
-  seoTitle: "URL Slug Generator – SEO-Friendly Slugs, Bulk & Multilingual",
+  seoTitle: "Free URL Slug Generator Online, No Sign-Up",
   seoDescription:
-    "Free URL slug generator that runs in your browser. Converts titles to clean slugs, transliterates accents, Cyrillic, Greek and Arabic, trims length and works in bulk with CSV export.",
+    "Free online URL slug generator, no sign-up needed. Turn titles into clean slugs, fix accents and umlauts, or bulk-convert a list. Runs in your browser.",
+  intro:
+    "Free forever, and no sign-up. Paste a title and the slug updates as you type: lowercase, no stray punctuation, accents and other alphabets converted to plain letters. Choose a hyphen, underscore or dot, set a length limit, drop stop words, or switch to bulk mode to turn a whole list of titles into slugs and download them as text or CSV. Your titles stay in your browser and are never uploaded.",
+  howTo: [
+    "Paste or type your title. The slug appears instantly below it.",
+    "Pick a separator: a hyphen for web pages, or an underscore or dot for file names and code.",
+    "Set the options you need: ASCII transliteration, German umlauts as ae, oe and ue, a length limit, and optional stop word removal.",
+    "Copy the slug and use it as the last part of your URL.",
+    "For many titles, switch to bulk mode, paste one title per line or drop a .txt or .csv file, and copy or download the results.",
+  ],
+  features: [
+    "Hyphen, underscore or dot separators",
+    "Accents, German umlauts, Cyrillic, Greek and Arabic converted to ASCII",
+    "Length limit that cuts at a word boundary",
+    "Optional English stop word removal",
+    "Bulk mode with unique numbering for duplicates",
+    "Copy, or download as .txt or a title-and-slug CSV",
+  ],
+  maxFileMB: 5,
+  related: ["meta-tag-generator", "utm-link-builder", "case-converter"],
+  dateModified: "2026-11-27",
   article: [
     {
       heading: "What a URL slug is and why it matters",
@@ -71,12 +93,12 @@ export const slugGeneratorTool: Tool = {
     {
       question: "Why did some characters disappear from my slug?",
       answer:
-        "Characters with no Latin equivalent, such as Chinese, Japanese, Korean or emoji, cannot be transliterated to ASCII. The tool lists the dropped characters. Turn off “Transliterate to ASCII” if you want to keep them.",
+        "Characters with no Latin equivalent, such as Chinese, Japanese, Korean or emoji, cannot be transliterated to ASCII. The tool lists the dropped characters. Turn off 'Transliterate to ASCII' if you want to keep them.",
     },
     {
       question: "Should I remove stop words from my slugs?",
       answer:
-        "It is optional. Shorter slugs are easier to read and share, but removing words like “the” or “of” can change the meaning of a phrase, so check the result. Slugs with a few clear keywords usually work best.",
+        "It is optional. Shorter slugs are easier to read and share, but removing words like 'the' or 'of' can change the meaning of a phrase, so check the result. Slugs with a few clear keywords usually work best.",
     },
     {
       question: "How long should a slug be?",
@@ -87,6 +109,16 @@ export const slugGeneratorTool: Tool = {
       question: "Can I convert many titles at once?",
       answer:
         "Yes. Bulk mode accepts up to 20,000 lines, either pasted or loaded from a text or CSV file up to 5 MB. You can copy every slug or download them as .txt or a title-and-slug CSV.",
+    },
+    {
+      question: "Does the slug have to match my page title exactly?",
+      answer:
+        "No. A slug is usually a shorter version of the title. Keep the main keywords and drop filler words. Use the stop word and length options to shorten a long headline, then read the result to make sure it still makes sense.",
+    },
+    {
+      question: "What happens if I change the slug of a page that is already live?",
+      answer:
+        "The old address stops working, so existing links, bookmarks and search results lead to an error page. If you must change a live slug, set up a 301 redirect from the old address to the new one.",
     },
   ],
 };

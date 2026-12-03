@@ -1,10 +1,11 @@
-import type { Tool } from "@/lib/types";
-
-export const caseConverterTool: Tool = {
+export const caseConverterTool = {
   slug: "case-converter",
   name: "Case Converter",
+  h1: "Free Case Converter Online for Text and Code",
   description:
     "Convert text to UPPERCASE, lowercase, Title Case, Sentence case, camelCase, snake_case, kebab-case and more — instantly and privately in your browser.",
+  tagline:
+    "Paste text, pick a case and copy the result. Fourteen modes for writing and code.",
   category: "text-tools",
   icon: "file-text",
   keywords: [
@@ -17,12 +18,32 @@ export const caseConverterTool: Tool = {
     "snake_case converter",
     "kebab-case converter",
     "capitalize text online",
+    "convert text to title case online",
+    "camelcase to snake_case converter",
+    "fix text typed with caps lock",
+    "sentence case converter",
   ],
-  seoTitle: "Case Converter – UPPER, Title, camelCase & More",
+  seoTitle: "Free Case Converter Online, No Sign-Up",
   seoDescription:
-    "Convert text to UPPERCASE, lowercase, Title Case, Sentence case, camelCase, snake_case and more. Free, instant and private — runs in your browser.",
+    "Free online case converter, no sign-up needed. Switch text to UPPERCASE, Title Case, camelCase or snake_case in one click. Runs in your browser, no upload.",
+  intro:
+    "This free online case converter needs no sign-up. Paste your text, pick a mode such as Sentence case, Title Case, camelCase or snake_case, and the result updates at once. It runs in your browser, nothing is uploaded, and it is free forever.",
+  howTo: [
+    "Paste or type your text, or drop a plain-text file up to 10 MB.",
+    "Pick a mode such as Sentence case, Title Case, camelCase or snake_case. The result updates at once.",
+    "For code, paste one name per line. Each line is converted on its own.",
+    "Copy the result or download it as a .txt file.",
+  ],
+  features: [
+    "Fourteen modes for everyday writing and programming names",
+    "Live result as you type",
+    "Plain-text files up to 10 MB, copy or download as .txt",
+    "Runs in your browser, nothing is uploaded",
+    "Free forever, no sign-up",
+  ],
   maxFileMB: 10,
   related: ["word-counter", "slug-generator"],
+  dateModified: "2026-11-27",
   article: [
     {
       heading: "What the Case Converter does",
@@ -84,7 +105,21 @@ export const caseConverterTool: Tool = {
       answer:
         "You can open or drop plain-text files up to 10 MB. Big inputs are processed in slices with a progress bar so the page stays responsive, and you can copy the result or download it as a .txt file.",
     },
+    {
+      question: "Which case should I use for a headline?",
+      answer:
+        "Follow the style guide of the place you publish. Sentence case is the modern default for interface labels and many news sites, while Title Case is common in print-style headlines and book titles. Pick one and use it consistently across your pages.",
+    },
+    {
+      question: "How do I rename a whole list of variables at once?",
+      answer:
+        "Paste one name per line and choose camelCase, snake_case or another developer mode. Each line is converted separately, so a column of names stays a column, and you can copy the whole result in one go.",
+    },
+    {
+      question: "Can I fix text I typed with Caps Lock on?",
+      answer:
+        "Yes. Choose lowercase or Sentence case to reset the capitals, or use inverse case, which flips every letter, when the text came out upside down because Caps Lock was on by accident.",
+    },
   ],
 };
-
 export default caseConverterTool;

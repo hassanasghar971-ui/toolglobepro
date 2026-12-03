@@ -13,9 +13,10 @@ const PercentageCalculatorTool = dynamic(() => import("./PercentageCalculatorToo
 const PomodoroTimerTool = dynamic(() => import("./PomodoroTimerTool"), {
   loading: () => <ExtraSkeleton />,
 });
-const SocialMediaCharacterCounterTool = dynamic(() => import("./SocialMediaCharacterCounterTool"), {
-  loading: () => <ExtraSkeleton />,
-});
+const SocialMediaCharacterCounterTool = dynamic(
+  () => import("./SocialMediaCharacterCounterTool"),
+  { loading: () => <ExtraSkeleton /> }
+);
 const EmiCalculatorTool = dynamic(() => import("./EmiCalculatorTool"), {
   loading: () => <ExtraSkeleton />,
 });
@@ -91,6 +92,9 @@ const SvgConverterTool = dynamic(() => import("./SvgConverterTool"), {
 const TypingSpeedTool = dynamic(() => import("./TypingSpeedTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const VideoGifTool = dynamic(() => import("./VideoGifTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -121,4 +125,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "text-csv-file-merger": FileMergerTool,
   "svg-to-png-converter": SvgConverterTool,
   "typing-speed-test": TypingSpeedTool,
+  "video-to-gif-maker": VideoGifTool,
 };

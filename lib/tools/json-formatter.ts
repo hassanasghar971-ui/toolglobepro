@@ -4,7 +4,7 @@ export const jsonFormatterTool: Tool = {
   slug: "json-formatter",
   name: "JSON Formatter & Validator",
   description:
-    "Format, minify and validate JSON with exact line and column errors. Sort keys, choose indentation, browse a tree view, and process files up to 600 MB.",
+    "Paste or drop JSON to format, minify and validate it with exact line and column errors. Sort keys, browse a tree view and handle files up to 600 MB.",
   category: "developer",
   icon: "code",
   keywords: [
@@ -16,10 +16,15 @@ export const jsonFormatterTool: Tool = {
     "validate json",
     "sort json keys",
     "large json viewer",
+    "fix invalid json online",
+    "json error line and column",
+    "format large json file",
+    "sort json keys alphabetically",
+    "minify json for api request",
   ],
-  seoTitle: "JSON Formatter, Validator & Minifier Online – Up to 600 MB",
+  seoTitle: "Free JSON Formatter & Validator Online",
   seoDescription:
-    "Free JSON formatter and validator in your browser. Pretty-print, minify, sort keys, see exact error line and column, and handle huge files up to 600 MB. No uploads.",
+    "Free online JSON formatter and validator, no sign-up. Pretty-print, minify, sort keys and find errors by line and column. Files up to 600 MB, no upload.",
   article: [
     {
       heading: "Why formatting JSON matters",
@@ -87,6 +92,16 @@ export const jsonFormatterTool: Tool = {
       question: "Why did the worker stop on my huge file?",
       answer:
         "Pretty-printing can make a file several times larger and the result has to fit in browser memory. Try validate or minify, close other tabs, or use a desktop browser with more RAM.",
+    },
+    {
+      question: "How do I fix an Unexpected token error in JSON?",
+      answer:
+        "Run Validate and read the line and column it reports. The usual causes are a trailing comma, single quotes instead of double quotes, a property name without quotes, or a missing comma or colon. Fix that spot and validate again until the message disappears.",
+    },
+    {
+      question: "What is the difference between formatting and minifying JSON?",
+      answer:
+        "Formatting adds line breaks and indentation so people can read it. Minifying removes every unnecessary space and line break so the file is as small as possible, which suits API requests and storage. The data inside is the same either way.",
     },
   ],
 };

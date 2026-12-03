@@ -1,10 +1,11 @@
-import type { Tool } from "@/lib/types";
-
-export const hashGeneratorTool: Tool = {
+export const hashGeneratorTool = {
   slug: "hash-generator",
   name: "Hash Generator",
+  h1: "Free Hash Generator: SHA-256, MD5, SHA-1 and SHA-512",
   description:
     "Generate MD5, SHA-1, SHA-256 and SHA-512 hashes for text or files up to 600 MB. Verify downloads against a published checksum without uploading anything.",
+  tagline:
+    "Get MD5, SHA-1, SHA-256 and SHA-512 for text or files, and compare against a published checksum.",
   category: "security",
   icon: "hash",
   keywords: [
@@ -16,11 +17,31 @@ export const hashGeneratorTool: Tool = {
     "file checksum",
     "verify download",
     "checksum calculator",
+    "sha256 file checksum online",
+    "verify sha256 checksum of download",
+    "md5 checksum calculator",
+    "file hash checker online",
   ],
-  seoTitle: "Hash Generator – MD5, SHA-1, SHA-256, SHA-512 Online",
+  seoTitle: "Free SHA-256 & MD5 Hash Generator Online",
   seoDescription:
-    "Free online hash generator and file checksum tool. Calculate MD5, SHA-1, SHA-256 and SHA-512 for text or files up to 600 MB and verify downloads privately in your browser.",
+    "Free online hash generator, no sign-up needed. Get MD5, SHA-1, SHA-256 or SHA-512 for text or files up to 600 MB and verify a checksum. No upload.",
+  intro:
+    "This free online hash generator needs no sign-up. Type text or drop a file of up to 600 MB, tick MD5, SHA-1, SHA-256 or SHA-512, and compare the result with a published checksum. It runs in your browser, nothing is uploaded, and it is free forever.",
+  howTo: [
+    "Type or paste text, or open the File tab and drop a file (up to 600 MB).",
+    "Tick the algorithms you need: MD5, SHA-1, SHA-256 or SHA-512.",
+    "Wait for the progress bar on large files. You can cancel at any time.",
+    "To verify a download, paste the published checksum into the compare box and look for the green match message.",
+  ],
+  features: [
+    "MD5, SHA-1, SHA-256 and SHA-512 for text and files",
+    "Files up to 600 MB, hashed in a background Web Worker",
+    "Compare box that ignores spaces, colons and letter case",
+    "Runs in your browser, nothing is uploaded",
+    "Free forever, no sign-up",
+  ],
   maxFileMB: 600,
+  dateModified: "2026-11-27",
   article: [
     {
       heading: "What a hash actually is",
@@ -88,7 +109,16 @@ export const hashGeneratorTool: Tool = {
       answer:
         "Not at the moment. It covers MD5, SHA-1, SHA-256 and SHA-512 for text and files, which handle the large majority of checksum and verification needs.",
     },
+    {
+      question: "How do I check the SHA-256 checksum of a downloaded file?",
+      answer:
+        "Open the File tab, drop the file, tick SHA-256 and paste the checksum from the download page into the compare box. A green match means the file is identical to the published one. If it does not match, download it again, ideally from another mirror.",
+    },
+    {
+      question: "Is MD5 still fine for file checksums?",
+      answer:
+        "For spotting accidental damage, such as a broken download, yes. It is not safe against someone who deliberately crafts a matching file, so use SHA-256 whenever the publisher offers it and never use MD5 for signatures or passwords.",
+    },
   ],
 };
-
 export default hashGeneratorTool;

@@ -26,6 +26,7 @@ import readabilityScoreCheckerTool from "./readability-score-checker";
 import textCsvFileMergerTool from "./text-csv-file-merger";
 import svgToPngConverterTool from "./svg-to-png-converter";
 import typingSpeedTestTool from "./typing-speed-test";
+import videoToGifMakerTool from "./video-to-gif-maker";
 import { withSeoOverride } from "./seo-overrides";
 
 const BASE_EXTRA_TOOLS = [
@@ -57,6 +58,7 @@ const BASE_EXTRA_TOOLS = [
   textCsvFileMergerTool,
   svgToPngConverterTool,
   typingSpeedTestTool,
+  videoToGifMakerTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withSeoOverride(t));

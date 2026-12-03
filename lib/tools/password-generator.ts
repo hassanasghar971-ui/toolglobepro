@@ -72,3 +72,5 @@ export const passwordGenerator: ToolDefinition = {
     },
   ],
 };
+
+export default passwordGenerator;

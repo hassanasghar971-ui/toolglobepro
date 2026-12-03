@@ -37,8 +37,9 @@ const SETTINGS_KEY = "tgp-video-gif-settings";
 const DEFAULT_CLIP_SECONDS = 5;
 const VIDEO_EXTENSIONS = [".mp4", ".webm", ".mov", ".m4v", ".mkv", ".ogv", ".3gp", ".avi"];
 const ACCEPT_TYPES = "video/*," + VIDEO_EXTENSIONS.join(",");
-const RETRY_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
+const MAX_RETRIES = 3;
 const LOAD_WATCHDOG_MS = 20000;
+const URL_RELEASE_MS = 5000;
 const btn = "btn-secondary inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed";
 const primary = "btn-primary inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed";
 const borderStyle = { borderColor: "rgba(128,128,128,0.35)" };
@@ -144,17 +145,12 @@ function guessType(f: File) {
   if (lower.endsWith(".mkv")) return "video/x-matroska";
   return "video/mp4";
 }
-function nextType(tried: string[]) {
-  for (const t of RETRY_TYPES) {
-    if (!tried.includes(t)) return t;
-  }
-  return "";
-}
-function canPlay(type: string) {
+function support(type: string) {
   try {
-    return document.createElement("video").canPlayType(type) !== "";
+    const r = document.createElement("video").canPlayType(type);
+    return r === "" ? "no" : r;
   } catch {
-    return false;
+    return "unknown";
   }
 }
 function errorCodeText(code: number) {
@@ -164,10 +160,10 @@ function errorCodeText(code: number) {
   if (code === 4) return "the format or codec is not supported (code 4)";
   return "no error code was given";
 }
-function describeFailure(f: File, noPicture: boolean, v?: HTMLVideoElement) {
-  const h264 = canPlay('video/mp4; codecs="avc1.42E01E"');
-  const hevc = canPlay('video/mp4; codecs="hvc1.1.6.L93.B0"');
-  const vp9 = canPlay('video/webm; codecs="vp9"');
+function describeFailure(f: File, noPicture: boolean, attempts: number, v?: HTMLVideoElement) {
+  const h264 = support('video/mp4; codecs="avc1.42E01E"');
+  const hevc = support('video/mp4; codecs="hvc1.1.6.L93.B0"');
+  const vp9 = support('video/webm; codecs="vp9"');
   const err = v ? v.error : undefined;
   const detail = err && err.message ? ", " + err.message : "";
   const lines: string[] = [];
@@ -186,33 +182,26 @@ function describeFailure(f: File, noPicture: boolean, v?: HTMLVideoElement) {
       ")"
   );
   lines.push("Browser report: " + errorCodeText(err ? err.code : 0) + detail);
+  lines.push("The tool tried to load it " + attempts + " time(s).");
   lines.push(
-    "This browser can play: H.264 " +
-      (h264 ? "yes" : "no") +
+    "Codec support reported by this browser: H.264 " +
+      h264 +
       ", HEVC (H.265) " +
-      (hevc ? "yes" : "no") +
+      hevc +
       ", VP9 " +
-      (vp9 ? "yes" : "no") +
-      "."
+      vp9 +
+      ". The word maybe means the browser is not sure."
   );
-  if (!hevc) {
-    lines.push(
-      "Likely cause: the video uses HEVC (H.265). Some TikTok saves and phone cameras use it. Your gallery app can play it, but this browser has no decoder for it."
-    );
-  } else {
-    lines.push(
-      "This browser supports the common formats, so the file may be damaged, only partly downloaded, or use an unusual layout."
-    );
-  }
+  lines.push(
+    "If a video from the same phone worked earlier, this file is probably fine. Phones can fail to start a new video while the previous one still holds the video decoder."
+  );
   lines.push("What to try:");
+  lines.push("1. Tap Reload page below, then open this file first, before any other video.");
   lines.push(
-    "1. Send the video to yourself on WhatsApp as a video (not as a document), then download that copy. It is usually re-saved as H.264."
+    "2. Send the video to yourself on WhatsApp as a video (not as a document), download that copy and open it here."
   );
-  lines.push("2. Or screen-record the video while it plays, then open the recording here.");
-  lines.push(
-    "3. Or open this page in Safari on an iPhone or Mac, or in Chrome on a computer. They often play HEVC."
-  );
-  lines.push("4. Or download the video again, in case the first download was incomplete.");
+  lines.push("3. Or try the same file in Chrome on a computer, or in Safari on an iPhone or Mac.");
+  lines.push("4. If it still fails, tap Copy details and send them to the site owner.");
   return lines.join("\n");
 }
 function seekVideo(video: HTMLVideoElement, time: number) {
@@ -285,10 +274,12 @@ export default function VideoGifTool() {
   const workers = useRef<Worker[]>([]);
   const wakeHolder = useRef<(() => void)[]>([]);
   const blobRef = useRef<Blob[]>([]);
+  const fileRef = useRef<File[]>([]);
   const cancelRef = useRef(false);
   const noticeTimer = useRef(0);
+  const retryRef = useRef(0);
+  const attemptRef = useRef(0);
   const startedAtRef = useRef(0);
-  const triedRef = useRef<string[]>([]);
   const failRef = useRef<() => void>(() => undefined);
   const urlsRef = useRef({ video: "", result: "" });
   const [file, setFile] = useState<File>();
@@ -431,6 +422,7 @@ export default function VideoGifTool() {
       if (urlsRef.current.video !== "") URL.revokeObjectURL(urlsRef.current.video);
       if (urlsRef.current.result !== "") URL.revokeObjectURL(urlsRef.current.result);
       window.clearTimeout(noticeTimer.current);
+      window.clearTimeout(retryRef.current);
     };
   }, []);
   function clearResult() {
@@ -439,19 +431,46 @@ export default function VideoGifTool() {
     blobRef.current = [];
     setResultUrl("");
   }
+  function releaseVideo() {
+    const v = videoRef.current;
+    if (!v) return;
+    try {
+      v.pause();
+      v.removeAttribute("src");
+      v.load();
+    } catch {
+      return;
+    }
+  }
   function failLoad(text: string) {
     setPreviewing(false);
     setLoadFailed(true);
     setError(text);
   }
-  function loadSource(f: File, type: string) {
-    triedRef.current.push(type);
-    const src: Blob = type === f.type ? f : new Blob([f], { type });
+  function loadSource(f: File, blank: boolean) {
+    let src: Blob = f;
+    if (blank) {
+      src = new Blob([f], { type: "" });
+    } else if (!f.type.startsWith("video/")) {
+      src = new Blob([f], { type: guessType(f) });
+    }
     const url = URL.createObjectURL(src);
     const old = urlsRef.current.video;
     urlsRef.current.video = url;
-    if (old !== "") URL.revokeObjectURL(old);
+    if (old !== "") {
+      window.setTimeout(() => URL.revokeObjectURL(old), URL_RELEASE_MS);
+    }
     setVideoUrl(url);
+  }
+  function scheduleRetry(delay: number) {
+    window.clearTimeout(retryRef.current);
+    retryRef.current = window.setTimeout(() => {
+      retryRef.current = 0;
+      const f = fileRef.current[0];
+      if (!f) return;
+      if (urlsRef.current.video === "") return;
+      loadSource(f, attemptRef.current >= MAX_RETRIES);
+    }, delay);
   }
   function openFile(f: File) {
     if (busy) return;
@@ -467,18 +486,22 @@ export default function VideoGifTool() {
       setError("That file is " + formatBytes(f.size) + ". The limit is 600 MB.");
       return;
     }
+    window.clearTimeout(retryRef.current);
+    retryRef.current = 0;
+    attemptRef.current = 0;
+    releaseVideo();
     clearResult();
     setPreviewing(false);
     setError("");
     setLoadFailed(false);
     setFile(f);
+    fileRef.current = [f];
     setDuration(0);
     setSrcW(0);
     setSrcH(0);
     setStart(0);
     setEnd(0);
-    triedRef.current = [];
-    loadSource(f, guessType(f));
+    loadSource(f, false);
   }
   function onPick(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -498,9 +521,10 @@ export default function VideoGifTool() {
       return;
     }
     if (v.videoWidth === 0) {
+      const f = fileRef.current[0];
       failLoad(
-        file
-          ? describeFailure(file, true, v)
+        f
+          ? describeFailure(f, true, attemptRef.current + 1, v)
           : "No picture was found in this file. It may be audio only."
       );
       return;
@@ -543,19 +567,19 @@ export default function VideoGifTool() {
   }
   function onVideoError() {
     const v = videoRef.current;
-    if (!file) return;
+    const f = fileRef.current[0];
+    if (!f) return;
     if (urlsRef.current.video === "") return;
-    if (v && v.currentSrc !== "" && v.currentSrc !== urlsRef.current.video) return;
+    if (retryRef.current !== 0) return;
     if (busy) return;
-    if (duration === 0) {
-      const t = nextType(triedRef.current);
-      if (t !== "") {
-        loadSource(file, t);
-        return;
-      }
+    if (duration === 0 && attemptRef.current < MAX_RETRIES) {
+      attemptRef.current += 1;
+      releaseVideo();
+      scheduleRetry(attemptRef.current === 1 ? 400 : 900);
+      return;
     }
     setPreviewing(false);
-    const text = describeFailure(file, false, v ?? undefined);
+    const text = describeFailure(f, false, attemptRef.current + 1, v ?? undefined);
     if (duration > 0) {
       setError(text);
       return;
@@ -620,9 +644,16 @@ export default function VideoGifTool() {
   function clearAll() {
     if (busy) return;
     setPreviewing(false);
-    if (urlsRef.current.video !== "") URL.revokeObjectURL(urlsRef.current.video);
+    window.clearTimeout(retryRef.current);
+    retryRef.current = 0;
+    attemptRef.current = 0;
+    releaseVideo();
+    const old = urlsRef.current.video;
+    if (old !== "") {
+      window.setTimeout(() => URL.revokeObjectURL(old), URL_RELEASE_MS);
+    }
     urlsRef.current.video = "";
-    triedRef.current = [];
+    fileRef.current = [];
     clearResult();
     setFile(undefined);
     setVideoUrl("");
@@ -957,6 +988,9 @@ export default function VideoGifTool() {
             <button type="button" className={btn} disabled={busy} onClick={() => openFile(file)}>
               <Svg d={ICON_RESET} /> Try again
             </button>
+            <button type="button" className={primary} onClick={() => window.location.reload()}>
+              <Svg d={ICON_RESET} /> Reload page
+            </button>
             <button type="button" className={btn} onClick={copyError}>
               <Svg d={ICON_COPY} /> Copy details
             </button>
@@ -967,6 +1001,7 @@ export default function VideoGifTool() {
         <div className="card">
           <h2 className="font-semibold mb-3">2. Pick the part you want</h2>
           <video
+            key={videoUrl}
             ref={videoRef}
             src={videoUrl}
             controls

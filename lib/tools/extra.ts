@@ -23,8 +23,9 @@ import cookingMeasurementConverterTool from "./cooking-measurement-converter";
 import randomNamePickerTool from "./random-name-picker";
 import jwtDecoderTool from "./jwt-decoder";
 import readabilityScoreCheckerTool from "./readability-score-checker";
+import { withSeoOverride } from "./seo-overrides";
 
-export const EXTRA_TOOLS = [
+const BASE_EXTRA_TOOLS = [
   percentageCalculatorTool,
   pomodoroTimerTool,
   socialMediaCharacterCounterTool,
@@ -51,3 +52,5 @@ export const EXTRA_TOOLS = [
   jwtDecoderTool,
   readabilityScoreCheckerTool,
 ];
+
+export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withSeoOverride(t));

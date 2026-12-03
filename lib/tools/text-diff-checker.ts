@@ -1,15 +1,17 @@
-import type { Tool } from "@/lib/types";
-
-export const textDiffCheckerTool: Tool = {
+export const textDiffCheckerTool = {
   slug: "text-diff-checker",
   name: "Text Diff Checker",
+  h1: "Free Text Diff Checker: Compare Two Texts Online",
+  tagline:
+    "Paste two versions and see every added and removed line, word or character highlighted.",
   description:
-    "Compare two texts or files and see every added and removed line, word or character highlighted. Side-by-side or unified view, with a downloadable diff — all in your browser.",
+    "Compare two texts or files and see every added and removed line, word or character highlighted. Side-by-side or unified view, with a downloadable diff, all in your browser.",
   category: "text-tools",
   icon: "eye",
   keywords: [
     "text diff checker",
     "compare two texts",
+    "compare two text files online",
     "diff tool online",
     "text compare",
     "find differences between two files",
@@ -18,11 +20,29 @@ export const textDiffCheckerTool: Tool = {
     "compare code online",
     "document comparison",
   ],
-  seoTitle: "Text Diff Checker – Compare Two Texts Online",
+  seoTitle: "Free Text Diff Checker Online, No Sign-Up",
   seoDescription:
-    "Compare two texts or files and highlight every change by line, word or character. Side-by-side view and .diff export. Private — runs in your browser.",
+    "Free online text diff checker, no sign-up needed. Compare two texts or files by line, word or character and export a .diff. Runs in your browser, no upload.",
+  intro:
+    "Free forever, and no sign-up. Paste the original text on the left and the changed version on the right, or drop a text file onto either box, and the differences are highlighted right away. Switch between line, word and character comparison, read the result side by side or as one unified list, and download it as a .diff file. The comparison runs in your browser, so contracts, code and drafts are never uploaded.",
+  howTo: [
+    "Paste the original text into the left box and the changed text into the right box, or drop a text file onto either one.",
+    "Choose Lines, Words or Characters. Lines suits code and data, words suits prose, and characters catches tiny typos in IDs and links.",
+    "Turn on the case or whitespace options if capitalisation or spacing changes are just noise.",
+    "Read the highlighted result side by side or unified, and click a collapsed block to expand the unchanged lines.",
+    "Copy the result or, in line mode, download it as a .diff file.",
+  ],
+  features: [
+    "Compare by line, word or character",
+    "Side-by-side and unified views in line mode",
+    "Options to ignore case and whitespace",
+    "Unchanged stretches collapse to short context",
+    "Download a standard unified .diff file",
+    "Up to 20 MB of text per side, processed in a background worker",
+  ],
   maxFileMB: 20,
   related: ["word-counter", "case-converter", "json-formatter"],
+  dateModified: "2026-11-27",
   article: [
     {
       heading: "What the Text Diff Checker does",
@@ -83,6 +103,16 @@ export const textDiffCheckerTool: Tool = {
       question: "Can I export the differences?",
       answer:
         "Yes. In line mode you can copy the result or download it as a .diff file in standard unified format, with three lines of context around each change. It works with git apply, patch and most review tools.",
+    },
+    {
+      question: "Can I compare two files instead of pasting text?",
+      answer:
+        "Yes. Drag a plain text file onto either box and it is loaded for comparison. This works for .txt, code, CSV, JSON, logs and any other text-based format. Binary files such as images, Word documents or PDFs are rejected, so copy their text out first.",
+    },
+    {
+      question: "How do I ignore capital letters or extra spaces?",
+      answer:
+        "Use the case and whitespace options. Ignoring case treats Hello and hello as the same, and ignoring whitespace stops re-indented or re-wrapped text from showing up as changed. With both on, you see only the changes in the actual words.",
     },
   ],
 };

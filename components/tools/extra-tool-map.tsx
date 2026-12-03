@@ -32,6 +32,7 @@ const CookingConverterTool = dynamic(() => import("./CookingConverterTool"), { l
 const RandomPickerTool = dynamic(() => import("./RandomPickerTool"), { loading: () => <ExtraSkeleton /> });
 const JwtDecoderTool = dynamic(() => import("./JwtDecoderTool"), { loading: () => <ExtraSkeleton /> });
 const ReadabilityCheckerTool = dynamic(() => import("./ReadabilityCheckerTool"), { loading: () => <ExtraSkeleton /> });
+const FileMergerTool = dynamic(() => import("./FileMergerTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -59,4 +60,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "random-name-picker": RandomPickerTool,
   "jwt-decoder": JwtDecoderTool,
   "readability-score-checker": ReadabilityCheckerTool,
+  "text-csv-file-merger": FileMergerTool,
 };

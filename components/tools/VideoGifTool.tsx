@@ -38,6 +38,8 @@ const DEFAULT_CLIP_SECONDS = 5;
 const VIDEO_EXTENSIONS = [".mp4", ".webm", ".mov", ".m4v", ".mkv", ".ogv", ".3gp", ".avi"];
 const ACCEPT_TYPES = "video/*," + VIDEO_EXTENSIONS.join(",");
 const MAX_RETRIES = 3;
+const MEMORY_COPY_MAX = 125829120;
+const DECODER_RELEASE_MS = 350;
 const LOAD_WATCHDOG_MS = 20000;
 const URL_RELEASE_MS = 5000;
 const btn = "btn-secondary inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed";
@@ -135,6 +137,11 @@ function saveBlob(filename: string, blob: Blob) {
   document.body.removeChild(a);
   window.setTimeout(() => URL.revokeObjectURL(url), 20000);
 }
+function wait(ms: number) {
+  return new Promise<void>((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+}
 function guessType(f: File) {
   if (f.type.startsWith("video/")) return f.type;
   const lower = f.name.toLowerCase();
@@ -144,6 +151,21 @@ function guessType(f: File) {
   if (lower.endsWith(".3gp")) return "video/3gpp";
   if (lower.endsWith(".mkv")) return "video/x-matroska";
   return "video/mp4";
+}
+async function sniffBrand(f: File) {
+  try {
+    const buf = await f.slice(0, 16).arrayBuffer();
+    const a = new Uint8Array(buf);
+    const tag = String.fromCharCode(a[4] ?? 0, a[5] ?? 0, a[6] ?? 0, a[7] ?? 0);
+    const brand = String.fromCharCode(a[8] ?? 0, a[9] ?? 0, a[10] ?? 0, a[11] ?? 0);
+    if (tag === "ftyp") return "MP4 or MOV family, brand " + brand;
+    if ((a[0] ?? 0) === 0x1a && (a[1] ?? 0) === 0x45 && (a[2] ?? 0) === 0xdf && (a[3] ?? 0) === 0xa3) {
+      return "WebM or MKV";
+    }
+    return "unknown header";
+  } catch {
+    return "the file header could not be read";
+  }
 }
 function support(type: string) {
   try {
@@ -160,7 +182,13 @@ function errorCodeText(code: number) {
   if (code === 4) return "the format or codec is not supported (code 4)";
   return "no error code was given";
 }
-function describeFailure(f: File, noPicture: boolean, attempts: number, v?: HTMLVideoElement) {
+function describeFailure(
+  f: File,
+  noPicture: boolean,
+  attempts: number,
+  probe: { read: string; brand: string },
+  v?: HTMLVideoElement
+) {
   const h264 = support('video/mp4; codecs="avc1.42E01E"');
   const hevc = support('video/mp4; codecs="hvc1.1.6.L93.B0"');
   const vp9 = support('video/webm; codecs="vp9"');
@@ -181,6 +209,8 @@ function describeFailure(f: File, noPicture: boolean, attempts: number, v?: HTML
       formatBytes(f.size) +
       ")"
   );
+  lines.push("File check: " + (probe.read === "" ? "not done (large file, loaded directly)" : probe.read));
+  lines.push("Header: " + (probe.brand === "" ? "not read" : probe.brand));
   lines.push("Browser report: " + errorCodeText(err ? err.code : 0) + detail);
   lines.push("The tool tried to load it " + attempts + " time(s).");
   lines.push(
@@ -190,18 +220,19 @@ function describeFailure(f: File, noPicture: boolean, attempts: number, v?: HTML
       hevc +
       ", VP9 " +
       vp9 +
-      ". The word maybe means the browser is not sure."
+      ". The word maybe or probably means the browser is not sure."
   );
   lines.push(
-    "If a video from the same phone worked earlier, this file is probably fine. Phones can fail to start a new video while the previous one still holds the video decoder."
+    "If another video worked earlier, or this same file worked before, the file is probably fine. Phones can fail to start a new video while the previous one still holds the video decoder."
   );
   lines.push("What to try:");
-  lines.push("1. Tap Reload page below, then open this file first, before any other video.");
+  lines.push("1. Tap Try again.");
+  lines.push("2. Tap Clear, then Open video and choose the file again.");
   lines.push(
-    "2. Send the video to yourself on WhatsApp as a video (not as a document), download that copy and open it here."
+    "3. Send the video to yourself on WhatsApp as a video (not as a document), download that copy and open it here."
   );
-  lines.push("3. Or try the same file in Chrome on a computer, or in Safari on an iPhone or Mac.");
-  lines.push("4. If it still fails, tap Copy details and send them to the site owner.");
+  lines.push("4. Or try the same file in Chrome on a computer, or in Safari on an iPhone or Mac.");
+  lines.push("5. If it still fails, tap Copy details and send them to the site owner.");
   return lines.join("\n");
 }
 function seekVideo(video: HTMLVideoElement, time: number) {
@@ -275,6 +306,9 @@ export default function VideoGifTool() {
   const wakeHolder = useRef<(() => void)[]>([]);
   const blobRef = useRef<Blob[]>([]);
   const fileRef = useRef<File[]>([]);
+  const copyRef = useRef<Blob[]>([]);
+  const probeRef = useRef({ read: "", brand: "" });
+  const tokenRef = useRef(0);
   const cancelRef = useRef(false);
   const noticeTimer = useRef(0);
   const retryRef = useRef(0);
@@ -284,6 +318,7 @@ export default function VideoGifTool() {
   const urlsRef = useRef({ video: "", result: "" });
   const [file, setFile] = useState<File>();
   const [videoUrl, setVideoUrl] = useState("");
+  const [opening, setOpening] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [duration, setDuration] = useState(0);
   const [srcW, setSrcW] = useState(0);
@@ -311,6 +346,7 @@ export default function VideoGifTool() {
   const [canShare, setCanShare] = useState(false);
   const [canCopyGif, setCanCopyGif] = useState(false);
   const hasVideo = videoUrl !== "" && duration > 0 && srcW > 0;
+  const showVideoCard = (videoUrl !== "" || opening) && !loadFailed;
   const geo = cropGeometry(
     hasVideo ? srcW : 16,
     hasVideo ? srcH : 9,
@@ -387,6 +423,13 @@ export default function VideoGifTool() {
     return undefined;
   });
   useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return undefined;
+    if (videoUrl === "") return undefined;
+    v.src = videoUrl;
+    return undefined;
+  }, [videoUrl]);
+  useEffect(() => {
     if (videoUrl === "") return undefined;
     const id = window.setTimeout(() => {
       const v = videoRef.current;
@@ -417,6 +460,7 @@ export default function VideoGifTool() {
   useEffect(() => {
     return () => {
       cancelRef.current = true;
+      tokenRef.current += 1;
       for (const w of workers.current) w.terminate();
       workers.current = [];
       if (urlsRef.current.video !== "") URL.revokeObjectURL(urlsRef.current.video);
@@ -444,22 +488,51 @@ export default function VideoGifTool() {
   }
   function failLoad(text: string) {
     setPreviewing(false);
+    setOpening(false);
     setLoadFailed(true);
     setError(text);
+    releaseVideo();
   }
-  function loadSource(f: File, blank: boolean) {
-    let src: Blob = f;
-    if (blank) {
-      src = new Blob([f], { type: "" });
-    } else if (!f.type.startsWith("video/")) {
-      src = new Blob([f], { type: guessType(f) });
+  async function prepareSource(f: File, attempt: number) {
+    const small = f.size <= MEMORY_COPY_MAX;
+    const typedDirect: Blob = f.type.startsWith("video/")
+      ? f
+      : new Blob([f], { type: guessType(f) });
+    if (attempt === 0 && small) {
+      const cached = copyRef.current[0];
+      if (cached) return cached;
+      try {
+        const buf = await f.arrayBuffer();
+        const copy = new Blob([buf], { type: guessType(f) });
+        copyRef.current = [copy];
+        probeRef.current.read = "read OK (" + formatBytes(buf.byteLength) + " copied into memory)";
+        return copy;
+      } catch (err) {
+        probeRef.current.read =
+          "the phone did not let the tool read this file (" +
+          (err instanceof Error ? err.name + ": " + err.message : "unknown reason") +
+          ")";
+        return typedDirect;
+      }
     }
+    if (attempt === 0) return typedDirect;
+    if (attempt === 1) return typedDirect;
+    if (attempt === 2) {
+      const cached = copyRef.current[0];
+      return new Blob([cached ?? f], { type: "" });
+    }
+    return new Blob([f], { type: "" });
+  }
+  async function loadSource(f: File, attempt: number, token: number) {
+    const src = await prepareSource(f, attempt);
+    if (token !== tokenRef.current) return;
     const url = URL.createObjectURL(src);
     const old = urlsRef.current.video;
     urlsRef.current.video = url;
     if (old !== "") {
       window.setTimeout(() => URL.revokeObjectURL(old), URL_RELEASE_MS);
     }
+    setOpening(false);
     setVideoUrl(url);
   }
   function scheduleRetry(delay: number) {
@@ -469,10 +542,10 @@ export default function VideoGifTool() {
       const f = fileRef.current[0];
       if (!f) return;
       if (urlsRef.current.video === "") return;
-      loadSource(f, attemptRef.current >= MAX_RETRIES);
+      loadSource(f, attemptRef.current, tokenRef.current);
     }, delay);
   }
-  function openFile(f: File) {
+  async function openFile(f: File) {
     if (busy) return;
     if (f.type.startsWith("image/")) {
       setError("That is an image, not a video. Use one of the image tools for pictures.");
@@ -486,9 +559,13 @@ export default function VideoGifTool() {
       setError("That file is " + formatBytes(f.size) + ". The limit is 600 MB.");
       return;
     }
+    const token = tokenRef.current + 1;
+    tokenRef.current = token;
     window.clearTimeout(retryRef.current);
     retryRef.current = 0;
     attemptRef.current = 0;
+    copyRef.current = [];
+    probeRef.current = { read: "", brand: "" };
     releaseVideo();
     clearResult();
     setPreviewing(false);
@@ -501,7 +578,14 @@ export default function VideoGifTool() {
     setSrcH(0);
     setStart(0);
     setEnd(0);
-    loadSource(f, false);
+    setVideoUrl("");
+    setOpening(true);
+    const brand = await sniffBrand(f);
+    if (token !== tokenRef.current) return;
+    probeRef.current.brand = brand;
+    await wait(DECODER_RELEASE_MS);
+    if (token !== tokenRef.current) return;
+    await loadSource(f, 0, token);
   }
   function onPick(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -524,7 +608,7 @@ export default function VideoGifTool() {
       const f = fileRef.current[0];
       failLoad(
         f
-          ? describeFailure(f, true, attemptRef.current + 1, v)
+          ? describeFailure(f, true, attemptRef.current + 1, probeRef.current, v)
           : "No picture was found in this file. It may be audio only."
       );
       return;
@@ -575,11 +659,11 @@ export default function VideoGifTool() {
     if (duration === 0 && attemptRef.current < MAX_RETRIES) {
       attemptRef.current += 1;
       releaseVideo();
-      scheduleRetry(attemptRef.current === 1 ? 400 : 900);
+      scheduleRetry(attemptRef.current === 1 ? 500 : 900);
       return;
     }
     setPreviewing(false);
-    const text = describeFailure(f, false, attemptRef.current + 1, v ?? undefined);
+    const text = describeFailure(f, false, attemptRef.current + 1, probeRef.current, v ?? undefined);
     if (duration > 0) {
       setError(text);
       return;
@@ -643,6 +727,7 @@ export default function VideoGifTool() {
   }
   function clearAll() {
     if (busy) return;
+    tokenRef.current += 1;
     setPreviewing(false);
     window.clearTimeout(retryRef.current);
     retryRef.current = 0;
@@ -654,9 +739,12 @@ export default function VideoGifTool() {
     }
     urlsRef.current.video = "";
     fileRef.current = [];
+    copyRef.current = [];
+    probeRef.current = { read: "", brand: "" };
     clearResult();
     setFile(undefined);
     setVideoUrl("");
+    setOpening(false);
     setLoadFailed(false);
     setDuration(0);
     setSrcW(0);
@@ -957,7 +1045,7 @@ export default function VideoGifTool() {
             <button
               type="button"
               className={btn}
-              disabled={busy || (videoUrl === "" && resultUrl === "")}
+              disabled={busy || (videoUrl === "" && resultUrl === "" && !loadFailed && !opening)}
               onClick={clearAll}
             >
               <Svg d={ICON_TRASH} /> Clear
@@ -985,11 +1073,15 @@ export default function VideoGifTool() {
         ) : null}
         {loadFailed && file ? (
           <div className="flex flex-wrap gap-2 mt-3">
-            <button type="button" className={btn} disabled={busy} onClick={() => openFile(file)}>
+            <button
+              type="button"
+              className={primary}
+              disabled={busy}
+              onClick={() => {
+                openFile(file);
+              }}
+            >
               <Svg d={ICON_RESET} /> Try again
-            </button>
-            <button type="button" className={primary} onClick={() => window.location.reload()}>
-              <Svg d={ICON_RESET} /> Reload page
             </button>
             <button type="button" className={btn} onClick={copyError}>
               <Svg d={ICON_COPY} /> Copy details
@@ -997,100 +1089,98 @@ export default function VideoGifTool() {
           </div>
         ) : null}
       </div>
-      {videoUrl !== "" && !loadFailed ? (
-        <div className="card">
-          <h2 className="font-semibold mb-3">2. Pick the part you want</h2>
-          <video
-            key={videoUrl}
-            ref={videoRef}
-            src={videoUrl}
-            controls
-            muted
-            playsInline
-            preload="auto"
-            onLoadedMetadata={onMeta}
-            onError={onVideoError}
-            style={{ width: "100%", maxHeight: 360, background: "#000", borderRadius: 8 }}
-          />
-          {hasVideo ? (
-            <div className="mt-4 space-y-3">
-              <div>
-                <label className="block text-sm mb-1">Start: {formatClock(start)}</label>
-                <input
-                  type="range"
-                  aria-label="Start time"
-                  className="w-full"
-                  min={0}
-                  max={duration}
-                  step={0.05}
-                  value={start}
-                  disabled={busy}
-                  onChange={(e) => changeStart(Number(e.target.value))}
-                />
-              </div>
-              <div>
-                <label className="block text-sm mb-1">End: {formatClock(end)}</label>
-                <input
-                  type="range"
-                  aria-label="End time"
-                  className="w-full"
-                  min={0}
-                  max={duration}
-                  step={0.05}
-                  value={end}
-                  disabled={busy}
-                  onChange={(e) => changeEnd(Number(e.target.value))}
-                />
-              </div>
-              <p className="text-sm opacity-70">
-                Scrub the video above, then use the buttons to mark the exact start and end.
-                Selected: {clipSeconds.toFixed(1)} s.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" className={btn} disabled={busy} onClick={setStartHere}>
-                  <Svg d={ICON_FLAG} /> Set start here
-                </button>
-                <button type="button" className={btn} disabled={busy} onClick={setEndHere}>
-                  <Svg d={ICON_FLAG} /> Set end here
-                </button>
-                <button
-                  type="button"
-                  className={btn}
-                  disabled={busy}
-                  onClick={() => seekQuick(start)}
-                >
-                  <Svg d={ICON_START} /> Go to start
-                </button>
-                <button
-                  type="button"
-                  className={btn}
-                  disabled={busy}
-                  onClick={() => seekQuick(Math.max(start, end - 0.05))}
-                >
-                  <Svg d={ICON_END} /> Go to end
-                </button>
-                <button type="button" className={btn} disabled={busy} onClick={wholeClip}>
-                  <Svg d={ICON_CLIP} /> Whole clip
-                </button>
-                <button
-                  type="button"
-                  className={btn}
-                  disabled={busy}
-                  onClick={() => setPreviewing((p) => !p)}
-                >
-                  <Svg d={previewing ? ICON_STOP : ICON_PLAY} />{" "}
-                  {previewing ? "Stop preview" : "Preview loop"}
-                </button>
-                <button type="button" className={btn} disabled={busy} onClick={saveFrame}>
-                  <Svg d={ICON_IMAGE} /> Save this frame (PNG)
-                </button>
-              </div>
+      <div className="card" style={showVideoCard ? undefined : { display: "none" }}>
+        <h2 className="font-semibold mb-3">2. Pick the part you want</h2>
+        <video
+          ref={videoRef}
+          controls
+          muted
+          playsInline
+          preload="auto"
+          onLoadedMetadata={onMeta}
+          onError={onVideoError}
+          style={{ width: "100%", maxHeight: 360, background: "#000", borderRadius: 8 }}
+        />
+        {hasVideo ? (
+          <div className="mt-4 space-y-3">
+            <div>
+              <label className="block text-sm mb-1">Start: {formatClock(start)}</label>
+              <input
+                type="range"
+                aria-label="Start time"
+                className="w-full"
+                min={0}
+                max={duration}
+                step={0.05}
+                value={start}
+                disabled={busy}
+                onChange={(e) => changeStart(Number(e.target.value))}
+              />
             </div>
-          ) : (
-            <p className="mt-3 text-sm opacity-70">Loading your video...</p>
-          )}
-        </div>
-      ) : null}
+            <div>
+              <label className="block text-sm mb-1">End: {formatClock(end)}</label>
+              <input
+                type="range"
+                aria-label="End time"
+                className="w-full"
+                min={0}
+                max={duration}
+                step={0.05}
+                value={end}
+                disabled={busy}
+                onChange={(e) => changeEnd(Number(e.target.value))}
+              />
+            </div>
+            <p className="text-sm opacity-70">
+              Scrub the video above, then use the buttons to mark the exact start and end.
+              Selected: {clipSeconds.toFixed(1)} s.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={btn} disabled={busy} onClick={setStartHere}>
+                <Svg d={ICON_FLAG} /> Set start here
+              </button>
+              <button type="button" className={btn} disabled={busy} onClick={setEndHere}>
+                <Svg d={ICON_FLAG} /> Set end here
+              </button>
+              <button
+                type="button"
+                className={btn}
+                disabled={busy}
+                onClick={() => seekQuick(start)}
+              >
+                <Svg d={ICON_START} /> Go to start
+              </button>
+              <button
+                type="button"
+                className={btn}
+                disabled={busy}
+                onClick={() => seekQuick(Math.max(start, end - 0.05))}
+              >
+                <Svg d={ICON_END} /> Go to end
+              </button>
+              <button type="button" className={btn} disabled={busy} onClick={wholeClip}>
+                <Svg d={ICON_CLIP} /> Whole clip
+              </button>
+              <button
+                type="button"
+                className={btn}
+                disabled={busy}
+                onClick={() => setPreviewing((p) => !p)}
+              >
+                <Svg d={previewing ? ICON_STOP : ICON_PLAY} />{" "}
+                {previewing ? "Stop preview" : "Preview loop"}
+              </button>
+              <button type="button" className={btn} disabled={busy} onClick={saveFrame}>
+                <Svg d={ICON_IMAGE} /> Save this frame (PNG)
+              </button>
+            </div>
+          </div>
+        ) : (
+          <p className="mt-3 text-sm opacity-70">
+            {opening ? "Preparing your video..." : "Loading your video..."}
+          </p>
+        )}
+      </div>
       {hasVideo ? (
         <div className="card">
           <h2 className="font-semibold mb-3">3. Choose how it looks</h2>

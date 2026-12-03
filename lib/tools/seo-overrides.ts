@@ -16,10 +16,10 @@ const MODIFIED = "2026-11-27";
 
 export const SEO_OVERRIDES: Record<string, SeoOverride> = {
   "jwt-decoder": {
-    metaTitle: "Free JWT Decoder Online, No Sign-Up: Verify & Check Expiry",
+    metaTitle: "Free JWT Decoder Online, No Sign-Up",
     metaDescription:
-      "Free online JWT decoder with no sign-up. Read exp and iat as real dates and verify HS256, RS256 or ES256 signatures. Runs in your browser, nothing uploaded.",
-    tagline: "Paste a token and see who it is for, when it expires and whether the signature checks out.",
+      "Free online JWT decoder, no sign-up needed. Read exp and iat as dates and verify HS256, RS256 or ES256 signatures. Runs in your browser, no upload.",
+    tagline: "Paste a token to see its claims, its expiry time and whether the signature is valid.",
     intro:
       "This free online JWT decoder needs no sign-up. Paste a token to read its header, claims and expiry time as real dates, then verify the signature with a secret or a public key. Everything runs in your browser, so your token is never uploaded, and the tool is free forever.",
     keywords: [
@@ -39,14 +39,14 @@ export const SEO_OVERRIDES: Record<string, SeoOverride> = {
       },
       {
         q: "Is it safe to paste a JWT into an online decoder?",
-        a: "Treat a token like a password. This page decodes it inside your browser and does not send it anywhere, but it is still wise to use expired or test tokens whenever you can, and never paste live production tokens into a site you do not trust. Remember that the payload of a normal JWT is only encoded, not encrypted, so anyone holding the token can read it.",
+        a: "Treat a token like a password. This page decodes it inside your browser and does not send it anywhere, but it is still wise to use expired or test tokens whenever you can, and never paste live production tokens into a site you do not trust. The payload of a normal JWT is only encoded, not encrypted, so anyone holding the token can read it.",
       },
     ],
   },
   "readability-score-checker": {
-    metaTitle: "Free Readability Checker Online: Flesch Score, No Sign-Up",
+    metaTitle: "Free Online Readability Checker, No Sign-Up",
     metaDescription:
-      "Free online readability checker, no sign-up. See Flesch Reading Ease, grade level, long sentences and hard words. Private: your text stays in your browser.",
+      "Free online readability checker, no sign-up. Get Flesch Reading Ease, grade level, long sentences and hard words. Your text stays in your browser.",
     tagline: "Paste your writing and see its reading level, long sentences and hard words in seconds.",
     intro:
       "This free online readability checker needs no sign-up. Paste English text to see Flesch Reading Ease, US grade level, long sentences and hard words in one view. It runs in your browser, so your draft is never uploaded, and the tool stays free forever.",
@@ -72,9 +72,9 @@ export const SEO_OVERRIDES: Record<string, SeoOverride> = {
     ],
   },
   "random-name-picker": {
-    metaTitle: "Free Online Random Name Picker & Team Maker, No Sign-Up",
+    metaTitle: "Free Random Name Picker Online, No Sign-Up",
     metaDescription:
-      "Free online random name picker with no sign-up: pick winners, spin a wheel, split teams, draw numbers and roll dice. Fair draws, all in your browser.",
+      "Free online random name picker, no sign-up. Pick winners, spin a wheel, make fair teams, draw numbers and roll dice. Runs in your browser.",
     tagline: "Paste your names, then pick a winner, spin the wheel or split everyone into fair teams.",
     intro:
       "This free online random name picker needs no sign-up. Paste a list to pick winners, spin a wheel, make balanced teams, draw random numbers or roll dice. Draws use your browser's secure random generator, nothing is uploaded, and the tool is free forever.",
@@ -100,9 +100,9 @@ export const SEO_OVERRIDES: Record<string, SeoOverride> = {
     ],
   },
   "cooking-measurement-converter": {
-    metaTitle: "Free Cooking Converter Online: Cups to Grams, No Sign-Up",
+    metaTitle: "Free Cooking Converter Online, No Sign-Up",
     metaDescription:
-      "Free online cooking converter, no sign-up. Convert cups to grams, oven temperatures and whole recipe lines. Runs in your browser, nothing uploaded.",
+      "Free online cooking converter, no sign-up. Turn recipe cups into grams, convert oven temperatures and whole recipes. Nothing is uploaded.",
     tagline: "Paste a recipe and convert its cups, grams and oven temperatures in one go.",
     intro:
       "This free online cooking measurement converter needs no sign-up. Paste a recipe or enter a single measurement to get matching grams, cups and oven temperatures, using typical ingredient averages. It runs in your browser, nothing is uploaded, and it is free forever.",
@@ -126,16 +126,15 @@ export const SEO_OVERRIDES: Record<string, SeoOverride> = {
     ],
   },
   "compound-interest-calculator": {
-    metaTitle: "Free Compound Interest Calculator Online, No Sign-Up",
+    metaTitle: "Free Compound Interest Calculator Online",
     metaDescription:
-      "Free online compound interest calculator, no sign-up. See how your savings grow over time with your own rate, years and compounding. Runs in your browser.",
+      "Free online compound interest calculator, no sign-up. See how savings could grow with your own rate and time. Estimate only, in your browser.",
     tagline: "Enter an amount, a rate and a time to see how your money could grow.",
     intro:
       "This free online compound interest calculator needs no sign-up. Enter your starting amount, interest rate and time to see an estimate of how your savings could grow. It runs in your browser, nothing is uploaded, and it is free forever. Results are estimates, not financial advice.",
     keywords: [
       "compound interest calculator for savings",
       "how much will 10000 grow in 10 years",
-      "daily vs monthly compounding calculator",
       "investment growth calculator online",
       "compound interest formula example",
     ],
@@ -151,9 +150,9 @@ export const SEO_OVERRIDES: Record<string, SeoOverride> = {
     ],
   },
   "ip-subnet-calculator": {
-    metaTitle: "Free IP Subnet Calculator Online, No Sign-Up: CIDR & Masks",
+    metaTitle: "Free Subnet Calculator Online, No Sign-Up",
     metaDescription:
-      "Free online IPv4 subnet calculator, no sign-up. Get network, broadcast, usable range and mask from any CIDR and split into subnets. Runs in your browser.",
+      "Free online IPv4 subnet calculator, no sign-up. Get network, broadcast, usable range and mask from any CIDR, then split into subnets. In your browser.",
     tagline: "Enter an IP and CIDR to see the network, broadcast address, usable hosts and subnet mask.",
     intro:
       "This free online IPv4 subnet calculator needs no sign-up. Enter an address and a prefix to get the network, broadcast address, usable host range and subnet mask, then split the block into smaller subnets. It runs in your browser, nothing is uploaded, and it is free forever.",
@@ -177,7 +176,7 @@ export const SEO_OVERRIDES: Record<string, SeoOverride> = {
     ],
   },
   "color-contrast-checker": {
-    metaTitle: "Free Color Contrast Checker Online: WCAG, No Sign-Up",
+    metaTitle: "Free Color Contrast Checker Online",
     metaDescription:
       "Free online color contrast checker, no sign-up. Test text and background colors against WCAG AA and AAA and copy the ratio. Runs in your browser.",
     tagline: "Pick a text and background color and see the contrast ratio with an instant pass or fail.",
@@ -203,9 +202,9 @@ export const SEO_OVERRIDES: Record<string, SeoOverride> = {
     ],
   },
   "utm-link-builder": {
-    metaTitle: "Free UTM Link Builder Online: Bulk URLs, No Sign-Up",
+    metaTitle: "Free UTM Link Builder Online, No Sign-Up",
     metaDescription:
-      "Free online UTM link builder, no sign-up. Add utm_source, medium and campaign to a URL, or build up to 500 links in bulk and export them. Runs in your browser.",
+      "Free online UTM link builder, no sign-up. Tag one URL or build up to 500 links in bulk, then copy or export them. Runs in your browser.",
     tagline: "Add campaign tags to any link, one at a time or hundreds in bulk, and copy the result.",
     intro:
       "This free online UTM link builder needs no sign-up. Add source, medium and campaign tags to a URL, or build up to 500 tagged links in one run and export them. It runs in your browser, so your links are never uploaded, and the tool is free forever.",
@@ -234,5 +233,5 @@ export function withSeoOverride<T extends { slug: string; faqs: FaqItem[] }>(too
   const o = SEO_OVERRIDES[tool.slug];
   if (o === undefined) return tool;
   const { extraFaqs, ...fields } = o;
-  return { ...tool, ...fields, faqs: [...tool.faqs, ...extraFaqs], dateModified: MODIFIED };
+  return { ...tool, ...fields, faqs: [...tool.faqs, ...extraFaqs], dateModified: MODIFIED } as T;
 }

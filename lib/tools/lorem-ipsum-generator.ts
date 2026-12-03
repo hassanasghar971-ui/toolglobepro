@@ -1,26 +1,45 @@
-import type { Tool } from "@/lib/types";
-
-export const loremIpsumGeneratorTool: Tool = {
+export const loremIpsumGeneratorTool = {
   slug: "lorem-ipsum-generator",
   name: "Lorem Ipsum Generator",
+  h1: "Free Lorem Ipsum Generator: Paragraphs, Sentences or Words",
+  tagline:
+    "Create placeholder text in the exact amount you need, as plain text or HTML.",
   description:
-    "Generate lorem ipsum placeholder text as paragraphs, sentences or words. Copy it as plain text or HTML, or download it — instantly and privately in your browser.",
+    "Generate lorem ipsum placeholder text as paragraphs, sentences or words. Copy it as plain text or HTML, or download it, instantly and privately in your browser.",
   category: "text-tools",
   icon: "message",
   keywords: [
     "lorem ipsum generator",
     "placeholder text generator",
-    "dummy text",
+    "dummy text generator",
     "lorem ipsum paragraphs",
-    "random text generator",
-    "filler text",
     "lorem ipsum html",
     "generate lorem ipsum words",
+    "filler text",
+    "random text generator",
   ],
-  seoTitle: "Lorem Ipsum Generator – Free Placeholder Text",
+  seoTitle: "Free Lorem Ipsum Generator Online",
   seoDescription:
-    "Generate lorem ipsum as paragraphs, sentences or words. Plain text or HTML output, copy or download. Free, instant and private — runs in your browser.",
+    "Free online lorem ipsum generator, no sign-up needed. Create paragraphs, sentences or words as plain text or HTML. Copy or download, runs in your browser.",
+  intro:
+    "Free forever, and no sign-up. Choose paragraphs, sentences or words, type how many you need, and the placeholder text appears instantly. Copy it as plain text, as HTML paragraphs or as an HTML list, or download it as a .txt or .html file. The counters under the output show the exact word and character count, so you can match a layout or a field limit. Everything runs in your browser.",
+  howTo: [
+    "Choose Paragraphs, Sentences or Words and type how many you need.",
+    "For paragraphs, pick a short, medium or long length, and decide whether the text should start with 'Lorem ipsum dolor sit amet'.",
+    "Pick the output format: plain text, HTML paragraphs or an HTML list.",
+    "Press Regenerate for a fresh variation whenever the text looks repetitive.",
+    "Copy the result, or download it as a .txt or .html file.",
+  ],
+  features: [
+    "Paragraphs, sentences or an exact number of words",
+    "Short, medium and long paragraph lengths",
+    "Plain text, HTML paragraph and HTML list output",
+    "Optional classic 'Lorem ipsum dolor sit amet' opening",
+    "Regenerate for a new arrangement every time",
+    "Live word and character counters, plus .txt and .html download",
+  ],
   related: ["word-counter", "case-converter", "slug-generator"],
+  dateModified: "2026-11-27",
   article: [
     {
       heading: "What Lorem Ipsum is and why designers use it",
@@ -73,14 +92,24 @@ export const loremIpsumGeneratorTool: Tool = {
         "Choose Words, type the number you need, and the output contains exactly that many words. Use it for headlines, button labels, meta descriptions or any field with a character budget.",
     },
     {
-      question: "Why does the text always start with “Lorem ipsum dolor sit amet”?",
+      question: "Why does the text always start with 'Lorem ipsum dolor sit amet'?",
       answer:
-        "That opening is the traditional start, and many designers expect it. Untick the “Start with Lorem ipsum” option to get fully random text from the first word.",
+        "That opening is the traditional start, and many designers expect it. Untick the 'Start with Lorem ipsum' option to get fully random text from the first word.",
     },
     {
       question: "Is it a problem to leave placeholder text on a live website?",
       answer:
         "It can be. Visitors lose trust, and search engines may treat the page as low-value or duplicate content. Search your site for the word ipsum before launch to make sure no filler is left behind.",
+    },
+    {
+      question: "Can I get HTML instead of plain text?",
+      answer:
+        "Yes. Choose HTML paragraphs to wrap each block in p tags, or the HTML list option to wrap each item in li tags inside a ul. You can copy the markup or download it as a .html file and paste it straight into a template.",
+    },
+    {
+      question: "Will every click give me different text?",
+      answer:
+        "Yes. Press Regenerate and the word bank is arranged differently each time, so you can avoid obvious repetition in a mockup. Keep the classic opening switched on if you want the first sentence to stay the same.",
     },
   ],
 };

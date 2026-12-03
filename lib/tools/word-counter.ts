@@ -1,12 +1,13 @@
-import type { Tool } from "@/lib/types";
-
-export const wordCounterTool: Tool = {
+export const wordCounterTool = {
   slug: "word-counter",
   name: "Word & Character Counter",
+  h1: "Free Word Counter & Character Counter Online",
   description:
     "Count words, characters, sentences, paragraphs and reading time in real time. Analyze keyword density and clean up your text effortlessly.",
+  tagline:
+    "Paste your text to see words, characters, sentences and reading time at once.",
   category: "converters",
-  icon: "code", // or align with your icon set
+  icon: "code",
   keywords: [
     "word counter",
     "character counter",
@@ -14,10 +15,32 @@ export const wordCounterTool: Tool = {
     "keyword density",
     "text statistics",
     "syllable counter",
+    "word count online",
+    "count characters with and without spaces",
+    "speaking time calculator",
+    "keyword density checker",
+    "essay word counter",
   ],
-  seoTitle: "Word Counter & Text Statistics – Words, Characters, Reading Time",
+  seoTitle: "Free Word Counter Online, No Sign-Up",
   seoDescription:
-    "Free online word counter and text statistics tool. Instantly count words, characters, sentences, paragraphs, and reading time. Includes keyword density analysis.",
+    "Free online word counter, no sign-up needed. Count words, characters, sentences and reading time, with keyword density. Runs in your browser, no upload.",
+  intro:
+    "This free online word counter needs no sign-up. Paste or type your text and see words, characters with and without spaces, sentences, paragraphs and reading time. It runs in your browser, nothing is uploaded, and it is free forever.",
+  howTo: [
+    "Paste or type your text into the box. The counts update as you write.",
+    "Read the totals for words, characters with and without spaces, sentences and paragraphs.",
+    "Check the reading time and speaking time to see whether the text fits your target length.",
+    "Look at the keyword density analysis to spot words you repeat too often.",
+    "Clear the box when you are done. Your text is never sent anywhere.",
+  ],
+  features: [
+    "Words, characters (with and without spaces), sentences and paragraphs",
+    "Reading time and speaking time estimates",
+    "Keyword density analysis to avoid repeating words",
+    "Runs in your browser, nothing is uploaded",
+    "Free forever, no sign-up",
+  ],
+  dateModified: "2026-11-27",
   article: [
     {
       heading: "Why accurate word counting matters",
@@ -33,6 +56,13 @@ export const wordCounterTool: Tool = {
         "Keyword density analysis helps content creators verify keyword frequency and avoid keyword stuffing, ensuring optimal performance for search engines.",
       ],
     },
+    {
+      heading: "Word count targets worth knowing",
+      paragraphs: [
+        "Many briefs state a length, and a counter keeps you honest. Short blog posts and news items often sit between 500 and 800 words, in-depth guides run to 1,500 words or more, and school essays follow the number in the assignment. A meta description, by contrast, is measured in characters, because search results cut it off at roughly 155 to 160 of them.",
+        "Characters with spaces is usually the figure that platforms and forms use for their limits, while characters without spaces turns up in translation work and some exam rules. When in doubt, check which one the rule means. Paste your text once and read both numbers instead of counting twice.",
+      ],
+    },
   ],
   faqs: [
     {
@@ -43,7 +73,21 @@ export const wordCounterTool: Tool = {
       question: "How is reading time calculated?",
       answer: "Reading time is calculated based on an average reading speed of 225 words per minute.",
     },
+    {
+      question: "What is the difference between characters with and without spaces?",
+      answer:
+        "Characters with spaces counts every keystroke, including spaces. Characters without spaces leaves them out. Platform and form limits usually count spaces, while some translation rates and exam rules do not, so check which one applies to you.",
+    },
+    {
+      question: "How many words should a blog post have?",
+      answer:
+        "There is no magic number. Quick updates can be 500 words, while detailed guides often run past 1,500. Write as long as the topic needs, then use the counter to meet any length your brief asks for.",
+    },
+    {
+      question: "How do I check keyword density without stuffing?",
+      answer:
+        "Use the keyword density analysis to see which words you repeat most. If one term appears far more often than natural writing would, swap some for synonyms or rephrase the sentence. There is no fixed percentage that guarantees better results.",
+    },
   ],
 };
-
 export default wordCounterTool;

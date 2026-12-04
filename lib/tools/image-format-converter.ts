@@ -5,9 +5,9 @@ export const imageFormatConverter: ToolDefinition = {
   name: "Image Format Converter",
   h1: "Image Format Converter: PNG, JPG and WebP",
   tagline: "Convert, resize and compress images between PNG, JPG and WebP without uploading a single file.",
-  metaTitle: "Image Converter: PNG, JPG, WebP (Free, No Upload)",
+  metaTitle: "Free Image Converter: PNG, JPG, WebP",
   metaDescription:
-    "Convert images between PNG, JPG and WebP free in your browser. Batch convert, resize, set quality and download a ZIP. Files never leave your device.",
+    "Free online image converter for PNG, JPG and WebP. Batch convert, resize, set quality and download a ZIP. No sign-up, and files never leave your device.",
   category: "converters",
   icon: "refresh",
   keywords: [
@@ -16,14 +16,12 @@ export const imageFormatConverter: ToolDefinition = {
     "jpg to png",
     "webp to png",
     "webp to jpg",
-    "png to webp",
-    "jpg to webp",
-    "svg to png",
     "batch image converter",
+    "change image format",
     "convert image format online without upload",
   ],
   intro:
-    "Need a PNG as a JPG for an upload form, or a JPG as a lighter WebP for your website? This free image converter changes the format of one photo or a whole folder in a few taps. Choose PNG, JPG or WebP, adjust the quality, optionally shrink the size, and download the results. Everything happens inside your browser, so your pictures stay on your device.",
+    "Need a PNG as a JPG for an upload form, or a WebP back as a JPG? This free image converter changes the format of one photo or a whole folder in a few taps. Choose PNG, JPG or WebP, adjust the quality, optionally shrink the size, and download the results. It is free forever with no sign-up and no watermark, and everything happens inside your browser, so your pictures stay on your device.",
   howTo: [
     "Add your images by dragging them onto the drop area, or tap it to pick files from your device. You can add several at once.",
     "Choose the output format: PNG for sharp graphics and transparency, JPG for photos, or WebP for small web files.",
@@ -103,7 +101,12 @@ export const imageFormatConverter: ToolDefinition = {
   ],
   schemaType: "WebApplication",
   maxFileMB: 100,
-  related: ["image-compressor", "color-converter"],
+  related: [
+    "image-compressor",
+    "image-to-webp-converter",
+    "svg-to-png-converter",
+    "image-metadata-remover",
+  ],
   datePublished: "2026-11-27",
   dateModified: "2026-11-27",
 };

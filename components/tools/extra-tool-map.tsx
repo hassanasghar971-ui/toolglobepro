@@ -38,6 +38,7 @@ const TypingSpeedTool = dynamic(() => import("./TypingSpeedTool"), { loading: ()
 const VideoGifTool = dynamic(() => import("./VideoGifTool"), { loading: () => <ExtraSkeleton /> });
 const ZipTool = dynamic(() => import("./ZipTool"), { loading: () => <ExtraSkeleton /> });
 const RecorderTool = dynamic(() => import("./RecorderTool"), { loading: () => <ExtraSkeleton /> });
+const PhotoMakerTool = dynamic(() => import("./PhotoMakerTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -71,4 +72,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "video-to-gif-maker": VideoGifTool,
   "zip-creator-extractor": ZipTool,
   "screen-webcam-recorder": RecorderTool,
+  "id-passport-photo-maker": PhotoMakerTool,
 };

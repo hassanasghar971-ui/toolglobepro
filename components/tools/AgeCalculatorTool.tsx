@@ -1,5 +1,4 @@
 "use client";
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   calcAge,
@@ -7,6 +6,10 @@ import {
   formatNumber,
   todayString,
 } from "../../lib/date-diff-engine";
+
+const PRIMARY = "btn-primary inline-flex min-h-11 items-center justify-center";
+const BTN = "btn-secondary inline-flex min-h-11 items-center justify-center";
+const GHOST = "btn-ghost inline-flex min-h-11 items-center justify-center";
 
 function Stat(props: { label: string; value: string }) {
   return (
@@ -17,6 +20,18 @@ function Stat(props: { label: string; value: string }) {
   );
 }
 
+function saveText(text: string, filename: string) {
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
 export default function AgeCalculatorTool() {
   const [mode, setMode] = useState("age");
   const [birth, setBirth] = useState("");
@@ -25,12 +40,14 @@ export default function AgeCalculatorTool() {
   const [to, setTo] = useState("");
   const [includeEnd, setIncludeEnd] = useState(false);
   const [copied, setCopied] = useState("");
+  const [canShare, setCanShare] = useState(false);
   const timerRef = useRef(0);
 
   useEffect(() => {
     const t = todayString();
     setAsOf((p) => (p === "" ? t : p));
     setTo((p) => (p === "" ? t : p));
+    setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
     return undefined;
   }, []);
 
@@ -74,6 +91,86 @@ export default function AgeCalculatorTool() {
     flash(ok ? "Copied" : "Copy failed. Select the text and copy it by hand.");
   }
 
+  async function shareOut(text: string) {
+    try {
+      await navigator.share({ title: "Age calculator result", text: text });
+    } catch {
+      flash("Sharing was cancelled or is not available here.");
+    }
+  }
+
+  function ageSummary(): string {
+    if (!age.ok) return "";
+    return (
+      "Age: " + age.diff.summary + " (born " + age.bornWeekday + ", " + birth + "; measured at " + asOf + ")"
+    );
+  }
+
+  function ageLines(): string {
+    if (!age.ok) return "";
+    const next = age.birthdayToday
+      ? "Today is the birthday. Turning " + age.turning + "."
+      : "Next birthday: " +
+        age.nextDate +
+        ", in " +
+        formatNumber(age.daysUntil) +
+        " " +
+        (age.daysUntil === 1 ? "day" : "days") +
+        " (turning " +
+        age.turning +
+        ")";
+    return [
+      "Age: " + age.diff.summary,
+      "Born on a " + age.bornWeekday + " (" + birth + ")",
+      "Measured at: " + asOf,
+      "Total months: " + formatNumber(age.diff.totalMonths),
+      "Total weeks: " + formatNumber(age.diff.weeks) + " (+" + age.diff.weekRemDays + " d)",
+      "Total days: " + formatNumber(age.diff.totalDays),
+      "Total hours: " + formatNumber(age.diff.hours),
+      "Total minutes: " + formatNumber(age.diff.minutes),
+      next,
+    ].join("\n");
+  }
+
+  function diffSummary(): string {
+    if (!diff.ok) return "";
+    return "From " + from + " to " + to + ": " + diff.summary + " (" + formatNumber(diff.totalDays) + " days)";
+  }
+
+  function diffLines(): string {
+    if (!diff.ok) return "";
+    return [
+      "From " + from + " to " + to,
+      "Difference: " + diff.summary,
+      "Total days: " + formatNumber(diff.totalDays),
+      "Total weeks: " + formatNumber(diff.weeks) + " (+" + diff.weekRemDays + " d)",
+      "Total months: " + formatNumber(diff.totalMonths),
+      "Weekdays (Mon to Fri): " + formatNumber(diff.weekdays),
+      "Total hours: " + formatNumber(diff.hours),
+      "Total minutes: " + formatNumber(diff.minutes),
+      includeEnd ? "The end date was counted too." : "The end date was not counted.",
+    ].join("\n");
+  }
+
+  function resetAge() {
+    setBirth("");
+    setAsOf(todayString());
+    flash("Cleared");
+  }
+
+  function resetDiff() {
+    setFrom("");
+    setTo(todayString());
+    setIncludeEnd(false);
+    flash("Cleared");
+  }
+
+  function swapDates() {
+    const keep = from;
+    setFrom(to);
+    setTo(keep);
+  }
+
   const showAge = birth !== "" && asOf !== "";
   const showDiff = from !== "" && to !== "";
 
@@ -82,14 +179,16 @@ export default function AgeCalculatorTool() {
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          className={mode === "age" ? "chip ring-2 ring-blue-500" : "chip"}
+          aria-pressed={mode === "age"}
+          className={mode === "age" ? "chip min-h-11 ring-2 ring-blue-500" : "chip min-h-11"}
           onClick={() => setMode("age")}
         >
           Age calculator
         </button>
         <button
           type="button"
-          className={mode === "diff" ? "chip ring-2 ring-blue-500" : "chip"}
+          aria-pressed={mode === "diff"}
+          className={mode === "diff" ? "chip min-h-11 ring-2 ring-blue-500" : "chip min-h-11"}
           onClick={() => setMode("diff")}
         >
           Date difference
@@ -106,7 +205,7 @@ export default function AgeCalculatorTool() {
               <input
                 id="age-b"
                 type="date"
-                className="input w-full"
+                className="input min-h-11 w-full"
                 min="1000-01-01"
                 max="9999-12-31"
                 value={birth}
@@ -121,16 +220,21 @@ export default function AgeCalculatorTool() {
                 <input
                   id="age-t"
                   type="date"
-                  className="input w-full"
+                  className="input min-h-11 w-full"
                   min="1000-01-01"
                   max="9999-12-31"
                   value={asOf}
                   onChange={(e) => setAsOf(e.target.value)}
                 />
-                <button type="button" className="btn-secondary" onClick={() => setAsOf(todayString())}>
+                <button type="button" className={BTN} onClick={() => setAsOf(todayString())}>
                   Today
                 </button>
               </div>
+            </div>
+            <div className="sm:col-span-2">
+              <button type="button" className={GHOST} onClick={resetAge}>
+                Reset
+              </button>
             </div>
           </div>
 
@@ -169,29 +273,24 @@ export default function AgeCalculatorTool() {
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  className="btn-primary"
-                  onClick={() =>
-                    copyText(
-                      "Age: " +
-                        age.diff.summary +
-                        " (born " +
-                        age.bornWeekday +
-                        ", " +
-                        birth +
-                        "; measured at " +
-                        asOf +
-                        ")",
-                    )
-                  }
-                >
+                <button type="button" className={PRIMARY} onClick={() => void copyText(ageSummary())}>
                   Copy result
                 </button>
-                <span className="text-sm" role="status">
-                  {copied}
-                </span>
+                <button type="button" className={BTN} onClick={() => void copyText(ageLines())}>
+                  Copy all details
+                </button>
+                <button type="button" className={BTN} onClick={() => saveText(ageLines(), "age-result.txt")}>
+                  Download .txt
+                </button>
+                {canShare ? (
+                  <button type="button" className={BTN} onClick={() => void shareOut(ageLines())}>
+                    Share
+                  </button>
+                ) : null}
               </div>
+              <p className="min-h-5 text-sm" role="status" aria-live="polite">
+                {copied}
+              </p>
             </div>
           ) : null}
         </>
@@ -203,15 +302,20 @@ export default function AgeCalculatorTool() {
                 <label className="mb-1 block text-sm font-semibold" htmlFor="dd-f">
                   Start date
                 </label>
-                <input
-                  id="dd-f"
-                  type="date"
-                  className="input w-full"
-                  min="1000-01-01"
-                  max="9999-12-31"
-                  value={from}
-                  onChange={(e) => setFrom(e.target.value)}
-                />
+                <div className="flex gap-2">
+                  <input
+                    id="dd-f"
+                    type="date"
+                    className="input min-h-11 w-full"
+                    min="1000-01-01"
+                    max="9999-12-31"
+                    value={from}
+                    onChange={(e) => setFrom(e.target.value)}
+                  />
+                  <button type="button" className={BTN} onClick={() => setFrom(todayString())}>
+                    Today
+                  </button>
+                </div>
               </div>
               <div>
                 <label className="mb-1 block text-sm font-semibold" htmlFor="dd-t">
@@ -221,27 +325,35 @@ export default function AgeCalculatorTool() {
                   <input
                     id="dd-t"
                     type="date"
-                    className="input w-full"
+                    className="input min-h-11 w-full"
                     min="1000-01-01"
                     max="9999-12-31"
                     value={to}
                     onChange={(e) => setTo(e.target.value)}
                   />
-                  <button type="button" className="btn-secondary" onClick={() => setTo(todayString())}>
+                  <button type="button" className={BTN} onClick={() => setTo(todayString())}>
                     Today
                   </button>
                 </div>
               </div>
             </div>
-            <label className="flex items-start gap-2 text-sm">
+            <label className="flex min-h-11 items-center gap-2 text-sm">
               <input
                 type="checkbox"
-                className="mt-1"
+                className="size-5"
                 checked={includeEnd}
                 onChange={(e) => setIncludeEnd(e.target.checked)}
               />
               <span>Count the end date too (adds one day to the totals)</span>
             </label>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={BTN} onClick={swapDates}>
+                Swap dates
+              </button>
+              <button type="button" className={GHOST} onClick={resetDiff}>
+                Reset
+              </button>
+            </div>
           </div>
 
           {showDiff && !diff.ok ? (
@@ -275,29 +387,24 @@ export default function AgeCalculatorTool() {
                 1,440.
               </p>
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  className="btn-primary"
-                  onClick={() =>
-                    copyText(
-                      "From " +
-                        from +
-                        " to " +
-                        to +
-                        ": " +
-                        diff.summary +
-                        " (" +
-                        formatNumber(diff.totalDays) +
-                        " days)",
-                    )
-                  }
-                >
+                <button type="button" className={PRIMARY} onClick={() => void copyText(diffSummary())}>
                   Copy result
                 </button>
-                <span className="text-sm" role="status">
-                  {copied}
-                </span>
+                <button type="button" className={BTN} onClick={() => void copyText(diffLines())}>
+                  Copy all details
+                </button>
+                <button type="button" className={BTN} onClick={() => saveText(diffLines(), "date-difference.txt")}>
+                  Download .txt
+                </button>
+                {canShare ? (
+                  <button type="button" className={BTN} onClick={() => void shareOut(diffLines())}>
+                    Share
+                  </button>
+                ) : null}
               </div>
+              <p className="min-h-5 text-sm" role="status" aria-live="polite">
+                {copied}
+              </p>
             </div>
           ) : null}
         </>

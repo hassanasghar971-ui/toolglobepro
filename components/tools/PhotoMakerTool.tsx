@@ -199,7 +199,7 @@ export default function PhotoMakerTool() {
   const past = useRef<Edit[]>([]);
   const future = useRef<Edit[]>([]);
   const lastChange = useRef(0);
-  const pointers = useRef>(new Map());
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
   const lastDist = useRef(0);
   const openRef = useRef<(f: File) => void>(() => undefined);
 

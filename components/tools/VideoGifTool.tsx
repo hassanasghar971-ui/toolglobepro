@@ -39,15 +39,24 @@ const VIDEO_EXTENSIONS = [".mp4", ".webm", ".mov", ".m4v", ".mkv", ".ogv", ".3gp
 const ACCEPT_TYPES = "video/*," + VIDEO_EXTENSIONS.join(",");
 const MAX_RETRIES = 3;
 const MEMORY_COPY_MAX = 125829120;
-const DECODER_RELEASE_MS = 350;
+const DECODER_RELEASE_FIRST_MS = 250;
+const DECODER_RELEASE_AGAIN_MS = 700;
 const LOAD_WATCHDOG_MS = 20000;
 const URL_RELEASE_MS = 5000;
+const PREVIEW_FPS = 8;
+const PREVIEW_MAX_STEPS = 600;
+const SEEK_GUARD_MS = 1200;
 const btn = "btn-secondary inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed";
 const primary = "btn-primary inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed";
 const borderStyle = { borderColor: "rgba(128,128,128,0.35)" };
 const activeStyle = {
   borderColor: "rgba(34,197,94,0.8)",
   background: "rgba(34,197,94,0.15)",
+};
+const infoBoxStyle = {
+  border: "1px solid rgba(128,128,128,0.35)",
+  borderRadius: 8,
+  padding: 12,
 };
 const ICON_UPLOAD = "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12";
 const ICON_DOWNLOAD = "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3";
@@ -64,6 +73,11 @@ const ICON_LIST = "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01";
 const ICON_START = "M19 20L9 12l10-8zM5 19V5";
 const ICON_END = "M5 4l10 8-10 8zM19 5v14";
 const ICON_CLIP = "M4 12h16M4 6h16M4 18h16";
+interface ReadResult {
+  ok: boolean;
+  buf?: ArrayBuffer;
+  reason: string;
+}
 function Svg(props: { d: string }) {
   return (
     <svg
@@ -152,19 +166,41 @@ function guessType(f: File) {
   if (lower.endsWith(".mkv")) return "video/x-matroska";
   return "video/mp4";
 }
+function brandFromBytes(a: Uint8Array) {
+  const tag = String.fromCharCode(a[4] ?? 0, a[5] ?? 0, a[6] ?? 0, a[7] ?? 0);
+  const brand = String.fromCharCode(a[8] ?? 0, a[9] ?? 0, a[10] ?? 0, a[11] ?? 0);
+  if (tag === "ftyp") return "MP4 or MOV family, brand " + brand;
+  if ((a[0] ?? 0) === 0x1a && (a[1] ?? 0) === 0x45 && (a[2] ?? 0) === 0xdf && (a[3] ?? 0) === 0xa3) {
+    return "WebM or MKV";
+  }
+  return "unknown header";
+}
 async function sniffBrand(f: File) {
   try {
     const buf = await f.slice(0, 16).arrayBuffer();
-    const a = new Uint8Array(buf);
-    const tag = String.fromCharCode(a[4] ?? 0, a[5] ?? 0, a[6] ?? 0, a[7] ?? 0);
-    const brand = String.fromCharCode(a[8] ?? 0, a[9] ?? 0, a[10] ?? 0, a[11] ?? 0);
-    if (tag === "ftyp") return "MP4 or MOV family, brand " + brand;
-    if ((a[0] ?? 0) === 0x1a && (a[1] ?? 0) === 0x45 && (a[2] ?? 0) === 0xdf && (a[3] ?? 0) === 0xa3) {
-      return "WebM or MKV";
-    }
-    return "unknown header";
+    return brandFromBytes(new Uint8Array(buf));
   } catch {
     return "the file header could not be read";
+  }
+}
+async function readBytes(f: File): Promise<ReadResult> {
+  let reason = "";
+  try {
+    const buf = await f.arrayBuffer();
+    return { ok: true, buf, reason: "" };
+  } catch (err) {
+    reason = err instanceof Error ? err.name + ": " + err.message : "unknown reason";
+  }
+  try {
+    const buf2 = await new Promise<ArrayBuffer>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as ArrayBuffer);
+      reader.onerror = () => reject(reader.error ?? new Error("FileReader failed"));
+      reader.readAsArrayBuffer(f);
+    });
+    return { ok: true, buf: buf2, reason: "" };
+  } catch {
+    return { ok: false, reason };
   }
 }
 function support(type: string) {
@@ -181,6 +217,39 @@ function errorCodeText(code: number) {
   if (code === 3) return "the video could not be decoded (code 3)";
   if (code === 4) return "the format or codec is not supported (code 4)";
   return "no error code was given";
+}
+function fileLine(f: File) {
+  return (
+    "File: " +
+    f.name +
+    " (" +
+    (f.type === "" ? "no type" : f.type) +
+    ", " +
+    formatBytes(f.size) +
+    ")"
+  );
+}
+function describeReadBlock(f: File, probe: { read: string; brand: string }) {
+  const lines: string[] = [];
+  lines.push(
+    "Your phone stopped this page from reading the video file. The video itself is probably fine."
+  );
+  lines.push(fileLine(f));
+  lines.push("File check: " + probe.read);
+  lines.push("Header: " + probe.brand);
+  lines.push(
+    "Why this can happen: some Android phones give a web page only a short permission to read a picked file. This is phone and browser behaviour, not a video format problem."
+  );
+  lines.push("What to try:");
+  lines.push("1. Tap Choose file again and pick the video once more.");
+  lines.push(
+    "2. If it fails again, tap Refresh page, then choose the video. That gives the page a clean start."
+  );
+  lines.push(
+    "3. Pick the file from a different place, for example Files or Downloads instead of Recent or Photos."
+  );
+  lines.push("4. If it still fails, tap Copy details and send them to the site owner.");
+  return lines.join("\n");
 }
 function describeFailure(
   f: File,
@@ -200,15 +269,7 @@ function describeFailure(
       ? "This file has sound, but this browser could not show its picture."
       : "This browser could not play that video."
   );
-  lines.push(
-    "File: " +
-      f.name +
-      " (" +
-      (f.type === "" ? "no type" : f.type) +
-      ", " +
-      formatBytes(f.size) +
-      ")"
-  );
+  lines.push(fileLine(f));
   lines.push("File check: " + (probe.read === "" ? "not done (large file, loaded directly)" : probe.read));
   lines.push("Header: " + (probe.brand === "" ? "not read" : probe.brand));
   lines.push("Browser report: " + errorCodeText(err ? err.code : 0) + detail);
@@ -316,10 +377,17 @@ export default function VideoGifTool() {
   const startedAtRef = useRef(0);
   const failRef = useRef<() => void>(() => undefined);
   const urlsRef = useRef({ video: "", result: "" });
+  const rangeRef = useRef({ start: 0, end: 0 });
+  const seekBusyRef = useRef(false);
+  const seekWantRef = useRef(-1);
+  const seekTimerRef = useRef(0);
   const [file, setFile] = useState<File>();
   const [videoUrl, setVideoUrl] = useState("");
+  const [videoGen, setVideoGen] = useState(0);
+  const [inputGen, setInputGen] = useState(0);
   const [opening, setOpening] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [readBlocked, setReadBlocked] = useState(false);
   const [duration, setDuration] = useState(0);
   const [srcW, setSrcW] = useState(0);
   const [srcH, setSrcH] = useState(0);
@@ -347,6 +415,7 @@ export default function VideoGifTool() {
   const [canCopyGif, setCanCopyGif] = useState(false);
   const hasVideo = videoUrl !== "" && duration > 0 && srcW > 0;
   const showVideoCard = (videoUrl !== "" || opening) && !loadFailed;
+  const steppedPreview = opts.reverse ? true : opts.boomerang;
   const geo = cropGeometry(
     hasVideo ? srcW : 16,
     hasVideo ? srcH : 9,
@@ -373,6 +442,9 @@ export default function VideoGifTool() {
     setNotice({ text: message, bad: bad === true });
     window.clearTimeout(noticeTimer.current);
     noticeTimer.current = window.setTimeout(() => setNotice({ text: "", bad: false }), 3500);
+  }
+  function freshInput() {
+    setInputGen((g) => g + 1);
   }
   function setOpt<K extends keyof GifSettings>(key: K, value: GifSettings[K]) {
     setOpts((o) => {
@@ -423,12 +495,23 @@ export default function VideoGifTool() {
     return undefined;
   });
   useEffect(() => {
+    rangeRef.current = { start, end };
+    return undefined;
+  });
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return undefined;
+    v.setAttribute("disablepictureinpicture", "");
+    v.setAttribute("disableremoteplayback", "");
+    return undefined;
+  }, [videoGen]);
+  useEffect(() => {
     const v = videoRef.current;
     if (!v) return undefined;
     if (videoUrl === "") return undefined;
     v.src = videoUrl;
     return undefined;
-  }, [videoUrl]);
+  }, [videoUrl, videoGen]);
   useEffect(() => {
     if (videoUrl === "") return undefined;
     const id = window.setTimeout(() => {
@@ -441,22 +524,76 @@ export default function VideoGifTool() {
     const v = videoRef.current;
     if (!v) return undefined;
     if (!previewing) return undefined;
-    v.playbackRate = Math.min(4, Math.max(0.25, opts.speed));
-    if (v.currentTime < start - 0.05 || v.currentTime >= end - 0.02) v.currentTime = start;
-    const p = v.play();
-    if (p && typeof p.catch === "function") {
-      p.catch(() => setPreviewing(false));
-    }
-    const id = window.setInterval(() => {
-      if (v.currentTime >= end - 0.02 || v.currentTime < start - 0.3) {
-        v.currentTime = start;
-      }
-    }, 40);
-    return () => {
-      window.clearInterval(id);
+    let alive = true;
+    let raf = 0;
+    const r0 = rangeRef.current;
+    if (opts.reverse ? true : opts.boomerang) {
       v.pause();
+      const all = buildFrameTimes(
+        r0.start,
+        r0.end,
+        PREVIEW_FPS,
+        opts.speed,
+        opts.reverse,
+        opts.boomerang
+      );
+      if (all.length === 0) {
+        setPreviewing(false);
+        return undefined;
+      }
+      const stride = Math.max(1, Math.ceil(all.length / PREVIEW_MAX_STEPS));
+      const gap = (1000 / PREVIEW_FPS) * stride;
+      const run = async () => {
+        while (alive) {
+          for (let i = 0; i < all.length; i += stride) {
+            if (!alive) return;
+            const t0 = Date.now();
+            const ok = await seekVideo(v, all[i] ?? r0.start);
+            if (!alive) return;
+            if (!ok) {
+              setPreviewing(false);
+              return;
+            }
+            const spent = Date.now() - t0;
+            await wait(Math.max(0, gap - spent));
+          }
+        }
+      };
+      run();
+    } else {
+      v.playbackRate = Math.min(4, Math.max(0.25, opts.speed));
+      if (v.currentTime < r0.start - 0.05) v.currentTime = r0.start;
+      if (v.currentTime >= r0.end - 0.05) v.currentTime = r0.start;
+      const first = v.play();
+      if (first && typeof first.catch === "function") {
+        first.catch(() => setPreviewing(false));
+      }
+      const tick = () => {
+        if (!alive) return;
+        const r = rangeRef.current;
+        if (!v.seeking) {
+          const atEnd = v.ended ? true : v.currentTime >= r.end - 0.03;
+          if (atEnd) {
+            v.currentTime = r.start;
+            if (v.paused) {
+              const again = v.play();
+              if (again && typeof again.catch === "function") {
+                again.catch(() => undefined);
+              }
+            }
+          }
+        }
+        raf = window.requestAnimationFrame(tick);
+      };
+      raf = window.requestAnimationFrame(tick);
+    }
+    return () => {
+      alive = false;
+      window.cancelAnimationFrame(raf);
+      v.pause();
+      v.playbackRate = 1;
     };
-  }, [previewing, start, end, opts.speed]);
+  }, [previewing, opts.speed, opts.reverse, opts.boomerang]);
   useEffect(() => {
     return () => {
       cancelRef.current = true;
@@ -467,6 +604,7 @@ export default function VideoGifTool() {
       if (urlsRef.current.result !== "") URL.revokeObjectURL(urlsRef.current.result);
       window.clearTimeout(noticeTimer.current);
       window.clearTimeout(retryRef.current);
+      window.clearTimeout(seekTimerRef.current);
     };
   }, []);
   function clearResult() {
@@ -493,39 +631,19 @@ export default function VideoGifTool() {
     setError(text);
     releaseVideo();
   }
-  async function prepareSource(f: File, attempt: number) {
-    const small = f.size <= MEMORY_COPY_MAX;
+  function pickSource(f: File, attempt: number): Blob {
     const typedDirect: Blob = f.type.startsWith("video/")
       ? f
       : new Blob([f], { type: guessType(f) });
-    if (attempt === 0 && small) {
-      const cached = copyRef.current[0];
-      if (cached) return cached;
-      try {
-        const buf = await f.arrayBuffer();
-        const copy = new Blob([buf], { type: guessType(f) });
-        copyRef.current = [copy];
-        probeRef.current.read = "read OK (" + formatBytes(buf.byteLength) + " copied into memory)";
-        return copy;
-      } catch (err) {
-        probeRef.current.read =
-          "the phone did not let the tool read this file (" +
-          (err instanceof Error ? err.name + ": " + err.message : "unknown reason") +
-          ")";
-        return typedDirect;
-      }
-    }
-    if (attempt === 0) return typedDirect;
-    if (attempt === 1) return typedDirect;
-    if (attempt === 2) {
-      const cached = copyRef.current[0];
-      return new Blob([cached ?? f], { type: "" });
-    }
-    return new Blob([f], { type: "" });
+    const cached = copyRef.current[0];
+    if (attempt === 0) return cached ?? typedDirect;
+    if (attempt === 1) return cached ?? typedDirect;
+    if (attempt === 2) return new Blob([cached ?? f], { type: "" });
+    return cached ?? new Blob([f], { type: "" });
   }
-  async function loadSource(f: File, attempt: number, token: number) {
-    const src = await prepareSource(f, attempt);
+  function loadSource(f: File, attempt: number, token: number) {
     if (token !== tokenRef.current) return;
+    const src = pickSource(f, attempt);
     const url = URL.createObjectURL(src);
     const old = urlsRef.current.video;
     urlsRef.current.video = url;
@@ -535,42 +653,58 @@ export default function VideoGifTool() {
     setOpening(false);
     setVideoUrl(url);
   }
-  function scheduleRetry(delay: number) {
+  function scheduleRetry(delay: number, token: number) {
     window.clearTimeout(retryRef.current);
     retryRef.current = window.setTimeout(() => {
       retryRef.current = 0;
+      if (token !== tokenRef.current) return;
       const f = fileRef.current[0];
       if (!f) return;
-      if (urlsRef.current.video === "") return;
-      loadSource(f, attemptRef.current, tokenRef.current);
+      if (attemptRef.current >= MAX_RETRIES) setVideoGen((g) => g + 1);
+      loadSource(f, attemptRef.current, token);
     }, delay);
   }
-  async function openFile(f: File) {
+  async function openFile(f: File, reuse?: boolean) {
     if (busy) return;
     if (f.type.startsWith("image/")) {
       setError("That is an image, not a video. Use one of the image tools for pictures.");
+      freshInput();
       return;
     }
     if (f.size === 0) {
       setError("That file is empty (0 bytes). Please choose another video.");
+      freshInput();
       return;
     }
     if (f.size > MAX_VIDEO_BYTES) {
       setError("That file is " + formatBytes(f.size) + ". The limit is 600 MB.");
+      freshInput();
       return;
     }
+    const small = f.size <= MEMORY_COPY_MAX;
+    const keep = reuse === true ? copyRef.current[0] : undefined;
+    const readPromise = small && !keep ? readBytes(f) : undefined;
+    const hadVideo = urlsRef.current.video !== "";
     const token = tokenRef.current + 1;
     tokenRef.current = token;
     window.clearTimeout(retryRef.current);
     retryRef.current = 0;
     attemptRef.current = 0;
-    copyRef.current = [];
-    probeRef.current = { read: "", brand: "" };
-    releaseVideo();
-    clearResult();
+    copyRef.current = keep ? [keep] : [];
+    if (!keep) probeRef.current = { read: "", brand: "" };
+    seekWantRef.current = -1;
+    seekBusyRef.current = false;
     setPreviewing(false);
+    releaseVideo();
+    const oldUrl = urlsRef.current.video;
+    urlsRef.current.video = "";
+    if (oldUrl !== "") {
+      window.setTimeout(() => URL.revokeObjectURL(oldUrl), URL_RELEASE_MS);
+    }
+    clearResult();
     setError("");
     setLoadFailed(false);
+    setReadBlocked(false);
     setFile(f);
     fileRef.current = [f];
     setDuration(0);
@@ -580,17 +714,39 @@ export default function VideoGifTool() {
     setEnd(0);
     setVideoUrl("");
     setOpening(true);
-    const brand = await sniffBrand(f);
+    if (readPromise) {
+      const res = await readPromise;
+      if (token !== tokenRef.current) return;
+      freshInput();
+      if (res.ok && res.buf) {
+        const copy = new Blob([res.buf], { type: guessType(f) });
+        copyRef.current = [copy];
+        probeRef.current.read =
+          "read OK (" + formatBytes(res.buf.byteLength) + " copied into memory)";
+        probeRef.current.brand = brandFromBytes(
+          new Uint8Array(res.buf, 0, Math.min(16, res.buf.byteLength))
+        );
+      } else {
+        probeRef.current.read =
+          "the phone did not let the tool read this file (" + res.reason + ")";
+        probeRef.current.brand = "not read (same reason)";
+        setReadBlocked(true);
+        failLoad(describeReadBlock(f, probeRef.current));
+        return;
+      }
+    } else if (!keep) {
+      const brand = await sniffBrand(f);
+      if (token !== tokenRef.current) return;
+      probeRef.current.brand = brand;
+      freshInput();
+    }
+    await wait(hadVideo ? DECODER_RELEASE_AGAIN_MS : DECODER_RELEASE_FIRST_MS);
     if (token !== tokenRef.current) return;
-    probeRef.current.brand = brand;
-    await wait(DECODER_RELEASE_MS);
-    if (token !== tokenRef.current) return;
-    await loadSource(f, 0, token);
+    loadSource(f, 0, token);
   }
   function onPick(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     if (f) openFile(f);
-    e.target.value = "";
   }
   function onDrop(e: DragEvent<HTMLDivElement>) {
     e.preventDefault();
@@ -640,9 +796,15 @@ export default function VideoGifTool() {
     }, 6000);
     v.currentTime = 1e101;
   }
+  function isCurrentSource(v: HTMLVideoElement) {
+    const cur = v.getAttribute("src") ?? "";
+    if (cur === "") return false;
+    return cur === urlsRef.current.video;
+  }
   function onMeta() {
     const v = videoRef.current;
     if (!v) return;
+    if (!isCurrentSource(v)) return;
     if (v.duration === Infinity) {
       fixInfiniteDuration(v);
       return;
@@ -652,41 +814,71 @@ export default function VideoGifTool() {
   function onVideoError() {
     const v = videoRef.current;
     const f = fileRef.current[0];
+    if (!v) return;
     if (!f) return;
-    if (urlsRef.current.video === "") return;
+    if (!isCurrentSource(v)) return;
     if (retryRef.current !== 0) return;
     if (busy) return;
     if (duration === 0 && attemptRef.current < MAX_RETRIES) {
       attemptRef.current += 1;
       releaseVideo();
-      scheduleRetry(attemptRef.current === 1 ? 500 : 900);
+      scheduleRetry(attemptRef.current === 1 ? 500 : 900, tokenRef.current);
       return;
     }
     setPreviewing(false);
-    const text = describeFailure(f, false, attemptRef.current + 1, probeRef.current, v ?? undefined);
+    const text = describeFailure(f, false, attemptRef.current + 1, probeRef.current, v);
     if (duration > 0) {
       setError(text);
       return;
     }
     failLoad(text);
   }
+  function runSeek(t: number) {
+    const v = videoRef.current;
+    if (!v) return;
+    seekBusyRef.current = true;
+    window.clearTimeout(seekTimerRef.current);
+    seekTimerRef.current = window.setTimeout(() => {
+      seekBusyRef.current = false;
+      flushSeek();
+    }, SEEK_GUARD_MS);
+    v.currentTime = t;
+  }
+  function flushSeek() {
+    const want = seekWantRef.current;
+    if (want < 0) return;
+    seekWantRef.current = -1;
+    runSeek(want);
+  }
+  function onSeeked() {
+    window.clearTimeout(seekTimerRef.current);
+    seekBusyRef.current = false;
+    flushSeek();
+  }
   function seekQuick(t: number) {
     const v = videoRef.current;
-    if (v) v.currentTime = t;
+    if (!v) return;
+    if (!v.paused) v.pause();
+    const top = duration > 0 ? Math.max(0, duration - 0.04) : t;
+    seekWantRef.current = Math.max(0, Math.min(t, top));
+    if (!seekBusyRef.current) flushSeek();
   }
   function changeStart(value: number) {
     const s = Math.max(0, Math.min(value, end - MIN_CLIP_SECONDS));
+    setPreviewing(false);
     setStart(s);
     seekQuick(s);
   }
   function changeEnd(value: number) {
     const e = Math.min(duration, Math.max(value, start + MIN_CLIP_SECONDS));
+    setPreviewing(false);
     setEnd(e);
     seekQuick(e);
   }
   function setStartHere() {
     const v = videoRef.current;
     if (!v) return;
+    setPreviewing(false);
     const t = v.currentTime;
     if (t >= end - MIN_CLIP_SECONDS) {
       setEnd(Math.min(duration, t + 1));
@@ -698,6 +890,7 @@ export default function VideoGifTool() {
   function setEndHere() {
     const v = videoRef.current;
     if (!v) return;
+    setPreviewing(false);
     const t = v.currentTime;
     if (t <= start + MIN_CLIP_SECONDS) {
       setStart(Math.max(0, t - 1));
@@ -707,6 +900,7 @@ export default function VideoGifTool() {
     }
   }
   function wholeClip() {
+    setPreviewing(false);
     setStart(0);
     setEnd(duration);
     seekQuick(0);
@@ -732,6 +926,8 @@ export default function VideoGifTool() {
     window.clearTimeout(retryRef.current);
     retryRef.current = 0;
     attemptRef.current = 0;
+    seekWantRef.current = -1;
+    seekBusyRef.current = false;
     releaseVideo();
     const old = urlsRef.current.video;
     if (old !== "") {
@@ -742,10 +938,12 @@ export default function VideoGifTool() {
     copyRef.current = [];
     probeRef.current = { read: "", brand: "" };
     clearResult();
+    freshInput();
     setFile(undefined);
     setVideoUrl("");
     setOpening(false);
     setLoadFailed(false);
+    setReadBlocked(false);
     setDuration(0);
     setSrcW(0);
     setSrcH(0);
@@ -1021,6 +1219,7 @@ export default function VideoGifTool() {
       >
         <h2 className="font-semibold mb-3">1. Choose your video</h2>
         <input
+          key={inputGen}
           ref={fileInputRef}
           type="file"
           accept={ACCEPT_TYPES}
@@ -1057,6 +1256,39 @@ export default function VideoGifTool() {
             </p>
           ) : null}
         </div>
+        <div className="mt-4 text-sm" style={infoBoxStyle}>
+          <div className="font-semibold mb-2">{"Supported videos & limits"}</div>
+          <ul className="list-disc ml-5 space-y-1 opacity-90">
+            <li>
+              <strong>Works best:</strong> MP4 (H.264), WebM (VP8 or VP9), and MOV or M4V files
+              that your browser can play. Most phone and screen-recording videos are fine.
+            </li>
+            <li>
+              <strong>Why one can fail:</strong> your browser decodes the video, not this site.
+              HEVC (H.265), 10-bit or HDR clips, and some old AVI or MKV files do not play in some
+              browsers, even when your gallery plays them. Try Chrome on a computer or Safari on an
+              iPhone, or re-save the video as an H.264 MP4.
+            </li>
+            <li>
+              <strong>File size:</strong> up to 600 MB. Very large files also need enough free
+              memory on your device.
+            </li>
+            <li>
+              <strong>GIF output:</strong> up to 1280 px wide, 900 frames and 400 million pixels
+              in total (width x height x frames). You get a warning before you start if you go
+              over.
+            </li>
+            <li>
+              <strong>Opening a second video:</strong> on some Android phones the browser loses
+              permission to read a file you picked a moment ago. If you see that the file could
+              not be read, tap Refresh page and choose the video again.
+            </li>
+            <li>
+              <strong>Good to know:</strong> a GIF has no sound. Your video is never uploaded;
+              everything runs in this tab.
+            </li>
+          </ul>
+        </div>
         {notice.text !== "" ? (
           <p
             role="status"
@@ -1073,16 +1305,36 @@ export default function VideoGifTool() {
         ) : null}
         {loadFailed && file ? (
           <div className="flex flex-wrap gap-2 mt-3">
-            <button
-              type="button"
-              className={primary}
-              disabled={busy}
-              onClick={() => {
-                openFile(file);
-              }}
-            >
-              <Svg d={ICON_RESET} /> Try again
-            </button>
+            {readBlocked ? (
+              <button
+                type="button"
+                className={primary}
+                disabled={busy}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Svg d={ICON_UPLOAD} /> Choose file again
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={primary}
+                disabled={busy}
+                onClick={() => {
+                  openFile(file, true);
+                }}
+              >
+                <Svg d={ICON_RESET} /> Try again
+              </button>
+            )}
+            {readBlocked ? (
+              <button
+                type="button"
+                className={btn}
+                onClick={() => window.location.reload()}
+              >
+                <Svg d={ICON_RESET} /> Refresh page
+              </button>
+            ) : null}
             <button type="button" className={btn} onClick={copyError}>
               <Svg d={ICON_COPY} /> Copy details
             </button>
@@ -1092,6 +1344,7 @@ export default function VideoGifTool() {
       <div className="card" style={showVideoCard ? undefined : { display: "none" }}>
         <h2 className="font-semibold mb-3">2. Pick the part you want</h2>
         <video
+          key={videoGen}
           ref={videoRef}
           controls
           muted
@@ -1099,7 +1352,16 @@ export default function VideoGifTool() {
           preload="auto"
           onLoadedMetadata={onMeta}
           onError={onVideoError}
-          style={{ width: "100%", maxHeight: 360, background: "#000", borderRadius: 8 }}
+          onSeeked={onSeeked}
+          style={{
+            display: "block",
+            width: "100%",
+            aspectRatio: hasVideo ? srcW + " / " + srcH : "16 / 9",
+            maxHeight: 360,
+            objectFit: "contain",
+            background: "#000",
+            borderRadius: 8,
+          }}
         />
         {hasVideo ? (
           <div className="mt-4 space-y-3">
@@ -1132,8 +1394,8 @@ export default function VideoGifTool() {
               />
             </div>
             <p className="text-sm opacity-70">
-              Scrub the video above, then use the buttons to mark the exact start and end.
-              Selected: {clipSeconds.toFixed(1)} s.
+              Drag the sliders, or scrub the video above and use the buttons to mark the exact
+              start and end. Selected: {clipSeconds.toFixed(1)} s.
             </p>
             <div className="flex flex-wrap gap-2">
               <button type="button" className={btn} disabled={busy} onClick={setStartHere}>
@@ -1146,7 +1408,10 @@ export default function VideoGifTool() {
                 type="button"
                 className={btn}
                 disabled={busy}
-                onClick={() => seekQuick(start)}
+                onClick={() => {
+                  setPreviewing(false);
+                  seekQuick(start);
+                }}
               >
                 <Svg d={ICON_START} /> Go to start
               </button>
@@ -1154,7 +1419,10 @@ export default function VideoGifTool() {
                 type="button"
                 className={btn}
                 disabled={busy}
-                onClick={() => seekQuick(Math.max(start, end - 0.05))}
+                onClick={() => {
+                  setPreviewing(false);
+                  seekQuick(Math.max(start, end - 0.05));
+                }}
               >
                 <Svg d={ICON_END} /> Go to end
               </button>
@@ -1174,6 +1442,12 @@ export default function VideoGifTool() {
                 <Svg d={ICON_IMAGE} /> Save this frame (PNG)
               </button>
             </div>
+            {steppedPreview ? (
+              <p className="text-sm opacity-70">
+                Reverse and Boomerang previews are stepped and approximate. The finished GIF is
+                exact.
+              </p>
+            ) : null}
           </div>
         ) : (
           <p className="mt-3 text-sm opacity-70">

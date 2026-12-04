@@ -5,9 +5,9 @@ export const imageMetadataRemover: ToolDefinition = {
   name: "Image Metadata Remover",
   h1: "Image Metadata Remover: View and Delete EXIF and GPS Data",
   tagline: "See what your photos reveal, then strip the hidden data without uploading a single file.",
-  metaTitle: "Remove EXIF Data from Photos: Free, No Upload",
+  metaTitle: "Remove EXIF Data from Photos, Free Online",
   metaDescription:
-    "See and remove EXIF, GPS and hidden metadata from JPG, PNG and WebP photos for free. No upload, no quality loss, and files up to 600 MB. Runs in your browser.",
+    "Free online EXIF and GPS remover for JPG, PNG and WebP. No sign-up, no upload, no quality loss, files up to 600 MB. Runs in your browser.",
   category: "privacy-tools",
   icon: "eye",
   keywords: [
@@ -23,7 +23,7 @@ export const imageMetadataRemover: ToolDefinition = {
     "remove metadata from jpg png webp",
   ],
   intro:
-    "Every photo you take can carry a hidden label: the camera or phone model, the exact time, the software used and, very often, the GPS coordinates of where you were standing. This free image metadata remover shows you what is inside your JPG, PNG or WebP files, then strips it out right in your browser. Nothing is uploaded, so the photo and its secrets never leave your device.",
+    "Every photo you take can carry a hidden label: the camera or phone model, the exact time, the software used and, very often, the GPS coordinates of where you were standing. This free image metadata remover shows you what is inside your JPG, PNG or WebP files, then strips it out right in your browser. It is free forever with no sign-up, and nothing is uploaded, so the photo and its secrets never leave your device.",
   howTo: [
     "Drag your photos onto the drop area, or tap it to choose files. You can add many at once.",
     "Wait a moment while each file is scanned. The details found, such as camera model, date and GPS location, appear under each photo, with sensitive items highlighted in red.",
@@ -106,7 +106,12 @@ export const imageMetadataRemover: ToolDefinition = {
   ],
   schemaType: "WebApplication",
   maxFileMB: 600,
-  related: ["image-compressor"],
+  related: [
+    "image-compressor",
+    "image-format-converter",
+    "text-redactor",
+    "id-passport-photo-maker",
+  ],
   datePublished: "2026-11-27",
   dateModified: "2026-11-27",
 };

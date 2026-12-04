@@ -3,9 +3,9 @@ export const socialMediaCharacterCounterTool = {
   name: "Social Media Character Counter",
   h1: "Free Social Media Character Counter",
   tagline: "Check your post, caption or bio against the limit of every major platform as you type.",
-  metaTitle: "Social Media Character Counter - Free Online Tool",
+  metaTitle: "Free Social Media Character Counter",
   metaDescription:
-    "Free social media character counter for X, Instagram, TikTok, LinkedIn, Facebook, Threads, Bluesky and YouTube. Live limits, hashtag count and trim to fit.",
+    "Free social media character counter for X, Instagram, TikTok, LinkedIn and more. Live limits, hashtag count and trim to fit. No sign-up needed.",
   category: "social-media-tools",
   icon: "message",
   keywords: [

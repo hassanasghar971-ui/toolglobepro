@@ -7,94 +7,36 @@ function ExtraSkeleton() {
   return <div className="card animate-pulse" style={{ minHeight: 240 }} aria-busy="true" />;
 }
 
-const PercentageCalculatorTool = dynamic(() => import("./PercentageCalculatorTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const PomodoroTimerTool = dynamic(() => import("./PomodoroTimerTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const SocialMediaCharacterCounterTool = dynamic(
-  () => import("./SocialMediaCharacterCounterTool"),
-  { loading: () => <ExtraSkeleton /> }
-);
-const EmiCalculatorTool = dynamic(() => import("./EmiCalculatorTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const MetaTagGeneratorTool = dynamic(() => import("./MetaTagGeneratorTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const BrowserInfoTool = dynamic(() => import("./BrowserInfoTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const TextFileSplitterTool = dynamic(() => import("./TextFileSplitterTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const WhatsAppLinkGeneratorTool = dynamic(() => import("./WhatsAppLinkGeneratorTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const ShortsSafeZoneCheckerTool = dynamic(() => import("./ShortsSafeZoneCheckerTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const LinkedInPostFormatterTool = dynamic(() => import("./LinkedInPostFormatterTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const TeleprompterTool = dynamic(() => import("./TeleprompterTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const WebpConverterTool = dynamic(() => import("./WebpConverterTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const CaptionLineBreakTool = dynamic(() => import("./CaptionLineBreakTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const JsonToCsvTool = dynamic(() => import("./JsonToCsvTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const AgeCalculatorTool = dynamic(() => import("./AgeCalculatorTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const UtmBuilderTool = dynamic(() => import("./UtmBuilderTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const ContrastCheckerTool = dynamic(() => import("./ContrastCheckerTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const SubnetCalculatorTool = dynamic(() => import("./SubnetCalculatorTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const TextBinaryConverterTool = dynamic(() => import("./TextBinaryConverterTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const TextRedactorTool = dynamic(() => import("./TextRedactorTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const CompoundInterestTool = dynamic(() => import("./CompoundInterestTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const CookingConverterTool = dynamic(() => import("./CookingConverterTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const RandomPickerTool = dynamic(() => import("./RandomPickerTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const JwtDecoderTool = dynamic(() => import("./JwtDecoderTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const ReadabilityCheckerTool = dynamic(() => import("./ReadabilityCheckerTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const FileMergerTool = dynamic(() => import("./FileMergerTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const SvgConverterTool = dynamic(() => import("./SvgConverterTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const TypingSpeedTool = dynamic(() => import("./TypingSpeedTool"), {
-  loading: () => <ExtraSkeleton />,
-});
-const VideoGifTool = dynamic(() => import("./VideoGifTool"), {
-  loading: () => <ExtraSkeleton />,
-});
+const PercentageCalculatorTool = dynamic(() => import("./PercentageCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const PomodoroTimerTool = dynamic(() => import("./PomodoroTimerTool"), { loading: () => <ExtraSkeleton /> });
+const SocialMediaCharacterCounterTool = dynamic(() => import("./SocialMediaCharacterCounterTool"), { loading: () => <ExtraSkeleton /> });
+const EmiCalculatorTool = dynamic(() => import("./EmiCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const MetaTagGeneratorTool = dynamic(() => import("./MetaTagGeneratorTool"), { loading: () => <ExtraSkeleton /> });
+const BrowserInfoTool = dynamic(() => import("./BrowserInfoTool"), { loading: () => <ExtraSkeleton /> });
+const TextFileSplitterTool = dynamic(() => import("./TextFileSplitterTool"), { loading: () => <ExtraSkeleton /> });
+const WhatsAppLinkGeneratorTool = dynamic(() => import("./WhatsAppLinkGeneratorTool"), { loading: () => <ExtraSkeleton /> });
+const ShortsSafeZoneCheckerTool = dynamic(() => import("./ShortsSafeZoneCheckerTool"), { loading: () => <ExtraSkeleton /> });
+const LinkedInPostFormatterTool = dynamic(() => import("./LinkedInPostFormatterTool"), { loading: () => <ExtraSkeleton /> });
+const TeleprompterTool = dynamic(() => import("./TeleprompterTool"), { loading: () => <ExtraSkeleton /> });
+const WebpConverterTool = dynamic(() => import("./WebpConverterTool"), { loading: () => <ExtraSkeleton /> });
+const CaptionLineBreakTool = dynamic(() => import("./CaptionLineBreakTool"), { loading: () => <ExtraSkeleton /> });
+const JsonToCsvTool = dynamic(() => import("./JsonToCsvTool"), { loading: () => <ExtraSkeleton /> });
+const AgeCalculatorTool = dynamic(() => import("./AgeCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const UtmBuilderTool = dynamic(() => import("./UtmBuilderTool"), { loading: () => <ExtraSkeleton /> });
+const ContrastCheckerTool = dynamic(() => import("./ContrastCheckerTool"), { loading: () => <ExtraSkeleton /> });
+const SubnetCalculatorTool = dynamic(() => import("./SubnetCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const TextBinaryConverterTool = dynamic(() => import("./TextBinaryConverterTool"), { loading: () => <ExtraSkeleton /> });
+const TextRedactorTool = dynamic(() => import("./TextRedactorTool"), { loading: () => <ExtraSkeleton /> });
+const CompoundInterestTool = dynamic(() => import("./CompoundInterestTool"), { loading: () => <ExtraSkeleton /> });
+const CookingConverterTool = dynamic(() => import("./CookingConverterTool"), { loading: () => <ExtraSkeleton /> });
+const RandomPickerTool = dynamic(() => import("./RandomPickerTool"), { loading: () => <ExtraSkeleton /> });
+const JwtDecoderTool = dynamic(() => import("./JwtDecoderTool"), { loading: () => <ExtraSkeleton /> });
+const ReadabilityCheckerTool = dynamic(() => import("./ReadabilityCheckerTool"), { loading: () => <ExtraSkeleton /> });
+const FileMergerTool = dynamic(() => import("./FileMergerTool"), { loading: () => <ExtraSkeleton /> });
+const SvgConverterTool = dynamic(() => import("./SvgConverterTool"), { loading: () => <ExtraSkeleton /> });
+const TypingSpeedTool = dynamic(() => import("./TypingSpeedTool"), { loading: () => <ExtraSkeleton /> });
+const VideoGifTool = dynamic(() => import("./VideoGifTool"), { loading: () => <ExtraSkeleton /> });
+const ZipTool = dynamic(() => import("./ZipTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -126,4 +68,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "svg-to-png-converter": SvgConverterTool,
   "typing-speed-test": TypingSpeedTool,
   "video-to-gif-maker": VideoGifTool,
+  "zip-creator-extractor": ZipTool,
 };

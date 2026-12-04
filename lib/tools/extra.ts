@@ -29,6 +29,7 @@ import typingSpeedTestTool from "./typing-speed-test";
 import videoToGifMakerTool from "./video-to-gif-maker";
 import zipCreatorExtractorTool from "./zip-creator-extractor";
 import screenWebcamRecorderTool from "./screen-webcam-recorder";
+import idPassportPhotoMakerTool from "./id-passport-photo-maker";
 import { withSeoOverride } from "./seo-overrides";
 
 const BASE_EXTRA_TOOLS = [
@@ -63,6 +64,7 @@ const BASE_EXTRA_TOOLS = [
   videoToGifMakerTool,
   zipCreatorExtractorTool,
   screenWebcamRecorderTool,
+  idPassportPhotoMakerTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withSeoOverride(t));

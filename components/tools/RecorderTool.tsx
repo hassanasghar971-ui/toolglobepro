@@ -373,6 +373,7 @@ export default function RecorderTool() {
       screen: !!md && typeof md.getDisplayMedia === "function",
       camera: !!md && typeof md.getUserMedia === "function",
     });
+    if (!md || typeof md.getDisplayMedia !== "function") setSource((prev) => (prev === "screen" ? "camera" : prev));
     setCanShareFiles(typeof navigator.share === "function" && typeof navigator.canShare === "function");
     if (md && typeof md.enumerateDevices === "function") void loadDevices();
     return undefined;
@@ -824,8 +825,8 @@ export default function RecorderTool() {
           <p className="text-sm text-red-600">This browser cannot record media. Try a recent Chrome, Edge, Firefox or Safari.</p>
         ) : null}
         {source === "screen" && !caps.screen ? (
-          <p className="text-sm text-red-600">
-            Screen capture is not offered by this browser or device (most phones). Switch to Camera or Microphone only, or open this page on a computer.
+          <p className="rounded-lg border p-3 text-sm" style={borderStyle}>
+            Screen capture is not available in phone browsers, this is a browser limit and not a fault. Use Camera or Microphone only here. To record your phone screen, use the recorder built into your phone, for example Screen recorder in the Quick Settings panel. On a computer, this page can record your screen.
           </p>
         ) : null}
         {source === "screen" ? (

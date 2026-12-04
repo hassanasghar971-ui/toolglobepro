@@ -28,6 +28,7 @@ import svgToPngConverterTool from "./svg-to-png-converter";
 import typingSpeedTestTool from "./typing-speed-test";
 import videoToGifMakerTool from "./video-to-gif-maker";
 import zipCreatorExtractorTool from "./zip-creator-extractor";
+import screenWebcamRecorderTool from "./screen-webcam-recorder";
 import { withSeoOverride } from "./seo-overrides";
 
 const BASE_EXTRA_TOOLS = [
@@ -61,6 +62,7 @@ const BASE_EXTRA_TOOLS = [
   typingSpeedTestTool,
   videoToGifMakerTool,
   zipCreatorExtractorTool,
+  screenWebcamRecorderTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withSeoOverride(t));

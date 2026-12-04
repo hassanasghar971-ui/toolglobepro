@@ -5,10 +5,10 @@ const markdownPreviewerTool: ToolDefinition = {
   name: "Markdown Previewer",
   h1: "Markdown Previewer Online",
   tagline: "Write Markdown and see a live, safe preview with outline, tables and HTML export.",
-  metaTitle: "Markdown Previewer: Live Preview & HTML",
+  metaTitle: "Free Markdown Previewer Online, No Sign-Up",
   metaDescription:
-    "Free online Markdown previewer with live split view, tables, task lists, code blocks and outline. Export HTML in your browser. Nothing uploaded.",
-  category: "developer-tools",
+    "Free online Markdown previewer with live split view, tables, task lists, code blocks and outline. Export HTML in your browser. No sign-up, nothing uploaded.",
+  category: "document-text-helpers",
   icon: "code",
   keywords: [
     "markdown previewer",
@@ -23,7 +23,7 @@ const markdownPreviewerTool: ToolDefinition = {
     "online markdown renderer",
   ],
   intro:
-    "Paste or write Markdown on the left and watch it render on the right as you type. This Markdown previewer is built for READMEs, documentation, changelogs, blog drafts and notes. Everything happens inside your browser, so private drafts never touch a server, and you can still open very large files without the page freezing.",
+    "Paste or write Markdown on the left and watch it render on the right as you type. This free Markdown previewer is built for READMEs, documentation, changelogs, blog drafts and notes. Everything happens inside your browser, so private drafts never touch a server, and you can still open very large files without the page freezing.",
   sections: [
     {
       heading: "A live Markdown preview that never uploads your text",
@@ -40,13 +40,13 @@ const markdownPreviewerTool: ToolDefinition = {
     {
       heading: "Large files, streaming and a safe renderer",
       paragraphs: [
-        "Big exports, long changelogs and generated documentation can run to tens or hundreds of megabytes. Instead of loading them into a text box, the previewer reads the file in small chunks inside a background worker, shows a progress bar and lets you cancel at any time. Files up to 600 MB are supported, and the page stays responsive while it works. The preview is drawn in pages of 200 blocks with a Show more button, so even a huge document opens quickly. For safety, raw HTML in your Markdown is displayed as plain text rather than executed, only web, email, phone and relative links are allowed, and remote images stay blocked until you tick the option to load them.",
+        "Big exports, long changelogs and generated documentation can run to tens or hundreds of megabytes. Instead of loading them into a text box, the previewer reads the file in small chunks inside a background worker, shows a progress bar and lets you cancel at any time. Files up to 600 MB are accepted, and the page stays responsive while it works. Phones have far less memory than computers, so very large files may run out of room there sooner. The preview is drawn in pages of 200 blocks with a Show more button, so even a huge document opens quickly. For safety, raw HTML in your Markdown is displayed as plain text rather than executed, only web, email, phone and relative links are allowed, and remote images stay blocked until you tick the option to load them.",
       ],
     },
     {
       heading: "Who uses a Markdown previewer and why",
       paragraphs: [
-        "Developers use it to check a README before pushing to a repository. Technical writers use it to proofread documentation without setting up a static site generator. Students and researchers keep notes in Markdown and want a quick way to see the formatting. Bloggers who write in plain text use it to catch broken lists and tables before publishing. Because there is no sign-up, no upload limit tied to an account and no server cost, it is just as handy for a ten-line snippet as for a book-length manuscript. Bookmark the page and it works offline-friendly after the first load, with your text never leaving the tab.",
+        "Developers use it to check a README before pushing to a repository. Technical writers use it to proofread documentation without setting up a static site generator. Students and researchers keep notes in Markdown and want a quick way to see the formatting. Bloggers who write in plain text use it to catch broken lists and tables before publishing. Because there is no sign-up, no account limit and no server cost, it is just as handy for a ten-line snippet as for a book-length manuscript. Bookmark the page and it is one tap away whenever a README needs a quick check, with your text never leaving the tab.",
       ],
     },
   ],
@@ -78,7 +78,7 @@ const markdownPreviewerTool: ToolDefinition = {
     },
     {
       q: "How large a file can I open?",
-      a: "Up to 600 MB. Files over 2 MB are streamed in chunks without being loaded into the editor. For very large files the preview shows the first 20,000 blocks, while the word and line counts cover the whole file.",
+      a: "Up to 600 MB. Files over 2 MB are streamed in chunks without being loaded into the editor. For very large files the preview shows the first 20,000 blocks, while the word and line counts cover the whole file. Phones may stop earlier than computers because they have less memory.",
     },
     {
       q: "Does it support GitHub-flavored Markdown?",
@@ -99,9 +99,14 @@ const markdownPreviewerTool: ToolDefinition = {
   ],
   schemaType: "WebApplication",
   maxFileMB: 600,
-  related: ["csv-to-json", "url-encoder-decoder", "json-formatter"],
+  related: [
+    "json-formatter",
+    "text-diff-checker",
+    "word-counter",
+    "readability-score-checker",
+  ],
   datePublished: "2026-11-26",
-  dateModified: "2026-11-26",
+  dateModified: "2026-11-27",
 };
 
 export default markdownPreviewerTool;

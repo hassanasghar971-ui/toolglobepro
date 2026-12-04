@@ -22,13 +22,16 @@ export default function PrivacyPolicyPage() {
       <p>
         Text, files and other inputs you enter into our tools are processed locally in your browser. We do not upload, receive, store or inspect them. Closing the tab clears them. A few tools are different by nature. For example, the IP Address Finder has to ask a third-party geolocation service about your connection. Any such exception is stated on that tool&apos;s page.
       </p>
+      <p>
+        Tools that can use your camera or microphone, such as the Screen &amp; Webcam Recorder and the ID &amp; Passport Photo Maker, do so only after your browser asks for your permission. The pictures and sound stay on your device and are used only inside that tool.
+      </p>
       <h2>2. Information we and our providers collect</h2>
       <ul>
         <li>
-          <strong>Technical logs.</strong> Our hosting provider may automatically record standard request data such as IP address, browser type, pages requested and timestamps for security and reliability.
+          <strong>Technical logs.</strong> Our hosting provider (Vercel) may automatically record standard request data such as IP address, browser type, pages requested and timestamps for security and reliability.
         </li>
         <li>
-          <strong>Local storage on your device.</strong> We store your theme preference, your advertising consent choice and a small advertising frequency-cap timestamp. These stay in your browser and are not used to identify you.
+          <strong>Local storage on your device.</strong> We store your theme preference, your advertising consent choice and a small advertising frequency-cap timestamp. Some tools also remember the options you picked last time, and the Typing Speed Test keeps your recent scores. These stay in your browser, are not sent to us and are not used to identify you. You can clear them at any time in your browser settings.
         </li>
         <li>
           <strong>Messages you send us.</strong> If you contact us by email or WhatsApp, we receive what you choose to send and use it only to reply.

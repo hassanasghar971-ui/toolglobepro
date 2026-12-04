@@ -1,6 +1,5 @@
 "use client";
-
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   NOT_SUPPORTED,
   SUPPORTED,
@@ -14,6 +13,9 @@ import {
 import type { InfoGroup } from "@/lib/browser-info-engine";
 
 const GLANCE = ["Browser", "Operating system", "Device type", "Screen size", "Language", "Time zone"] as const;
+const PRIMARY = "btn-primary inline-flex min-h-11 items-center justify-center";
+const BTN = "btn-secondary inline-flex min-h-11 items-center justify-center";
+const GHOST = "btn-ghost inline-flex min-h-11 items-center justify-center";
 
 function valueClass(value: string): string {
   if (value === SUPPORTED) return "font-medium text-emerald-600 dark:text-emerald-400";
@@ -21,8 +23,8 @@ function valueClass(value: string): string {
   return "text-slate-900 dark:text-white";
 }
 
-function downloadText(text: string, filename: string) {
-  const blob = new Blob([text], { type: "application/json;charset=utf-8" });
+function saveText(text: string, filename: string, mime: string) {
+  const blob = new Blob([text], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -30,13 +32,40 @@ function downloadText(text: string, filename: string) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+}
+
+function groupText(g: InfoGroup): string {
+  return g.title + "\n" + g.rows.map((r) => r.label + ": " + r.value).join("\n");
 }
 
 export function BrowserInfoTool() {
-  const [groups, setGroups] = useState<InfoGroup[]>([]);
-  const [notice, setNotice] = useState<string>("");
-  const [round, setRound] = useState<number>(0);
+  const [groups, setGroups] = useState([] as InfoGroup[]);
+  const [notice, setNotice] = useState("");
+  const [round, setRound] = useState(0);
+  const [query, setQuery] = useState("");
+  const [canShare, setCanShare] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -55,14 +84,45 @@ export function BrowserInfoTool() {
     };
   }, [round]);
 
+  useEffect(() => {
+    setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
+    return undefined;
+  }, []);
+
+  const needle = query.trim().toLowerCase();
+  const shown = useMemo(() => {
+    if (needle === "") return groups;
+    return groups
+      .map((g) => ({
+        ...g,
+        rows: g.rows.filter((r) => (r.label + " " + r.value).toLowerCase().includes(needle)),
+      }))
+      .filter((g) => g.rows.length > 0);
+  }, [groups, needle]);
+
+  const totalRows = groups.reduce((n, g) => n + g.rows.length, 0);
+  const shownRows = shown.reduce((n, g) => n + g.rows.length, 0);
+
+  function flash(message: string) {
+    setNotice(message);
+    window.setTimeout(() => setNotice(""), 2500);
+  }
+
   async function copyValue(value: string, message: string) {
+    const ok = await copyText(value);
+    flash(ok ? message : "Copy failed. Select the text and copy it manually.");
+  }
+
+  function summaryText(): string {
+    return GLANCE.map((label) => label + ": " + findValue(groups, label)).join("\n");
+  }
+
+  async function shareInfo() {
     try {
-      await navigator.clipboard.writeText(value);
-      setNotice(message);
+      await navigator.share({ title: "My browser info", text: toText(groups) });
     } catch {
-      setNotice("Copy failed. Select the text and copy it manually.");
+      flash("Sharing was cancelled or is not available here.");
     }
-    window.setTimeout(() => setNotice(""), 2200);
   }
 
   if (groups.length === 0) {
@@ -87,31 +147,86 @@ export function BrowserInfoTool() {
             </div>
           ))}
         </div>
-
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <button type="button" className="btn-primary" onClick={() => void copyValue(toText(groups), "Copied as text")}>
+          <button type="button" className={PRIMARY} onClick={() => void copyValue(toText(groups), "Copied as text")}>
             Copy as text
           </button>
-          <button type="button" className="btn-secondary" onClick={() => void copyValue(toJson(groups), "Copied as JSON")}>
+          <button type="button" className={BTN} onClick={() => void copyValue(summaryText(), "Summary copied")}>
+            Copy summary
+          </button>
+          <button type="button" className={BTN} onClick={() => void copyValue(toJson(groups), "Copied as JSON")}>
             Copy as JSON
           </button>
-          <button type="button" className="btn-secondary" onClick={() => downloadText(toJson(groups), "browser-info.json")}>
+          <button
+            type="button"
+            className={BTN}
+            onClick={() => saveText(toJson(groups), "browser-info.json", "application/json;charset=utf-8")}
+          >
             Download JSON
           </button>
-          <button type="button" className="btn-ghost" onClick={() => setRound((r) => r + 1)}>
+          <button
+            type="button"
+            className={BTN}
+            onClick={() => saveText(toText(groups), "browser-info.txt", "text/plain;charset=utf-8")}
+          >
+            Download .txt
+          </button>
+          {canShare ? (
+            <button type="button" className={BTN} onClick={() => void shareInfo()}>
+              Share
+            </button>
+          ) : null}
+          <button type="button" className={GHOST} onClick={() => setRound((r) => r + 1)}>
             Refresh
           </button>
-          {notice ? <span className="text-sm text-slate-600 dark:text-slate-400">{notice}</span> : null}
         </div>
-        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-3 min-h-5 text-sm text-slate-600 dark:text-slate-400" role="status" aria-live="polite">
+          {notice}
+        </p>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
           This is what any website can read from your browser. It is gathered on your device and nothing is sent to a
           server. Privacy settings, extensions and some browsers hide or round certain values.
         </p>
       </div>
 
-      {groups.map((g) => (
+      <div className="card p-5 sm:p-6">
+        <label htmlFor="bi-filter" className="block text-sm font-semibold text-slate-900 dark:text-white">
+          Filter the details
+        </label>
+        <div className="mt-2 flex gap-2">
+          <input
+            id="bi-filter"
+            type="search"
+            className="input min-h-11 w-full"
+            placeholder="Try: cookies, webgl, language"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {query !== "" ? (
+            <button type="button" className={BTN} onClick={() => setQuery("")}>
+              Clear
+            </button>
+          ) : null}
+        </div>
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+          Showing {shownRows} of {totalRows} rows
+        </p>
+      </div>
+
+      {shown.length === 0 ? (
+        <div className="card p-5 text-sm text-slate-600 dark:text-slate-400" role="status">
+          No rows match that filter.
+        </div>
+      ) : null}
+
+      {shown.map((g) => (
         <div key={g.id} className="card p-5 sm:p-6">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{g.title}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{g.title}</h2>
+            <button type="button" className={GHOST} onClick={() => void copyValue(groupText(g), "Copied " + g.title)}>
+              Copy section
+            </button>
+          </div>
           <dl className="mt-3">
             {g.rows.map((row) => (
               <div

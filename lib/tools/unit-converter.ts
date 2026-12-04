@@ -3,12 +3,16 @@ import type { Tool } from "@/lib/types";
 export const unitConverterTool: Tool = {
   slug: "unit-converter",
   name: "Unit Converter",
+  h1: "Free Online Unit Converter: Length, Weight, Temperature and More",
+  tagline: "Convert length, weight, temperature, volume and more, with every other unit shown below.",
   description:
     "Convert length, weight, temperature, area, volume, speed, time, digital storage, pressure, energy, power, angle and fuel economy instantly.",
-  category: "developer-tools",
+  category: "unit-converters",
   icon: "trending-up",
   keywords: [
     "unit converter",
+    "free unit converter online",
+    "unit converter no sign up",
     "metric to imperial",
     "length converter",
     "weight converter",
@@ -18,12 +22,32 @@ export const unitConverterTool: Tool = {
     "km to miles",
     "mpg to l/100km",
     "gb to gib",
-    "online unit conversion",
   ],
-  seoTitle: "Unit Converter – Length, Weight, Temperature & More",
+  seoTitle: "Free Unit Converter Online, No Sign-Up",
   seoDescription:
-    "Free online unit converter for length, weight, temperature, area, volume, speed, time, data, pressure, energy and more. Fast, accurate and private.",
-  related: ["timestamp-converter", "color-converter", "base64-converter"],
+    "Free online unit converter, no sign-up. Convert length, weight, temperature, volume, speed, data and more with exact definitions. Runs in your browser.",
+  intro:
+    "This free online unit converter covers thirteen measurement categories, from length and weight to temperature, storage and fuel economy. It is free forever, needs no sign-up and runs in your browser, so nothing you type is sent anywhere. Type a number, pick two units and the answer appears at once, with the same value in every other unit below it.",
+  howTo: [
+    "Choose a measurement category such as length, mass or temperature.",
+    "Type a number. Decimals, 1.5e6, 3/8 and 2 1/2 all work.",
+    "Pick the unit you start with and the unit you want.",
+    "Read the answer, then look at the all-units table to see the same value in every other unit.",
+    "Click a row in the table to make it the target unit, or use the swap button to reverse the conversion.",
+    "Use the copy buttons for a clean value without thousands separators, and set the significant digits (4 to 15) if you need more or fewer.",
+  ],
+  features: [
+    "Thirteen categories in one place, including digital storage and fuel economy",
+    "Exact international definitions where they exist",
+    "The same value shown in every other unit of the category",
+    "Decimals, scientific notation, fractions and mixed numbers accepted",
+    "US and UK gallons, pints and ounces labelled separately",
+    "Decimal (KB, MB, GB) and binary (KiB, MiB, GiB) storage side by side",
+    "Choose 4 to 15 significant digits",
+    "Works in your browser with no sign-up and no upload",
+  ],
+  related: ["cooking-measurement-converter", "percentage-calculator", "timestamp-converter"],
+  dateModified: "2026-11-27",
   article: [
     {
       heading: "What this unit converter does",
@@ -60,7 +84,7 @@ export const unitConverterTool: Tool = {
     {
       question: "How accurate is this unit converter?",
       answer:
-        "It uses the exact international definitions wherever they exist: 1 inch is exactly 25.4 mm, 1 pound is exactly 0.45359237 kg and 1 US gallon is exactly 3.785411784 L. Calculations use standard double-precision numbers, which carry about 15 to 16 significant digits, and the display rounds to the number of digits you choose.",
+        "It uses the exact international definitions wherever they exist: 1 inch is exactly 25.4 mm, 1 pound is defined as exactly 0.45359237 kg and 1 US gallon is 3.785411784 L. Calculations use standard double-precision numbers, which carry about 15 to 16 significant digits, and the display rounds to the number of digits you choose.",
     },
     {
       question: "Are the numbers I type sent to a server?",
@@ -86,6 +110,16 @@ export const unitConverterTool: Tool = {
       question: "Why are temperature and fuel economy handled differently?",
       answer:
         "Temperature scales have different zero points, so a conversion needs an offset as well as a multiplication. Fuel economy compares distance per volume with volume per distance, so one value rises while the other falls. For these two categories the tool uses dedicated formulas, and the fixed 1-to-X hint is hidden because the ratio isn't constant.",
+    },
+    {
+      question: "How do I convert Celsius to Fahrenheit by hand?",
+      answer:
+        "Multiply the Celsius value by 9/5 (1.8) and add 32, so 20 degrees C is 20 x 1.8 + 32 = 68 degrees F. To go back, subtract 32 and multiply by 5/9.",
+    },
+    {
+      question: "How many kilometres are in a mile?",
+      answer:
+        "Exactly 1.609344, because the international mile is defined as 1,609.344 metres. A 26.2 mile marathon is therefore about 42.16 km.",
     },
   ],
 };

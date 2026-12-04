@@ -32,6 +32,7 @@ import screenWebcamRecorderTool from "./screen-webcam-recorder";
 import idPassportPhotoMakerTool from "./id-passport-photo-maker";
 import imagesToGifMakerTool from "./images-to-gif-maker";
 import { withSeoOverride } from "./seo-overrides";
+import { withRelatedLinks } from "./related-links";
 
 const BASE_EXTRA_TOOLS = [
   percentageCalculatorTool,
@@ -69,4 +70,4 @@ const BASE_EXTRA_TOOLS = [
   imagesToGifMakerTool,
 ];
 
-export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withSeoOverride(t));
+export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

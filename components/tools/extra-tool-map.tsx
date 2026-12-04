@@ -1,5 +1,4 @@
 "use client";
-
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 
@@ -39,6 +38,7 @@ const VideoGifTool = dynamic(() => import("./VideoGifTool"), { loading: () => <E
 const ZipTool = dynamic(() => import("./ZipTool"), { loading: () => <ExtraSkeleton /> });
 const RecorderTool = dynamic(() => import("./RecorderTool"), { loading: () => <ExtraSkeleton /> });
 const PhotoMakerTool = dynamic(() => import("./PhotoMakerTool"), { loading: () => <ExtraSkeleton /> });
+const ImagesGifTool = dynamic(() => import("./ImagesGifTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -73,4 +73,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "zip-creator-extractor": ZipTool,
   "screen-webcam-recorder": RecorderTool,
   "id-passport-photo-maker": PhotoMakerTool,
+  "images-to-gif-maker": ImagesGifTool,
 };

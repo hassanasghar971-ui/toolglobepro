@@ -3,9 +3,9 @@ export const whatsappLinkGeneratorTool = {
   name: "WhatsApp Link Generator",
   h1: "WhatsApp Link Generator: Create wa.me Click-to-Chat Links",
   tagline: "Build a WhatsApp link with a pre-filled message, plus HTML and Markdown code.",
-  metaTitle: "WhatsApp Link Generator - Free wa.me Click-to-Chat Links",
+  metaTitle: "Free WhatsApp Link Generator, No Sign-Up",
   metaDescription:
-    "Create a WhatsApp link with a pre-filled message in seconds. Get a wa.me link, HTML button and Markdown code. Free, private, runs in your browser.",
+    "Free WhatsApp link generator: build a wa.me click-to-chat link with a pre-filled message, plus HTML and Markdown. No sign-up, runs in your browser.",
   category: "social-media-tools",
   icon: "message",
   keywords: [

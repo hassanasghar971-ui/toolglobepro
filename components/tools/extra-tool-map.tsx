@@ -45,6 +45,9 @@ const FancyTextTool = dynamic(() => import("./FancyTextTool"), {
 const TimeZoneTool = dynamic(() => import("./TimeZoneTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const ImageResizeTool = dynamic(() => import("./ImageResizeTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -82,4 +85,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "images-to-gif-maker": ImagesGifTool,
   "fancy-text-generator": FancyTextTool,
   "time-zone-converter": TimeZoneTool,
+  "image-resizer": ImageResizeTool,
 };

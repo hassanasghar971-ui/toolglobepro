@@ -31,6 +31,7 @@ import zipCreatorExtractorTool from "./zip-creator-extractor";
 import screenWebcamRecorderTool from "./screen-webcam-recorder";
 import idPassportPhotoMakerTool from "./id-passport-photo-maker";
 import imagesToGifMakerTool from "./images-to-gif-maker";
+import fancyTextGeneratorTool from "./fancy-text-generator";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -68,6 +69,7 @@ const BASE_EXTRA_TOOLS = [
   screenWebcamRecorderTool,
   idPassportPhotoMakerTool,
   imagesToGifMakerTool,
+  fancyTextGeneratorTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

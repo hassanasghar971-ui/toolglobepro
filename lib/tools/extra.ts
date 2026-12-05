@@ -32,6 +32,7 @@ import screenWebcamRecorderTool from "./screen-webcam-recorder";
 import idPassportPhotoMakerTool from "./id-passport-photo-maker";
 import imagesToGifMakerTool from "./images-to-gif-maker";
 import fancyTextGeneratorTool from "./fancy-text-generator";
+import timeZoneConverterTool from "./time-zone-converter";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -70,6 +71,7 @@ const BASE_EXTRA_TOOLS = [
   idPassportPhotoMakerTool,
   imagesToGifMakerTool,
   fancyTextGeneratorTool,
+  timeZoneConverterTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

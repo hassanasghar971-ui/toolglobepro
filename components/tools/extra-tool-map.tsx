@@ -42,6 +42,9 @@ const ImagesGifTool = dynamic(() => import("./ImagesGifTool"), { loading: () => 
 const FancyTextTool = dynamic(() => import("./FancyTextTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const TimeZoneTool = dynamic(() => import("./TimeZoneTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -78,4 +81,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "id-passport-photo-maker": PhotoMakerTool,
   "images-to-gif-maker": ImagesGifTool,
   "fancy-text-generator": FancyTextTool,
+  "time-zone-converter": TimeZoneTool,
 };

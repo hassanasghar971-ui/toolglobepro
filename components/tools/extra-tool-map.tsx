@@ -51,6 +51,7 @@ const ImageResizeTool = dynamic(() => import("./ImageResizeTool"), {
 const ImageCropTool = dynamic(() => import("./ImageCropTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const WatermarkTool = dynamic(() => import("./WatermarkTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -90,4 +91,5 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "time-zone-converter": TimeZoneTool,
   "image-resizer": ImageResizeTool,
   "image-cropper": ImageCropTool,
+  "photo-watermark-maker": WatermarkTool,
 };

@@ -75,7 +75,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         ))}
       </div>
 
-      <AdSlot slot="inline" className="mt-10" />
+      {tools.length >= 4 ? <AdSlot slot="inline" className="mt-10" /> : null}
 
       <section className="article mt-12 max-w-3xl">
         <h2>About these tools</h2>

@@ -15,7 +15,7 @@ export const metadata = buildMetadata({
   title: `${SITE.name} – Free Online Tools That Run in Your Browser`,
   absoluteTitle: true,
   description:
-    "Free, private online tools for writers, developers and marketers. Count words, format JSON, generate passwords and more. No sign-up, no uploads, files up to 600MB.",
+    "Free online tools that run in your browser: word counter, JSON formatter, image tools, QR codes and more. No sign-up, nothing uploaded.",
   path: "/",
   keywords: [
     "free online tools",
@@ -31,7 +31,7 @@ export const metadata = buildMetadata({
 const HOME_FAQS: FaqItem[] = [
   {
     q: "Are the tools on ToolGlobe Pro really free?",
-    a: "Yes. Every tool is free to use with no account, no trial period and no hidden limits on how often you use it. The site is supported by a small number of ads, which is what keeps it free.",
+    a: "Yes. Every tool is free to use with no account, no trial period and no limit on how often you use it. 'Pro' in the name means professional-quality tools, not a paid plan: there is no premium tier and nothing is locked. The site is supported by a small number of ads, which is what keeps it free.",
   },
   {
     q: "Are my files or text uploaded to your servers?",
@@ -39,11 +39,11 @@ const HOME_FAQS: FaqItem[] = [
   },
   {
     q: "How big can the files be?",
-    a: "Our file-based tools are built to handle up to 600MB by reading files in small chunks rather than loading everything at once. Very large files still depend on your device, so a modern laptop or desktop with a few spare gigabytes of RAM will give the smoothest experience.",
+    a: "It depends on the tool, and every tool page shows its own limit. Text, CSV and data tools and the image compressor accept up to 600MB. Photo tools such as the resizer, cropper and watermark maker take up to 50MB per photo, because each photo is fully decoded in memory. Pasted-text tools have smaller limits. Everything runs in your device's memory, so a phone reaches its limit sooner than a laptop.",
   },
   {
     q: "Do I need to install anything?",
-    a: "Nothing at all. The tools work in current versions of Chrome, Edge, Firefox and Safari on desktop, tablet and phone.",
+    a: "Nothing at all. The tools work in current versions of Chrome, Edge, Firefox and Safari. A few features need specific support, for example screen recording needs a computer browser, and each tool says so on its page.",
   },
   {
     q: "How can I suggest a new tool or report a bug?",
@@ -82,8 +82,9 @@ export default function HomePage() {
             </span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-400">
-            Word counters, JSON formatters, password generators and more. Everything runs on your
-            own device, so it is fast, private and works with files up to 600MB.
+            Word counters, JSON formatters, image tools, ZIP and GIF makers and more. Everything
+            runs on your own device, so it is fast and private. Selected file tools take large
+            files, up to 600MB, and each tool page lists its own limit.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <a href="#tools" className="btn-primary px-6 py-3 text-base">
@@ -97,7 +98,7 @@ export default function HomePage() {
             {[
               { icon: "shield", text: "No sign-up, no tracking of your content" },
               { icon: "zap", text: "Instant results, zero waiting on servers" },
-              { icon: "upload", text: "Handles large files up to 600MB" },
+              { icon: "upload", text: "Large files on selected tools, up to 600MB" },
             ].map((b) => (
               <li key={b.text} className="flex items-center justify-center gap-2">
                 <Icon
@@ -153,10 +154,9 @@ export default function HomePage() {
           </p>
           <p>
             ToolGlobe Pro takes the opposite approach. The heavy lifting happens inside your browser
-            tab, using background workers and streaming so that even a few hundred megabytes
-            don&apos;t freeze the page. Your content stays on your device from start to finish, and
-            you can even disconnect from the internet after the page loads and most tools will keep
-            working.
+            tab, and several of the larger tools use background workers so that a big file does not
+            freeze the page. Your content stays on your device from start to finish. A few tools,
+            such as the IP lookup, need the internet by nature, and they say so on their page.
           </p>
           <p>
             The collection is built for the jobs people actually search for every day: checking an

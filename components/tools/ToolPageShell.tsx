@@ -11,7 +11,13 @@ import { toolSchema } from "@/lib/schema";
 import { getRelatedTools, toSummary } from "@/lib/tools";
 import type { ToolDefinition } from "@/lib/types";
 
-export default function ToolPageShell({ tool, children }: { tool: ToolDefinition; children: ReactNode }) {
+export default function ToolPageShell({
+  tool,
+  children,
+}: {
+  tool: ToolDefinition;
+  children: ReactNode;
+}) {
   const category = getCategory(tool.category);
   const related = getRelatedTools(tool, 3).map(toSummary);
 
@@ -29,20 +35,25 @@ export default function ToolPageShell({ tool, children }: { tool: ToolDefinition
         <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
           {tool.h1}
         </h1>
-        <p className="mt-3 max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-400">{tool.tagline}</p>
+        <p className="mt-3 max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-400">
+          {tool.tagline}
+        </p>
         <ul className="mt-4 flex flex-wrap gap-2">
           <li className="chip">
             <Icon name="check" size={14} /> Free forever
           </li>
-          <li className="chip">
-            <Icon name="check" size={14} /> No sign-up
-          </li>
-          <li className="chip">
-            <Icon name="lock" size={14} /> Runs in your browser
-          </li>
-          {tool.maxFileMB ? (
+          {tool.slug === "ip-lookup" ? (
             <li className="chip">
-              <Icon name="upload" size={14} /> Files up to {tool.maxFileMB}MB
+              <Icon name="globe" size={14} /> Needs an internet connection
+            </li>
+          ) : (
+            <li className="chip">
+              <Icon name="lock" size={14} /> Runs in your browser
+            </li>
+          )}
+          {(tool.maxFileMB ?? 0) >= 5 ? (
+            <li className="chip">
+              <Icon name="upload" size={14} /> Up to {tool.maxFileMB}MB per file
             </li>
           ) : null}
         </ul>
@@ -56,7 +67,7 @@ export default function ToolPageShell({ tool, children }: { tool: ToolDefinition
 
       <article className="article mt-12 max-w-3xl">
         <p className="text-lg!">{tool.intro}</p>
-        <h2>How to use the {tool.name.toLowerCase()}</h2>
+        <h2>How to use {tool.name}</h2>
         <ol>
           {tool.howTo.map((step) => (
             <li key={step}>{step}</li>
@@ -78,7 +89,10 @@ export default function ToolPageShell({ tool, children }: { tool: ToolDefinition
 
       {related.length > 0 && (
         <section className="mt-14" aria-labelledby="related-heading">
-          <h2 id="related-heading" className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h2
+            id="related-heading"
+            className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white"
+          >
             More free tools
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -87,7 +101,14 @@ export default function ToolPageShell({ tool, children }: { tool: ToolDefinition
             ))}
           </div>
           <p className="mt-6 text-sm text-slate-500 dark:text-slate-400">
-            Looking for something else? <Link href="/#tools" className="font-medium text-brand-700 underline dark:text-brand-300">Browse every tool</Link>.
+            Looking for something else?{" "}
+            <Link
+              href="/#tools"
+              className="font-medium text-brand-700 underline dark:text-brand-300"
+            >
+              Browse every tool
+            </Link>
+            .
           </p>
         </section>
       )}

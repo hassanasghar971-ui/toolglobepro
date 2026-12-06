@@ -56,7 +56,8 @@ interface Pending {
 }
 
 const THUMB_LIMIT_BYTES = 25 * 1024 * 1024;
-const ACCEPT = "image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif";
+const ACCEPT =
+  "image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif";
 
 const FORMAT_OPTIONS: { value: OutputFormat; label: string }[] = [
   { value: "original", label: "Keep format" },
@@ -344,7 +345,9 @@ export default function ImageCompressorTool() {
       for (const file of list) {
         const inputType = detectImageType(file.name, file.type);
         if (!inputType) {
-          rejected.push(`${file.name}: not a supported image (JPEG, PNG, WebP, GIF, BMP or AVIF).`);
+          rejected.push(
+            `${file.name}: not a supported image. This tool takes JPEG, PNG, WebP, GIF, BMP or AVIF. HEIC and SVG are not supported, so save a JPG or PNG first.`,
+          );
           continue;
         }
         if (file.size === 0) {
@@ -352,7 +355,9 @@ export default function ImageCompressorTool() {
           continue;
         }
         if (file.size > MAX_FILE_BYTES) {
-          rejected.push(`${file.name}: ${formatBytes(file.size)} is above the 600 MB limit.`);
+          rejected.push(
+            `${file.name}: ${formatBytes(file.size)} is above the 600 MB per-file limit. Export a smaller copy and add it again.`,
+          );
           continue;
         }
         if (slots <= 0) {
@@ -547,13 +552,27 @@ export default function ImageCompressorTool() {
     const busy = working + queued > 0;
     const progress =
       total === 0 ? 0 : Math.round(((done + failed + cancelled + working * 0.5) / total) * 100);
-    return { done, failed, cancelled, working, queued, stale, originalBytes, newBytes, total, busy, progress };
+    return {
+      done,
+      failed,
+      cancelled,
+      working,
+      queued,
+      stale,
+      originalBytes,
+      newBytes,
+      total,
+      busy,
+      progress,
+    };
   }, [items, currentKey]);
 
   const staleIds = useMemo(
     () =>
       items
-        .filter((item) => item.status === "done" && item.result && item.result.settingsKey !== currentKey)
+        .filter(
+          (item) => item.status === "done" && item.result && item.result.settingsKey !== currentKey,
+        )
         .map((item) => item.id),
     [items, currentKey],
   );
@@ -608,7 +627,8 @@ export default function ImageCompressorTool() {
             {dragging ? "Drop your images here" : "Drag & drop images here, or click to browse"}
           </p>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            JPEG, PNG, WebP, GIF, BMP and AVIF · up to {MAX_FILES} images · 600 MB each · nothing is uploaded
+            JPEG, PNG, WebP, GIF, BMP and AVIF · up to {MAX_FILES} images · 600 MB each, memory
+            permitting · nothing is uploaded
           </p>
         </div>
         <input
@@ -627,7 +647,10 @@ export default function ImageCompressorTool() {
       <section className="card space-y-5 p-5" aria-label="Compression settings">
         <div>
           <div className="flex items-center justify-between gap-3">
-            <label htmlFor="img-quality" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <label
+              htmlFor="img-quality"
+              className="text-sm font-semibold text-slate-900 dark:text-slate-100"
+            >
               Quality
             </label>
             <span className="chip">{quality}%</span>
@@ -666,12 +689,16 @@ export default function ImageCompressorTool() {
               ))}
             </div>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-              &ldquo;Keep format&rdquo; never makes a file bigger. GIF and BMP become PNG, and AVIF becomes WebP.
+              &ldquo;Keep format&rdquo; never makes a file bigger. GIF and BMP become PNG, and AVIF
+              becomes WebP.
             </p>
           </div>
 
           <div>
-            <label htmlFor="img-dim" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <label
+              htmlFor="img-dim"
+              className="text-sm font-semibold text-slate-900 dark:text-slate-100"
+            >
               Maximum width or height
             </label>
             <select
@@ -693,7 +720,10 @@ export default function ImageCompressorTool() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <label htmlFor="img-bg" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <label
+            htmlFor="img-bg"
+            className="text-sm font-semibold text-slate-900 dark:text-slate-100"
+          >
             JPEG background
           </label>
           <input
@@ -713,7 +743,8 @@ export default function ImageCompressorTool() {
             {staleIds.length > 0 && (
               <>
                 <span>
-                  Settings changed. {staleIds.length} compressed image{staleIds.length === 1 ? " uses" : "s use"} older settings.
+                  Settings changed. {staleIds.length} compressed image
+                  {staleIds.length === 1 ? " uses" : "s use"} older settings.
                 </span>
                 <button type="button" className="btn-secondary" onClick={() => requeue(staleIds)}>
                   Recompress {staleIds.length}
@@ -735,7 +766,7 @@ export default function ImageCompressorTool() {
           {notices.map((message) => (
             <div
               key={message}
-              className="flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"
+              className="flex items-start justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
             >
               <span>{message}</span>
               <button
@@ -789,7 +820,9 @@ export default function ImageCompressorTool() {
                   onClick={() => void downloadZip()}
                   disabled={zipProgress !== null}
                 >
-                  {zipProgress !== null ? `Building ZIP… ${zipProgress}%` : `Download all (${stats.done}) as ZIP`}
+                  {zipProgress !== null
+                    ? `Building ZIP… ${zipProgress}%`
+                    : `Download all (${stats.done}) as ZIP`}
                 </button>
               )}
               <button type="button" className="btn-ghost" onClick={clearAll}>
@@ -818,9 +851,10 @@ export default function ImageCompressorTool() {
               The queue is full ({MAX_FILES} images). Clear some to add more.
             </p>
           )}
-          {stats.done * 1 > 0 && stats.originalBytes + stats.newBytes > MAX_ZIP_BYTES && (
+          {stats.done * 1 > 0 && stats.newBytes > MAX_ZIP_BYTES && (
             <p className="text-xs text-amber-700 dark:text-amber-300">
-              The combined size is above 4 GB, so the ZIP can&apos;t be built. Download files individually.
+              The combined size is above 4 GB, so the ZIP can&apos;t be built. Download files
+              individually.
             </p>
           )}
         </section>
@@ -834,7 +868,10 @@ export default function ImageCompressorTool() {
             const change = result ? percentChange(item.size, result.blob.size) : 0;
             const isStale = !!result && result.settingsKey !== currentKey;
             return (
-              <li key={item.id} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+              <li
+                key={item.id}
+                className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center"
+              >
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800">
                   {item.thumbUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -851,7 +888,10 @@ export default function ImageCompressorTool() {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100" title={item.name}>
+                  <p
+                    className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100"
+                    title={item.name}
+                  >
                     {item.name}
                   </p>
 
@@ -865,7 +905,8 @@ export default function ImageCompressorTool() {
                     <p className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
                       <Spinner />
                       <span>
-                        {formatBytes(item.size)} · {item.stage ? STAGE_LABELS[item.stage] : "Working…"}
+                        {formatBytes(item.size)} ·{" "}
+                        {item.stage ? STAGE_LABELS[item.stage] : "Working…"}
                       </span>
                     </p>
                   )}
@@ -891,7 +932,8 @@ export default function ImageCompressorTool() {
                           </span>
                         )}
                         <span>
-                          {result.originalWidth === result.width && result.originalHeight === result.height
+                          {result.originalWidth === result.width &&
+                          result.originalHeight === result.height
                             ? `${result.width}×${result.height}`
                             : `${result.originalWidth}×${result.originalHeight} → ${result.width}×${result.height}`}
                         </span>

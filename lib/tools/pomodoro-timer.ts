@@ -3,7 +3,7 @@ export const pomodoroTimerTool = {
   name: "Pomodoro Timer",
   h1: "Free Online Pomodoro Timer",
   tagline: "Focus in sprints, rest on schedule, and see how much you finished today.",
-  metaTitle: "Pomodoro Timer Online - Free Focus Timer",
+  metaTitle: "Free Pomodoro Timer Online, No Sign-Up",
   metaDescription:
     "Free online Pomodoro timer with custom focus and break lengths, auto-start, sound alerts and a daily session count. Runs in your browser, no sign-up.",
   category: "productivity-tools",
@@ -102,7 +102,7 @@ export const pomodoroTimerTool = {
   schemaType: "WebApplication",
   related: ["word-counter", "timestamp-converter"],
   datePublished: "2026-11-27",
-  dateModified: "2026-11-27",
+  dateModified: "2026-12-06",
 };
 
 export default pomodoroTimerTool;

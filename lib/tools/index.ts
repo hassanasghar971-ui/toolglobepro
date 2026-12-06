@@ -191,7 +191,7 @@ const ICON_BY_SLUG: Record<string, IconName> = {
 };
 
 const MAX_FILE_MB_BY_SLUG: Record<string, number> = {
-  "image-compressor": 50,
+  "image-compressor": 600,
   "image-format-converter": 100,
   "image-metadata-remover": 600,
   "csv-to-json": 600,

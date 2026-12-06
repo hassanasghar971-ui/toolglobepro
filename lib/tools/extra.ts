@@ -34,6 +34,7 @@ import imagesToGifMakerTool from "./images-to-gif-maker";
 import fancyTextGeneratorTool from "./fancy-text-generator";
 import timeZoneConverterTool from "./time-zone-converter";
 import imageResizerTool from "./image-resizer";
+import imageCropperTool from "./image-cropper";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -74,6 +75,7 @@ const BASE_EXTRA_TOOLS = [
   fancyTextGeneratorTool,
   timeZoneConverterTool,
   imageResizerTool,
+  imageCropperTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

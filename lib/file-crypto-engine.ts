@@ -60,8 +60,8 @@ export function isCryptoSupported(): boolean {
   );
 }
 
-function randomBytes(n: number): Uint8Array {
-  const b = new Uint8Array(n);
+function randomBytes(n: number): Uint8Array<ArrayBuffer> {
+  const b = new Uint8Array(new ArrayBuffer(n));
   crypto.getRandomValues(b);
   return b;
 }
@@ -79,7 +79,7 @@ function readViaReader(part: Blob): Promise<ArrayBuffer> {
   });
 }
 
-export async function readSlice(source: Blob, start: number, end: number): Promise<Uint8Array> {
+export async function readSlice(source: Blob, start: number, end: number): Promise<Uint8Array<ArrayBuffer>> {
   try {
     const buf = await source.slice(start, end).arrayBuffer();
     return new Uint8Array(buf);
@@ -101,8 +101,10 @@ export async function readSlice(source: Blob, start: number, end: number): Promi
   }
 }
 
-async function deriveKey(password: string, salt: Uint8Array, iterations: number): Promise<CryptoKey> {
-  const raw = new TextEncoder().encode(password.normalize("NFKC"));
+async function deriveKey(password: string, salt: Uint8Array<ArrayBuffer>, iterations: number): Promise<CryptoKey> {
+  const encoded = new TextEncoder().encode(password.normalize("NFKC"));
+  const raw = new Uint8Array(new ArrayBuffer(encoded.length));
+  raw.set(encoded);
   const base = await crypto.subtle.importKey("raw", raw as BufferSource, "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey(
     { name: "PBKDF2", salt: salt as BufferSource, iterations: iterations, hash: "SHA-256" },
@@ -113,15 +115,15 @@ async function deriveKey(password: string, salt: Uint8Array, iterations: number)
   );
 }
 
-function makeIv(prefix: Uint8Array, counter: number): Uint8Array {
-  const iv = new Uint8Array(12);
+function makeIv(prefix: Uint8Array<ArrayBuffer>, counter: number): Uint8Array<ArrayBuffer> {
+  const iv = new Uint8Array(new ArrayBuffer(12));
   iv.set(prefix, 0);
   new DataView(iv.buffer).setUint32(8, counter, false);
   return iv;
 }
 
-function makeAad(header: Uint8Array, counter: number, kind: number): Uint8Array {
-  const aad = new Uint8Array(header.length + 5);
+function makeAad(header: Uint8Array<ArrayBuffer>, counter: number, kind: number): Uint8Array<ArrayBuffer> {
+  const aad = new Uint8Array(new ArrayBuffer(header.length + 5));
   aad.set(header, 0);
   new DataView(aad.buffer).setUint32(header.length, counter, false);
   aad[header.length + 4] = kind;
@@ -131,12 +133,12 @@ function makeAad(header: Uint8Array, counter: number, kind: number): Uint8Array 
 async function runBlock(
   mode: string,
   key: CryptoKey,
-  prefix: Uint8Array,
-  header: Uint8Array,
+  prefix: Uint8Array<ArrayBuffer>,
+  header: Uint8Array<ArrayBuffer>,
   counter: number,
   kind: number,
-  data: Uint8Array
-): Promise<Uint8Array> {
+  data: Uint8Array<ArrayBuffer>
+): Promise<Uint8Array<ArrayBuffer>> {
   const params = {
     name: "AES-GCM",
     iv: makeIv(prefix, counter) as BufferSource,
@@ -150,8 +152,8 @@ async function runBlock(
   return new Uint8Array(out);
 }
 
-function buildHeader(iterations: number, salt: Uint8Array, prefix: Uint8Array): Uint8Array {
-  const h = new Uint8Array(HEADER_LENGTH);
+function buildHeader(iterations: number, salt: Uint8Array<ArrayBuffer>, prefix: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> {
+  const h = new Uint8Array(new ArrayBuffer(HEADER_LENGTH));
   for (let i = 0; i < MAGIC_TEXT.length; i++) {
     h[i] = MAGIC_TEXT.charCodeAt(i);
   }
@@ -162,6 +164,15 @@ function buildHeader(iterations: number, salt: Uint8Array, prefix: Uint8Array): 
   h.set(salt, 15);
   h.set(prefix, 31);
   return h;
+}
+
+function copySliceToBuffer(src: Uint8Array, start: number, end: number): Uint8Array<ArrayBuffer> {
+  const len = Math.max(0, end - start);
+  const out = new Uint8Array(new ArrayBuffer(len));
+  for (let i = 0; i < len; i++) {
+    out[i] = src[start + i] ?? 0;
+  }
+  return out;
 }
 
 function safeName(name: string): string {
@@ -202,9 +213,11 @@ export async function encryptBlob(
     t: meta.type.slice(0, 100),
     m: meta.modified,
   });
-  const metaPlain = new TextEncoder().encode(metaJson);
+  const encodedMeta = new TextEncoder().encode(metaJson);
+  const metaPlain = new Uint8Array(new ArrayBuffer(encodedMeta.length));
+  metaPlain.set(encodedMeta);
   const metaCipher = await runBlock("enc", key, prefix, header, 0, 0, metaPlain);
-  const lenBuf = new Uint8Array(4);
+  const lenBuf = new Uint8Array(new ArrayBuffer(4));
   new DataView(lenBuf.buffer).setUint32(0, metaCipher.length, false);
 
   const total = source.size;
@@ -268,8 +281,8 @@ export async function decryptBlob(
   if (chunkSize !== CHUNK_SIZE) {
     throw new CryptoError("unsupported", "Unsupported settings in this file.");
   }
-  const salt = head.slice(15, 31);
-  const prefix = head.slice(31, 39);
+  const salt = copySliceToBuffer(head, 15, 31);
+  const prefix = copySliceToBuffer(head, 31, 39);
 
   const lenBytes = await readSlice(source, HEADER_LENGTH, HEADER_LENGTH + 4);
   if (lenBytes.length < 4) throw new CryptoError("damaged", "The file is cut short.");
@@ -283,7 +296,7 @@ export async function decryptBlob(
   const key = await deriveKey(password, salt, rounds);
   if (isCancelled()) throw new CryptoError("cancelled", "Cancelled.");
 
-  let metaPlain = new Uint8Array(0);
+  let metaPlain: Uint8Array<ArrayBuffer> = new Uint8Array(new ArrayBuffer(0));
   try {
     metaPlain = await runBlock("dec", key, prefix, head, 0, 0, metaCipher);
   } catch {
@@ -322,7 +335,7 @@ export async function decryptBlob(
     const end = Math.min(source.size, start + recLen);
     const cipher = await readSlice(source, start, end);
     const last = i === count - 1;
-    let plain = new Uint8Array(0);
+    let plain: Uint8Array<ArrayBuffer> = new Uint8Array(new ArrayBuffer(0));
     try {
       plain = await runBlock("dec", key, prefix, head, i + 1, last ? 2 : 1, cipher);
     } catch {
@@ -357,14 +370,14 @@ export function bytesToBase64(bytes: Uint8Array): string {
   return btoa(bin);
 }
 
-export function parseTextPackage(text: string): Uint8Array {
+export function parseTextPackage(text: string): Uint8Array<ArrayBuffer> {
   let t = text.trim();
   if (t.startsWith(TEXT_PREFIX)) t = t.slice(TEXT_PREFIX.length);
   t = t.replace(/\s+/g, "");
   if (t === "") throw new CryptoError("badtext", "Paste the locked text first.");
   try {
     const bin = atob(t);
-    const out = new Uint8Array(bin.length);
+    const out = new Uint8Array(new ArrayBuffer(bin.length));
     for (let i = 0; i < bin.length; i++) {
       out[i] = bin.charCodeAt(i);
     }
@@ -434,7 +447,7 @@ export function generatePassword(length: number, symbols: boolean): string {
   const limit = Math.floor(256 / alphabet.length) * alphabet.length;
   const out: string[] = [];
   while (out.length < length) {
-    const buf = new Uint8Array(length * 2);
+    const buf = new Uint8Array(new ArrayBuffer(length * 2));
     crypto.getRandomValues(buf);
     for (let i = 0; i < buf.length && out.length < length; i++) {
       const v = buf[i] ?? 0;
@@ -451,7 +464,7 @@ export async function selfTest(): Promise<{ ok: boolean; message: string }> {
   const started = Date.now();
   try {
     const size = CHUNK_SIZE + 4321;
-    const data = new Uint8Array(size);
+    const data = new Uint8Array(new ArrayBuffer(size));
     for (let i = 0; i < size; i++) {
       data[i] = (i * 31 + 7) % 256;
     }

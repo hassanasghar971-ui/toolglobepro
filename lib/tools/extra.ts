@@ -37,6 +37,7 @@ import imageResizerTool from "./image-resizer";
 import imageCropperTool from "./image-cropper";
 import photoWatermarkMakerTool from "./photo-watermark-maker";
 import fileEncryptorTool from "./file-encryptor";
+import csvCleanerTool from "./csv-cleaner";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -80,6 +81,7 @@ const BASE_EXTRA_TOOLS = [
   imageCropperTool,
   photoWatermarkMakerTool,
   fileEncryptorTool,
+  csvCleanerTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

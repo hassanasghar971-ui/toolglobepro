@@ -4,22 +4,95 @@ import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 
 function ExtraSkeleton() {
-  return (
-    <div className="card space-y-3 p-4">
-      <div className="h-5 w-40 rounded bg-slate-200 dark:bg-slate-800" />
-      <div className="h-24 w-full rounded bg-slate-200 dark:bg-slate-800" />
-    </div>
-  );
+  return <div className="card animate-pulse" style={{ minHeight: 240 }} aria-busy="true" />;
 }
 
-const WatermarkTool = dynamic(() => import("./WatermarkTool"), {
+const PercentageCalculatorTool = dynamic(() => import("./PercentageCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const PomodoroTimerTool = dynamic(() => import("./PomodoroTimerTool"), { loading: () => <ExtraSkeleton /> });
+const SocialMediaCharacterCounterTool = dynamic(() => import("./SocialMediaCharacterCounterTool"), { loading: () => <ExtraSkeleton /> });
+const EmiCalculatorTool = dynamic(() => import("./EmiCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const MetaTagGeneratorTool = dynamic(() => import("./MetaTagGeneratorTool"), { loading: () => <ExtraSkeleton /> });
+const BrowserInfoTool = dynamic(() => import("./BrowserInfoTool"), { loading: () => <ExtraSkeleton /> });
+const TextFileSplitterTool = dynamic(() => import("./TextFileSplitterTool"), { loading: () => <ExtraSkeleton /> });
+const WhatsAppLinkGeneratorTool = dynamic(() => import("./WhatsAppLinkGeneratorTool"), { loading: () => <ExtraSkeleton /> });
+const ShortsSafeZoneCheckerTool = dynamic(() => import("./ShortsSafeZoneCheckerTool"), { loading: () => <ExtraSkeleton /> });
+const LinkedInPostFormatterTool = dynamic(() => import("./LinkedInPostFormatterTool"), { loading: () => <ExtraSkeleton /> });
+const TeleprompterTool = dynamic(() => import("./TeleprompterTool"), { loading: () => <ExtraSkeleton /> });
+const WebpConverterTool = dynamic(() => import("./WebpConverterTool"), { loading: () => <ExtraSkeleton /> });
+const CaptionLineBreakTool = dynamic(() => import("./CaptionLineBreakTool"), { loading: () => <ExtraSkeleton /> });
+const JsonToCsvTool = dynamic(() => import("./JsonToCsvTool"), { loading: () => <ExtraSkeleton /> });
+const AgeCalculatorTool = dynamic(() => import("./AgeCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const UtmBuilderTool = dynamic(() => import("./UtmBuilderTool"), { loading: () => <ExtraSkeleton /> });
+const ContrastCheckerTool = dynamic(() => import("./ContrastCheckerTool"), { loading: () => <ExtraSkeleton /> });
+const SubnetCalculatorTool = dynamic(() => import("./SubnetCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const TextBinaryConverterTool = dynamic(() => import("./TextBinaryConverterTool"), { loading: () => <ExtraSkeleton /> });
+const TextRedactorTool = dynamic(() => import("./TextRedactorTool"), { loading: () => <ExtraSkeleton /> });
+const CompoundInterestTool = dynamic(() => import("./CompoundInterestTool"), { loading: () => <ExtraSkeleton /> });
+const CookingConverterTool = dynamic(() => import("./CookingConverterTool"), { loading: () => <ExtraSkeleton /> });
+const RandomPickerTool = dynamic(() => import("./RandomPickerTool"), { loading: () => <ExtraSkeleton /> });
+const JwtDecoderTool = dynamic(() => import("./JwtDecoderTool"), { loading: () => <ExtraSkeleton /> });
+const ReadabilityCheckerTool = dynamic(() => import("./ReadabilityCheckerTool"), { loading: () => <ExtraSkeleton /> });
+const FileMergerTool = dynamic(() => import("./FileMergerTool"), { loading: () => <ExtraSkeleton /> });
+const SvgConverterTool = dynamic(() => import("./SvgConverterTool"), { loading: () => <ExtraSkeleton /> });
+const TypingSpeedTool = dynamic(() => import("./TypingSpeedTool"), { loading: () => <ExtraSkeleton /> });
+const VideoGifTool = dynamic(() => import("./VideoGifTool"), { loading: () => <ExtraSkeleton /> });
+const ZipTool = dynamic(() => import("./ZipTool"), { loading: () => <ExtraSkeleton /> });
+const RecorderTool = dynamic(() => import("./RecorderTool"), { loading: () => <ExtraSkeleton /> });
+const PhotoMakerTool = dynamic(() => import("./PhotoMakerTool"), { loading: () => <ExtraSkeleton /> });
+const ImagesGifTool = dynamic(() => import("./ImagesGifTool"), { loading: () => <ExtraSkeleton /> });
+const FancyTextTool = dynamic(() => import("./FancyTextTool"), {
   loading: () => <ExtraSkeleton />,
 });
-const FileCryptoTool = dynamic(() => import("./FileCryptoTool"), {
+const TimeZoneTool = dynamic(() => import("./TimeZoneTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const ImageResizeTool = dynamic(() => import("./ImageResizeTool"), {
+  loading: () => <ExtraSkeleton />,
+});
+const ImageCropTool = dynamic(() => import("./ImageCropTool"), {
+  loading: () => <ExtraSkeleton />,
+});
+const WatermarkTool = dynamic(() => import("./WatermarkTool"), { loading: () => <ExtraSkeleton /> });
+const FileCryptoTool = dynamic(() => import("./FileCryptoTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
+  "percentage-calculator": PercentageCalculatorTool,
+  "pomodoro-timer": PomodoroTimerTool,
+  "social-media-character-counter": SocialMediaCharacterCounterTool,
+  "emi-calculator": EmiCalculatorTool,
+  "meta-tag-generator": MetaTagGeneratorTool,
+  "browser-info": BrowserInfoTool,
+  "text-file-splitter": TextFileSplitterTool,
+  "whatsapp-link-generator": WhatsAppLinkGeneratorTool,
+  "shorts-tiktok-safe-zone-checker": ShortsSafeZoneCheckerTool,
+  "linkedin-post-formatter": LinkedInPostFormatterTool,
+  "online-teleprompter": TeleprompterTool,
+  "image-to-webp-converter": WebpConverterTool,
+  "instagram-caption-line-break-generator": CaptionLineBreakTool,
+  "json-to-csv-converter": JsonToCsvTool,
+  "age-calculator": AgeCalculatorTool,
+  "utm-link-builder": UtmBuilderTool,
+  "color-contrast-checker": ContrastCheckerTool,
+  "ip-subnet-calculator": SubnetCalculatorTool,
+  "text-to-binary-converter": TextBinaryConverterTool,
+  "text-redactor": TextRedactorTool,
+  "compound-interest-calculator": CompoundInterestTool,
+  "cooking-measurement-converter": CookingConverterTool,
+  "random-name-picker": RandomPickerTool,
+  "jwt-decoder": JwtDecoderTool,
+  "readability-score-checker": ReadabilityCheckerTool,
+  "text-csv-file-merger": FileMergerTool,
+  "svg-to-png-converter": SvgConverterTool,
+  "typing-speed-test": TypingSpeedTool,
+  "video-to-gif-maker": VideoGifTool,
+  "zip-creator-extractor": ZipTool,
+  "screen-webcam-recorder": RecorderTool,
+  "id-passport-photo-maker": PhotoMakerTool,
+  "images-to-gif-maker": ImagesGifTool,
+  "fancy-text-generator": FancyTextTool,
+  "time-zone-converter": TimeZoneTool,
+  "image-resizer": ImageResizeTool,
+  "image-cropper": ImageCropTool,
   "photo-watermark-maker": WatermarkTool,
   "file-encryptor": FileCryptoTool,
 };

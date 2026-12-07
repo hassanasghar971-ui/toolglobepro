@@ -54,6 +54,7 @@ const ImageCropTool = dynamic(() => import("./ImageCropTool"), {
 });
 const WatermarkTool = dynamic(() => import("./WatermarkTool"), { loading: () => <ExtraSkeleton /> });
 const FileCryptoTool = dynamic(() => import("./FileCryptoTool"), { loading: () => <ExtraSkeleton /> });
+const CsvCleanerTool = dynamic(() => import("./CsvCleanerTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -95,6 +96,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "image-cropper": ImageCropTool,
   "photo-watermark-maker": WatermarkTool,
   "file-encryptor": FileCryptoTool,
+  "csv-cleaner": CsvCleanerTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

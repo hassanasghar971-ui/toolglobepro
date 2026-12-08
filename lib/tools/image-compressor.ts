@@ -106,9 +106,11 @@ export const imageCompressorTool: ToolDefinition = {
   schemaType: "WebApplication",
   maxFileMB: 600,
   related: [
+    "image-resizer",
     "image-format-converter",
-    "image-metadata-remover",
+    "image-cropper",
     "image-to-webp-converter",
+    "image-metadata-remover",
     "id-passport-photo-maker",
   ],
   datePublished: "2026-11-27",

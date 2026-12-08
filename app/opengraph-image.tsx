@@ -8,8 +8,7 @@ export const contentType = "image/png";
 
 export default function OpengraphImage() {
   const host = SITE.url.replace(/^https?:\/\//, "");
-  const chips = ["100% in-browser", "Files up to 600MB", "No sign-up"];
-
+  const chips = ["Runs in your browser", "Free forever", "No sign-up"];
   return new ImageResponse(
     (
       <div

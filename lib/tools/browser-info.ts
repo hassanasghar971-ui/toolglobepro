@@ -4,14 +4,15 @@ export const browserInfoTool = {
   h1: "What Is My Browser? Browser, Screen and Device Info",
   tagline:
     "See your browser, operating system, screen size, language, time zone and supported features in one page. Copy or download the result. Free and private.",
-  metaTitle: "What Is My Browser - Browser, Screen & Device Info",
+  metaTitle: "Free Browser Info Online, No Sign-Up",
   metaDescription:
-    "Free browser info checker. See your browser and version, OS, screen resolution, window size, language, time zone and supported features. Runs in your browser.",
+    "Free online browser info checker, no sign-up. See your browser, OS, screen size, window size, time zone and features, running locally in your browser.",
   category: "web-utility-tools",
   icon: "globe",
   keywords: [
     "what is my browser",
     "browser info",
+    "browser info online",
     "check browser version",
     "what is my screen resolution",
     "screen size checker",
@@ -20,7 +21,7 @@ export const browserInfoTool = {
     "my device info",
   ],
   intro:
-    "When you ask a developer for help, or fill in a bug report, the first questions are always the same: which browser, which version, which device, which screen size? This page answers all of them in one click. It reads the information your browser already shares with every website and shows it in plain language: browser and operating system, screen and window size, pixel ratio, language, time zone, connection details and a list of modern features your browser supports. You can copy everything as text or JSON and paste it straight into an email or a support ticket.",
+    "When you ask a developer for help, or fill in a bug report, the first questions are always the same: which browser, which version, which device, which screen size? This free browser info tool answers all of them in one click with no sign-up. It reads the information your browser already shares with every website and shows it in plain language: browser and operating system, screen and window size, pixel ratio, language, time zone, connection details and a list of modern features your browser supports. It is free forever and runs completely in your browser, so you can copy everything as text or JSON and paste it straight into an email or a support ticket.",
   howTo: [
     "Open the page. The results appear at once, with a short summary at the top.",
     "Read the sections below the summary for screen and window size, device details, graphics and supported features.",
@@ -82,6 +83,14 @@ export const browserInfoTool = {
       q: "Is any of this information sent to a server?",
       a: "No. The values are read in your browser and shown on the page. Copy and download buttons work locally, and nothing is stored or uploaded.",
     },
+    {
+      q: "Why does rotating my phone or resizing the window change some numbers?",
+      a: "Window size and orientation-dependent measurements reflect the active viewport rather than the fixed hardware panel. Refreshing or resizing updates the live viewport reading so you can check responsive behaviour.",
+    },
+    {
+      q: "Why check Web Workers and WebAssembly support here?",
+      a: "Client-side tools that handle heavy processing or larger files depend on modern browser capabilities. Checking the feature list helps you spot whether an older browser or strict privacy mode blocks a feature.",
+    },
   ],
   features: [
     "Browser, version, operating system and device type",
@@ -91,12 +100,12 @@ export const browserInfoTool = {
     "Graphics renderer through WebGL",
     "Support check for 16 modern browser features",
     "Copy as text or JSON, or download a JSON file",
-    "Private: values are read on your device only",
+    "Free forever, no sign-up, runs in your browser",
   ],
   schemaType: "WebApplication",
-  related: ["ip-lookup", "timestamp-converter"],
+  related: ["ip-lookup", "timestamp-converter", "color-converter"],
   datePublished: "2026-11-27",
-  dateModified: "2026-11-27",
+  dateModified: "2026-12-08",
 };
 
 export default browserInfoTool;

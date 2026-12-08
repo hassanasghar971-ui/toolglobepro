@@ -1,7 +1,6 @@
 "use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ChangeEvent, DragEvent, KeyboardEvent } from "react";
+import type { ChangeEvent, DragEvent } from "react";
 import {
   DEFAULT_QUALITY,
   DIMENSION_PRESETS,
@@ -23,14 +22,11 @@ import {
   type OutputFormat,
 } from "@/lib/tools/image-core";
 import { MAX_ZIP_BYTES, createZip } from "@/lib/tools/zip-core";
-
 type ItemStatus = "queued" | "working" | "done" | "error" | "cancelled";
-
 interface ItemResult extends CompressResult {
   settingsKey: string;
   name: string;
 }
-
 interface Item {
   id: number;
   file: File;
@@ -43,40 +39,39 @@ interface Item {
   result?: ItemResult;
   error?: string;
 }
-
 type JobOutcome =
   | { kind: "ok"; result: CompressResult }
   | { kind: "error"; message: string }
   | { kind: "cancelled" };
-
 interface Pending {
   id: number;
   handle: (message: ImageWorkerResponse) => void;
   fail: (message: string) => void;
 }
-
 const THUMB_LIMIT_BYTES = 25 * 1024 * 1024;
+const SAFE_READ_BYTES = 120 * 1024 * 1024;
+const SAFE_TOTAL_BYTES = 400 * 1024 * 1024;
+const MAX_SHARE_FILES = 20;
+const SETTINGS_KEY = "tgp-image-compress-settings";
+const BTN =
+  "inline-flex min-h-11 items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50";
 const ACCEPT =
   "image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif";
-
 const FORMAT_OPTIONS: { value: OutputFormat; label: string }[] = [
   { value: "original", label: "Keep format" },
   { value: "jpeg", label: "JPEG" },
   { value: "webp", label: "WebP" },
   { value: "png", label: "PNG" },
 ];
-
 const STAGE_LABELS: Record<ImageStage, string> = {
   decoding: "Decoding image…",
   resizing: "Resizing…",
   encoding: "Encoding…",
 };
-
 function errorMessage(error: unknown): string {
   if (error instanceof Error && error.message) return error.message;
   return "Something went wrong while processing this image.";
 }
-
 function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -88,7 +83,73 @@ function downloadBlob(blob: Blob, filename: string): void {
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
-
+function pause(ms: number): Promise<void> {
+  return new Promise<void>((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+}
+async function firstRead(file: File): Promise<ArrayBuffer> {
+  try {
+    return await file.arrayBuffer();
+  } catch {
+    return new ArrayBuffer(0);
+  }
+}
+function readViaReader(file: File): Promise<ArrayBuffer> {
+  return new Promise<ArrayBuffer>((resolve) => {
+    try {
+      const reader = new FileReader();
+      reader.onload = () => {
+        resolve(reader.result instanceof ArrayBuffer ? reader.result : new ArrayBuffer(0));
+      };
+      reader.onerror = () => resolve(new ArrayBuffer(0));
+      reader.onabort = () => resolve(new ArrayBuffer(0));
+      reader.readAsArrayBuffer(file);
+    } catch {
+      resolve(new ArrayBuffer(0));
+    }
+  });
+}
+async function readBuffer(file: File): Promise<ArrayBuffer> {
+  const first = await firstRead(file);
+  if (first.byteLength > 0) return first;
+  const second = await readViaReader(file);
+  if (second.byteLength > 0) return second;
+  await pause(150);
+  return firstRead(file);
+}
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (error) {
+    void error;
+  }
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+function pastedFile(blob: Blob, type: string, index: number): File {
+  const ext = type === "image/jpeg" ? "jpg" : type.replace("image/", "");
+  const stamp = Date.now();
+  return new File([blob], `pasted-image-${stamp}-${index + 1}.${ext}`, {
+    type,
+    lastModified: stamp,
+  });
+}
 function Spinner() {
   return (
     <svg
@@ -102,7 +163,6 @@ function Spinner() {
     </svg>
   );
 }
-
 function ImagePlaceholder() {
   return (
     <svg
@@ -121,7 +181,6 @@ function ImagePlaceholder() {
     </svg>
   );
 }
-
 export default function ImageCompressorTool() {
   const [items, setItems] = useState<Item[]>([]);
   const [quality, setQuality] = useState<number>(DEFAULT_QUALITY);
@@ -131,7 +190,13 @@ export default function ImageCompressorTool() {
   const [dragging, setDragging] = useState(false);
   const [notices, setNotices] = useState<string[]>([]);
   const [zipProgress, setZipProgress] = useState<number | null>(null);
-
+  const [loaded, setLoaded] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [readProblem, setReadProblem] = useState("");
+  const [flashMsg, setFlashMsg] = useState("");
+  const [canShareFiles, setCanShareFiles] = useState(false);
+  const [inputKey, setInputKey] = useState(0);
+  const [cameraKey, setCameraKey] = useState(0);
   const itemsRef = useRef<Item[]>([]);
   const settingsRef = useRef<CompressSettings>({
     quality: DEFAULT_QUALITY,
@@ -140,6 +205,10 @@ export default function ImageCompressorTool() {
     background: "#ffffff",
   });
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const cameraRef = useRef<HTMLInputElement | null>(null);
+  const summaryRef = useRef<HTMLElement | null>(null);
+  const scrollNextRef = useRef(false);
+  const flashTimerRef = useRef(0);
   const dragDepthRef = useRef(0);
   const nextIdRef = useRef(1);
   const jobIdRef = useRef(0);
@@ -150,33 +219,92 @@ export default function ImageCompressorTool() {
   const pendingRef = useRef<Pending | null>(null);
   const cancelCurrentRef = useRef<(() => void) | null>(null);
   const zipBusyRef = useRef(false);
-
   const settings = useMemo<CompressSettings>(
     () => ({ quality, maxDimension, format, background }),
     [quality, maxDimension, format, background],
   );
   const currentKey = useMemo(() => settingsKey(settings), [settings]);
-
   useEffect(() => {
     settingsRef.current = settings;
   }, [settings]);
-
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(SETTINGS_KEY);
+      if (raw) {
+        const data = JSON.parse(raw) as {
+          quality?: number;
+          maxDimension?: number;
+          format?: string;
+          background?: string;
+        };
+        const q = data.quality;
+        const dim = data.maxDimension;
+        const fmt = data.format;
+        const bg = data.background;
+        if (typeof q === "number" && q >= MIN_QUALITY && q <= MAX_QUALITY) {
+          setQuality(Math.round(q));
+        }
+        if (typeof dim === "number" && DIMENSION_PRESETS.some((p) => p.value === dim)) {
+          setMaxDimension(dim);
+        }
+        if (typeof fmt === "string") {
+          const found = FORMAT_OPTIONS.find((o) => o.value === fmt);
+          if (found) setFormat(found.value);
+        }
+        if (typeof bg === "string" && /^#[0-9a-fA-F]{6}$/.test(bg)) {
+          setBackground(bg);
+        }
+      }
+    } catch (error) {
+      void error;
+    }
+    setLoaded(true);
+    return undefined;
+  }, []);
+  useEffect(() => {
+    if (!loaded) return undefined;
+    try {
+      window.localStorage.setItem(
+        SETTINGS_KEY,
+        JSON.stringify({ quality, maxDimension, format, background }),
+      );
+    } catch (error) {
+      void error;
+    }
+    return undefined;
+  }, [loaded, quality, maxDimension, format, background]);
+  useEffect(() => {
+    let ok = false;
+    try {
+      const probe = new File(["x"], "probe.png", { type: "image/png" });
+      ok =
+        typeof navigator.share === "function" &&
+        typeof navigator.canShare === "function" &&
+        navigator.canShare({ files: [probe] });
+    } catch {
+      ok = false;
+    }
+    setCanShareFiles(ok);
+    return undefined;
+  }, []);
+  const flash = useCallback((message: string) => {
+    setFlashMsg(message);
+    window.clearTimeout(flashTimerRef.current);
+    flashTimerRef.current = window.setTimeout(() => setFlashMsg(""), 3500);
+  }, []);
   const commit = useCallback((next: Item[]) => {
     itemsRef.current = next;
     setItems(next);
   }, []);
-
   const patch = useCallback(
     (id: number, changes: Partial<Item>) => {
       commit(itemsRef.current.map((item) => (item.id === id ? { ...item, ...changes } : item)));
     },
     [commit],
   );
-
   const pushNotice = useCallback((message: string) => {
     setNotices((prev) => (prev.includes(message) ? prev : [...prev, message].slice(-6)));
   }, []);
-
   const killWorker = useCallback(() => {
     const worker = workerRef.current;
     workerRef.current = null;
@@ -186,7 +314,6 @@ export default function ImageCompressorTool() {
       worker.terminate();
     }
   }, []);
-
   const getWorker = useCallback((): Worker | null => {
     if (workerBrokenRef.current) return null;
     if (workerRef.current) return workerRef.current;
@@ -219,7 +346,6 @@ export default function ImageCompressorTool() {
       return null;
     }
   }, [killWorker]);
-
   const runJob = useCallback(
     (
       file: File,
@@ -236,25 +362,21 @@ export default function ImageCompressorTool() {
           cancelCurrentRef.current = null;
           resolve(outcome);
         };
-
         const viaMainThread = () => {
           compressImage(file, inputType, jobSettings, onStage).then(
             (result) => finish({ kind: "ok", result }),
             (error: unknown) => finish({ kind: "error", message: errorMessage(error) }),
           );
         };
-
         cancelCurrentRef.current = () => {
           killWorker();
           finish({ kind: "cancelled" });
         };
-
         const worker = getWorker();
         if (!worker) {
           viaMainThread();
           return;
         }
-
         const id = ++jobIdRef.current;
         pendingRef.current = {
           id,
@@ -278,7 +400,6 @@ export default function ImageCompressorTool() {
             finish({ kind: "error", message });
           },
         };
-
         const request: ImageWorkerRequest = { id, file, inputType, settings: jobSettings };
         try {
           worker.postMessage(request);
@@ -292,7 +413,6 @@ export default function ImageCompressorTool() {
     },
     [getWorker, killWorker],
   );
-
   const runQueue = useCallback(async () => {
     if (runningRef.current) return;
     runningRef.current = true;
@@ -302,16 +422,13 @@ export default function ImageCompressorTool() {
         if (genRef.current !== myGen) return;
         const next = itemsRef.current.find((item) => item.status === "queued");
         if (!next) break;
-
         const jobSettings = settingsRef.current;
         const key = settingsKey(jobSettings);
         patch(next.id, { status: "working", stage: "decoding", error: undefined });
-
         const outcome = await runJob(next.file, next.inputType, jobSettings, (stage) => {
           if (genRef.current === myGen) patch(next.id, { stage });
         });
         if (genRef.current !== myGen) return;
-
         if (outcome.kind === "ok") {
           patch(next.id, {
             status: "done",
@@ -333,7 +450,6 @@ export default function ImageCompressorTool() {
       if (genRef.current === myGen) runningRef.current = false;
     }
   }, [patch, runJob]);
-
   const addFiles = useCallback(
     (list: File[]) => {
       if (list.length === 0) return;
@@ -341,7 +457,6 @@ export default function ImageCompressorTool() {
       const rejected: string[] = [];
       let overLimit = 0;
       let slots = MAX_FILES - itemsRef.current.length;
-
       for (const file of list) {
         const inputType = detectImageType(file.name, file.type);
         if (!inputType) {
@@ -375,7 +490,6 @@ export default function ImageCompressorTool() {
           status: "queued",
         });
       }
-
       rejected.slice(0, 4).forEach((message) => pushNotice(message));
       if (rejected.length > 4) {
         pushNotice(`${rejected.length - 4} more files were skipped for the same reasons.`);
@@ -385,15 +499,57 @@ export default function ImageCompressorTool() {
           `Only ${MAX_FILES} images can be queued at once. ${overLimit} file${overLimit === 1 ? " was" : "s were"} skipped.`,
         );
       }
-
       if (accepted.length > 0) {
+        if (itemsRef.current.length === 0) scrollNextRef.current = true;
         commit([...itemsRef.current, ...accepted]);
         void runQueue();
       }
     },
     [commit, pushNotice, runQueue],
   );
-
+  const ingest = useCallback(
+    async (list: File[]) => {
+      if (list.length === 0) return;
+      const myGen = genRef.current;
+      setReading(true);
+      const prepared: File[] = [];
+      let failed = 0;
+      let copied = 0;
+      const held = itemsRef.current.reduce((sum, item) => sum + item.size, 0);
+      for (const file of list) {
+        const eligible =
+          !!detectImageType(file.name, file.type) &&
+          file.size > 0 &&
+          file.size <= SAFE_READ_BYTES &&
+          held + copied + file.size <= SAFE_TOTAL_BYTES;
+        if (!eligible) {
+          prepared.push(file);
+          continue;
+        }
+        const buffer = await readBuffer(file);
+        if (buffer.byteLength === 0) {
+          failed++;
+          continue;
+        }
+        copied += buffer.byteLength;
+        prepared.push(
+          new File([buffer as BlobPart], file.name, {
+            type: file.type,
+            lastModified: file.lastModified,
+          }),
+        );
+      }
+      setReading(false);
+      if (genRef.current !== myGen) return;
+      if (failed > 0) {
+        setReadProblem(
+          `${failed} photo${failed === 1 ? "" : "s"} could not be read. On Android this can happen with photos opened from a cloud or gallery app. Tap Refresh page, then add the photo again, or take a new photo.`,
+        );
+      }
+      addFiles(prepared);
+    },
+    [addFiles],
+  );
   const cancelAll = useCallback(() => {
     genRef.current++;
     runningRef.current = false;
@@ -406,7 +562,6 @@ export default function ImageCompressorTool() {
       ),
     );
   }, [commit]);
-
   const requeue = useCallback(
     (ids: number[]) => {
       if (ids.length === 0) return;
@@ -428,7 +583,6 @@ export default function ImageCompressorTool() {
     },
     [commit, runQueue],
   );
-
   const removeItem = useCallback(
     (id: number) => {
       const target = itemsRef.current.find((item) => item.id === id);
@@ -439,7 +593,6 @@ export default function ImageCompressorTool() {
     },
     [commit],
   );
-
   const clearAll = useCallback(() => {
     genRef.current++;
     runningRef.current = false;
@@ -449,8 +602,16 @@ export default function ImageCompressorTool() {
     });
     commit([]);
     setNotices([]);
+    setReadProblem("");
+    setReading(false);
   }, [commit]);
-
+  const resetSettings = useCallback(() => {
+    setQuality(DEFAULT_QUALITY);
+    setMaxDimension(0);
+    setFormat("original");
+    setBackground("#ffffff");
+    flash("Settings are back to the defaults.");
+  }, [flash]);
   const downloadZip = useCallback(async () => {
     if (zipBusyRef.current) return;
     const entries = itemsRef.current.flatMap((item) =>
@@ -478,22 +639,131 @@ export default function ImageCompressorTool() {
       setZipProgress(null);
     }
   }, [pushNotice]);
-
+  const doShare = useCallback(
+    async (files: File[]) => {
+      if (files.length === 0) return;
+      try {
+        if (!navigator.canShare({ files })) {
+          pushNotice(
+            "This browser cannot share that many files at once. Share one image at a time, or use Download.",
+          );
+          return;
+        }
+        await navigator.share({ files, title: "Compressed images" });
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        pushNotice("Sharing did not work here. Use Download instead.");
+      }
+    },
+    [pushNotice],
+  );
+  const shareOne = useCallback(
+    (item: Item) => {
+      const result = item.result;
+      if (!result) return;
+      void doShare([new File([result.blob], result.name, { type: result.outType })]);
+    },
+    [doShare],
+  );
+  const shareAll = useCallback(() => {
+    const files: File[] = [];
+    let total = 0;
+    for (const item of itemsRef.current) {
+      const result = item.result;
+      if (item.status !== "done" || !result) continue;
+      total++;
+      if (files.length < MAX_SHARE_FILES) {
+        files.push(new File([result.blob], result.name, { type: result.outType }));
+      }
+    }
+    if (total > MAX_SHARE_FILES) {
+      pushNotice(`Sharing is limited to the first ${MAX_SHARE_FILES} images. Use the ZIP for the rest.`);
+    }
+    void doShare(files);
+  }, [doShare, pushNotice]);
+  const copySummary = useCallback(async () => {
+    const lines: string[] = [];
+    let before = 0;
+    let after = 0;
+    for (const item of itemsRef.current) {
+      const result = item.result;
+      if (item.status !== "done" || !result) continue;
+      before += item.size;
+      after += result.blob.size;
+      const change = percentChange(item.size, result.blob.size);
+      lines.push(
+        `${result.name}: ${formatBytes(item.size)} → ${formatBytes(result.blob.size)} (${change > 0 ? "+" : ""}${change}%)`,
+      );
+    }
+    if (lines.length === 0) return;
+    const total = percentChange(before, after);
+    lines.push(
+      `Total: ${formatBytes(before)} → ${formatBytes(after)} (${total > 0 ? "+" : ""}${total}%)`,
+    );
+    const ok = await copyText(["Image compression summary", ...lines].join("\n"));
+    flash(ok ? "Summary copied." : "Copy was blocked by the browser.");
+  }, [flash]);
+  const pasteFromClipboard = useCallback(async () => {
+    if (!("clipboard" in navigator) || typeof navigator.clipboard.read !== "function") {
+      pushNotice("This browser cannot paste images with a button. Use Choose photos instead.");
+      return;
+    }
+    try {
+      const clip = await navigator.clipboard.read();
+      const files: File[] = [];
+      for (const entry of clip) {
+        const type = entry.types.find((t) => t.startsWith("image/"));
+        if (!type) continue;
+        const blob = await entry.getType(type);
+        files.push(pastedFile(blob, type, files.length));
+      }
+      if (files.length === 0) {
+        pushNotice("There is no image on the clipboard. Copy a picture first, then tap Paste.");
+        return;
+      }
+      void ingest(files);
+    } catch {
+      pushNotice("The browser did not allow pasting. Allow clipboard access, or use Choose photos.");
+    }
+  }, [ingest, pushNotice]);
+  useEffect(() => {
+    const onPaste = (event: ClipboardEvent) => {
+      const target = event.target;
+      if (target instanceof HTMLElement) {
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+        if (target.isContentEditable) return;
+      }
+      const pasted = Array.from(event.clipboardData?.files ?? []).filter((f) =>
+        f.type.startsWith("image/"),
+      );
+      if (pasted.length === 0) return;
+      event.preventDefault();
+      void ingest(pasted);
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [ingest]);
+  useEffect(() => {
+    if (scrollNextRef.current && items.length > 0) {
+      scrollNextRef.current = false;
+      summaryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    return undefined;
+  }, [items.length]);
   useEffect(() => {
     return () => {
       genRef.current++;
       runningRef.current = false;
       cancelCurrentRef.current?.();
       killWorker();
+      window.clearTimeout(flashTimerRef.current);
       itemsRef.current.forEach((item) => {
         if (item.thumbUrl) URL.revokeObjectURL(item.thumbUrl);
       });
     };
   }, [killWorker]);
-
   const hasFiles = (event: DragEvent) =>
     Array.from(event.dataTransfer?.types ?? []).includes("Files");
-
   const onDragEnter = (event: DragEvent<HTMLDivElement>) => {
     if (!hasFiles(event)) return;
     event.preventDefault();
@@ -515,19 +785,18 @@ export default function ImageCompressorTool() {
     event.preventDefault();
     dragDepthRef.current = 0;
     setDragging(false);
-    addFiles(Array.from(event.dataTransfer.files));
-  };
-  const onZoneKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      inputRef.current?.click();
-    }
+    void ingest(Array.from(event.dataTransfer.files));
   };
   const onInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-    addFiles(Array.from(event.target.files ?? []));
-    event.target.value = "";
+    const picked = Array.from(event.target.files ?? []);
+    setInputKey((k) => k + 1);
+    void ingest(picked);
   };
-
+  const onCameraChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(event.target.files ?? []);
+    setCameraKey((k) => k + 1);
+    void ingest(picked);
+  };
   const stats = useMemo(() => {
     let done = 0;
     let failed = 0;
@@ -566,7 +835,6 @@ export default function ImageCompressorTool() {
       progress,
     };
   }, [items, currentKey]);
-
   const staleIds = useMemo(
     () =>
       items
@@ -580,32 +848,29 @@ export default function ImageCompressorTool() {
     () => items.filter((item) => item.status === "cancelled").map((item) => item.id),
     [items],
   );
-
+  const firstDone = items.find((item) => item.status === "done" && item.result);
+  const singleResult = firstDone ? firstDone.result : undefined;
   const savedPct = percentChange(stats.originalBytes, stats.newBytes);
   const tabClass = (active: boolean) =>
-    `rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+    `min-h-11 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
       active
         ? "bg-brand-600 text-white"
         : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
     }`;
-
+  const noticeBox =
+    "flex items-start justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200";
   return (
     <div className="space-y-6">
-      {/* Drop zone */}
+      {/* Add photos */}
       <div
-        role="button"
-        tabIndex={0}
-        aria-label="Add images. Drop files here or press Enter to browse."
-        onClick={() => inputRef.current?.click()}
-        onKeyDown={onZoneKey}
         onDragEnter={onDragEnter}
         onDragOver={onDragOver}
         onDragLeave={onDragLeave}
         onDrop={onDrop}
-        className={`card flex cursor-pointer flex-col items-center justify-center gap-3 border-2 border-dashed px-6 py-10 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+        className={`card flex flex-col items-center justify-center gap-4 border-2 border-dashed px-4 py-8 text-center transition-colors ${
           dragging
             ? "border-brand-500 bg-brand-50 dark:bg-brand-950"
-            : "border-slate-300 hover:border-brand-400 dark:border-slate-700"
+            : "border-slate-300 dark:border-slate-700"
         }`}
       >
         <svg
@@ -624,14 +889,50 @@ export default function ImageCompressorTool() {
         </svg>
         <div>
           <p className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            {dragging ? "Drop your images here" : "Drag & drop images here, or click to browse"}
+            {dragging ? "Drop your images here" : "Add photos to compress"}
           </p>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             JPEG, PNG, WebP, GIF, BMP and AVIF · up to {MAX_FILES} images · 600 MB each, memory
             permitting · nothing is uploaded
           </p>
         </div>
+        <div className="flex w-full flex-wrap justify-center gap-2">
+          <button
+            type="button"
+            className={`btn-primary ${BTN}`}
+            onClick={() => inputRef.current?.click()}
+          >
+            Choose photos
+          </button>
+          <button
+            type="button"
+            className={`btn-secondary ${BTN}`}
+            onClick={() => cameraRef.current?.click()}
+          >
+            Take photo
+          </button>
+          <button
+            type="button"
+            className={`btn-secondary ${BTN}`}
+            onClick={() => void pasteFromClipboard()}
+          >
+            Paste
+          </button>
+        </div>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          You can also drag files onto this box, or press Ctrl+V on a computer.
+        </p>
+        {reading && (
+          <p
+            className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400"
+            role="status"
+          >
+            <Spinner />
+            <span>Reading your photos…</span>
+          </p>
+        )}
         <input
+          key={inputKey}
           ref={inputRef}
           type="file"
           accept={ACCEPT}
@@ -641,8 +942,40 @@ export default function ImageCompressorTool() {
           aria-hidden="true"
           tabIndex={-1}
         />
+        <input
+          key={`camera-${cameraKey}`}
+          ref={cameraRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="hidden"
+          onChange={onCameraChange}
+          aria-hidden="true"
+          tabIndex={-1}
+        />
       </div>
-
+      {/* Read problem */}
+      {readProblem !== "" && (
+        <div role="alert" className={noticeBox}>
+          <span>{readProblem}</span>
+          <span className="flex shrink-0 flex-wrap gap-2">
+            <button
+              type="button"
+              className="min-h-11 px-2 font-semibold underline"
+              onClick={() => window.location.reload()}
+            >
+              Refresh page
+            </button>
+            <button
+              type="button"
+              className="min-h-11 px-2 font-semibold underline"
+              onClick={() => setReadProblem("")}
+            >
+              Dismiss
+            </button>
+          </span>
+        </div>
+      )}
       {/* Settings */}
       <section className="card space-y-5 p-5" aria-label="Compression settings">
         <div>
@@ -663,7 +996,7 @@ export default function ImageCompressorTool() {
             step={1}
             value={quality}
             onChange={(event) => setQuality(Number(event.target.value))}
-            className="mt-2 w-full accent-brand-600"
+            className="mt-2 h-11 w-full accent-brand-600"
           />
           <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
             {format === "png"
@@ -671,7 +1004,6 @@ export default function ImageCompressorTool() {
               : "Lower values give smaller files. 70–85% usually looks identical to the eye."}
           </p>
         </div>
-
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Output format</p>
@@ -693,7 +1025,6 @@ export default function ImageCompressorTool() {
               becomes WebP.
             </p>
           </div>
-
           <div>
             <label
               htmlFor="img-dim"
@@ -703,7 +1034,7 @@ export default function ImageCompressorTool() {
             </label>
             <select
               id="img-dim"
-              className="input mt-2 w-full"
+              className="input mt-2 min-h-11 w-full"
               value={maxDimension}
               onChange={(event) => setMaxDimension(Number(event.target.value))}
             >
@@ -718,7 +1049,6 @@ export default function ImageCompressorTool() {
             </p>
           </div>
         </div>
-
         <div className="flex flex-wrap items-center gap-3">
           <label
             htmlFor="img-bg"
@@ -731,13 +1061,21 @@ export default function ImageCompressorTool() {
             type="color"
             value={background}
             onChange={(event) => setBackground(event.target.value)}
-            className="h-9 w-14 cursor-pointer rounded-md border border-slate-300 bg-transparent p-0.5 dark:border-slate-700"
+            className="h-11 w-16 cursor-pointer rounded-md border border-slate-300 bg-transparent p-0.5 dark:border-slate-700"
           />
           <span className="text-xs text-slate-600 dark:text-slate-400">
             Fills transparent areas when an image is saved as JPEG.
           </span>
         </div>
-
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" className={`btn-ghost ${BTN}`} onClick={resetSettings}>
+            Reset settings
+          </button>
+          <span className="text-xs text-slate-600 dark:text-slate-400">
+            Your quality, format and size choices are remembered on this device. Photos are never
+            saved.
+          </span>
+        </div>
         {(staleIds.length > 0 || cancelledIds.length > 0) && (
           <div className="flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
             {staleIds.length > 0 && (
@@ -746,32 +1084,36 @@ export default function ImageCompressorTool() {
                   Settings changed. {staleIds.length} compressed image
                   {staleIds.length === 1 ? " uses" : "s use"} older settings.
                 </span>
-                <button type="button" className="btn-secondary" onClick={() => requeue(staleIds)}>
+                <button
+                  type="button"
+                  className={`btn-secondary ${BTN}`}
+                  onClick={() => requeue(staleIds)}
+                >
                   Recompress {staleIds.length}
                 </button>
               </>
             )}
             {cancelledIds.length > 0 && (
-              <button type="button" className="btn-secondary" onClick={() => requeue(cancelledIds)}>
+              <button
+                type="button"
+                className={`btn-secondary ${BTN}`}
+                onClick={() => requeue(cancelledIds)}
+              >
                 Resume {cancelledIds.length} cancelled
               </button>
             )}
           </div>
         )}
       </section>
-
       {/* Notices */}
       {notices.length > 0 && (
         <div role="alert" className="space-y-2">
           {notices.map((message) => (
-            <div
-              key={message}
-              className="flex items-start justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
-            >
+            <div key={message} className={noticeBox}>
               <span>{message}</span>
               <button
                 type="button"
-                className="shrink-0 font-semibold underline"
+                className="min-h-11 shrink-0 px-2 font-semibold underline"
                 onClick={() => setNotices((prev) => prev.filter((m) => m !== message))}
               >
                 Dismiss
@@ -780,57 +1122,35 @@ export default function ImageCompressorTool() {
           ))}
         </div>
       )}
-
       {/* Progress and summary */}
       {items.length > 0 && (
-        <section className="card space-y-4 p-5" aria-label="Results summary">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div aria-live="polite">
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                {stats.busy
-                  ? `Compressing… ${stats.done + stats.failed + stats.cancelled} of ${stats.total} finished`
-                  : `${stats.done} of ${stats.total} image${stats.total === 1 ? "" : "s"} compressed`}
-              </p>
-              {stats.done > 0 && (
-                <p className="text-sm text-slate-600 dark:text-slate-400">
-                  {formatBytes(stats.originalBytes)} → {formatBytes(stats.newBytes)}{" "}
-                  <span
-                    className={
-                      savedPct <= 0
-                        ? "font-semibold text-emerald-600 dark:text-emerald-400"
-                        : "font-semibold text-amber-600 dark:text-amber-400"
-                    }
-                  >
-                    ({savedPct > 0 ? "+" : ""}
-                    {savedPct}%)
-                  </span>
-                </p>
-              )}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {stats.busy && (
-                <button type="button" className="btn-secondary" onClick={cancelAll}>
-                  Cancel
-                </button>
-              )}
-              {stats.done > 1 && (
-                <button
-                  type="button"
-                  className="btn-primary"
-                  onClick={() => void downloadZip()}
-                  disabled={zipProgress !== null}
+        <section
+          ref={summaryRef}
+          className="card scroll-mt-4 space-y-4 p-5"
+          aria-label="Results summary"
+        >
+          <div aria-live="polite">
+            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {stats.busy
+                ? `Compressing… ${stats.done + stats.failed + stats.cancelled} of ${stats.total} finished`
+                : `${stats.done} of ${stats.total} image${stats.total === 1 ? "" : "s"} compressed`}
+            </p>
+            {stats.done > 0 && (
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                {formatBytes(stats.originalBytes)} → {formatBytes(stats.newBytes)}{" "}
+                <span
+                  className={
+                    savedPct <= 0
+                      ? "font-semibold text-emerald-600 dark:text-emerald-400"
+                      : "font-semibold text-amber-600 dark:text-amber-400"
+                  }
                 >
-                  {zipProgress !== null
-                    ? `Building ZIP… ${zipProgress}%`
-                    : `Download all (${stats.done}) as ZIP`}
-                </button>
-              )}
-              <button type="button" className="btn-ghost" onClick={clearAll}>
-                Clear all
-              </button>
-            </div>
+                  ({savedPct > 0 ? "+" : ""}
+                  {savedPct}%)
+                </span>
+              </p>
+            )}
           </div>
-
           {(stats.busy || zipProgress !== null) && (
             <div
               role="progressbar"
@@ -846,12 +1166,12 @@ export default function ImageCompressorTool() {
               />
             </div>
           )}
-          {stats.total * 1 > 0 && stats.total >= MAX_FILES && (
+          {stats.total >= MAX_FILES && (
             <p className="text-xs text-slate-600 dark:text-slate-400">
               The queue is full ({MAX_FILES} images). Clear some to add more.
             </p>
           )}
-          {stats.done * 1 > 0 && stats.newBytes > MAX_ZIP_BYTES && (
+          {stats.done > 0 && stats.newBytes > MAX_ZIP_BYTES && (
             <p className="text-xs text-amber-700 dark:text-amber-300">
               The combined size is above 4 GB, so the ZIP can&apos;t be built. Download files
               individually.
@@ -859,7 +1179,6 @@ export default function ImageCompressorTool() {
           )}
         </section>
       )}
-
       {/* File list */}
       {items.length > 0 && (
         <ul className="space-y-3" aria-label="Images">
@@ -886,7 +1205,6 @@ export default function ImageCompressorTool() {
                     <ImagePlaceholder />
                   )}
                 </div>
-
                 <div className="min-w-0 flex-1">
                   <p
                     className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100"
@@ -894,13 +1212,11 @@ export default function ImageCompressorTool() {
                   >
                     {item.name}
                   </p>
-
                   {item.status === "queued" && (
                     <p className="text-xs text-slate-600 dark:text-slate-400">
                       {formatBytes(item.size)} · Waiting in queue…
                     </p>
                   )}
-
                   {item.status === "working" && (
                     <p className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
                       <Spinner />
@@ -910,7 +1226,6 @@ export default function ImageCompressorTool() {
                       </span>
                     </p>
                   )}
-
                   {item.status === "done" && result && (
                     <div className="space-y-1">
                       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
@@ -956,41 +1271,55 @@ export default function ImageCompressorTool() {
                       )}
                     </div>
                   )}
-
                   {item.status === "error" && (
                     <p className="text-xs text-red-700 dark:text-red-300" role="alert">
                       {item.error ?? "This image could not be processed."}
                     </p>
                   )}
-
                   {item.status === "cancelled" && (
                     <p className="text-xs text-slate-600 dark:text-slate-400">Cancelled</p>
                   )}
                 </div>
-
                 <div className="flex shrink-0 flex-wrap gap-2">
                   {item.status === "done" && result && (
                     <button
                       type="button"
-                      className="btn-primary"
+                      className={`btn-primary ${BTN}`}
                       onClick={() => downloadBlob(result.blob, result.name)}
                     >
                       Download
                     </button>
                   )}
+                  {item.status === "done" && result && canShareFiles && (
+                    <button
+                      type="button"
+                      className={`btn-secondary ${BTN}`}
+                      onClick={() => shareOne(item)}
+                    >
+                      Share
+                    </button>
+                  )}
                   {item.status === "done" && isStale && (
-                    <button type="button" className="btn-secondary" onClick={() => requeue([item.id])}>
+                    <button
+                      type="button"
+                      className={`btn-secondary ${BTN}`}
+                      onClick={() => requeue([item.id])}
+                    >
                       Recompress
                     </button>
                   )}
                   {(item.status === "error" || item.status === "cancelled") && (
-                    <button type="button" className="btn-secondary" onClick={() => requeue([item.id])}>
+                    <button
+                      type="button"
+                      className={`btn-secondary ${BTN}`}
+                      onClick={() => requeue([item.id])}
+                    >
                       Retry
                     </button>
                   )}
                   <button
                     type="button"
-                    className="btn-ghost"
+                    className={`btn-ghost ${BTN}`}
                     onClick={() => removeItem(item.id)}
                     aria-label={`Remove ${item.name}`}
                   >
@@ -1002,10 +1331,82 @@ export default function ImageCompressorTool() {
           })}
         </ul>
       )}
-
       <p className="text-center text-xs text-slate-500 dark:text-slate-400">
         Your images never leave this device. Everything is processed in your browser.
       </p>
+      {flashMsg !== "" && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="text-center text-sm font-semibold text-emerald-700 dark:text-emerald-300"
+        >
+          {flashMsg}
+        </p>
+      )}
+      {/* Sticky action bar */}
+      {items.length > 0 && (
+        <div
+          className="sticky bottom-0 z-10 rounded-xl border p-2"
+          style={{
+            borderColor: "rgba(128,128,128,0.35)",
+            background: "rgba(128,128,128,0.2)",
+            backdropFilter: "blur(10px)",
+          }}
+        >
+          <div className="flex flex-wrap gap-2">
+            {stats.done > 1 && (
+              <button
+                type="button"
+                className={`btn-primary ${BTN}`}
+                onClick={() => void downloadZip()}
+                disabled={zipProgress !== null}
+              >
+                {zipProgress !== null
+                  ? `Building ZIP… ${zipProgress}%`
+                  : `Download all (${stats.done}) as ZIP`}
+              </button>
+            )}
+            {stats.done === 1 && singleResult && (
+              <button
+                type="button"
+                className={`btn-primary ${BTN}`}
+                onClick={() => downloadBlob(singleResult.blob, singleResult.name)}
+              >
+                Download
+              </button>
+            )}
+            {stats.done > 0 && canShareFiles && (
+              <button type="button" className={`btn-secondary ${BTN}`} onClick={shareAll}>
+                {stats.done > 1 ? "Share all" : "Share"}
+              </button>
+            )}
+            {stats.done > 0 && (
+              <button
+                type="button"
+                className={`btn-secondary ${BTN}`}
+                onClick={() => void copySummary()}
+              >
+                Copy summary
+              </button>
+            )}
+            <button
+              type="button"
+              className={`btn-secondary ${BTN}`}
+              onClick={() => inputRef.current?.click()}
+            >
+              Add photos
+            </button>
+            {stats.busy && (
+              <button type="button" className={`btn-secondary ${BTN}`} onClick={cancelAll}>
+                Cancel
+              </button>
+            )}
+            <button type="button" className={`btn-ghost ${BTN}`} onClick={clearAll}>
+              Clear all
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -21,7 +21,7 @@ export const textFileSplitterTool = {
     "large csv file splitter",
   ],
   intro:
-    "Some files are simply too big to work with. A spreadsheet program refuses to open a CSV with millions of rows, an upload form rejects a log file over a size limit, and a text editor freezes on a huge export. The usual fix is to cut the file into smaller pieces. This free text file splitter does that in your browser with no sign-up. Choose how many lines or how many megabytes each piece should have, or ask for a number of equal parts, and download the results. It is free forever, the file is read in small chunks so it is not loaded into memory all at once, and nothing is uploaded to a server.",
+    "Some files are simply too big to work with. A spreadsheet program refuses to open a CSV with millions of rows, an upload form rejects a log file over a size limit, and a text editor freezes on a huge export. The usual fix is to cut the file into smaller pieces. This free text file splitter does that in your browser with no sign-up. Choose how many lines or how many megabytes each piece should have, or ask for a number of equal parts, and download the results. The file is read in small chunks, so it is not loaded into memory all at once, and nothing is uploaded to a server.",
   howTo: [
     "Drop a text file onto the box or tap it to choose a file. Files up to 600 MB are accepted.",
     "Pick a method: by lines, by size or into equal parts, and enter the number.",
@@ -88,8 +88,8 @@ export const textFileSplitterTool = {
       a: "Split by lines when an import tool or database loader caps the number of rows per batch, and split by size when a mail attachment or upload form enforces a megabyte ceiling.",
     },
     {
-      q: "What happens if a CSV row has a quoted newline?",
-      a: "Because splitting follows raw line endings rather than parsing multi-line quoted CSV cells, a row with an embedded newline can span across a split boundary. Spot-check the output if your CSV contains multi-line quoted text.",
+      q: "Can I join the pieces back together later?",
+      a: "Yes. The file merger tool on this site joins text files again, in the order you choose. If you repeated the header row in every piece, check that the joined file does not contain that header more than once before you use it.",
     },
   ],
   features: [
@@ -103,7 +103,12 @@ export const textFileSplitterTool = {
     "Free forever, no sign-up, runs in your browser",
   ],
   schemaType: "WebApplication",
-  related: ["csv-to-json", "word-counter", "json-formatter"],
+  related: [
+    "text-csv-file-merger",
+    "csv-to-json",
+    "word-counter",
+    "json-formatter",
+  ],
   datePublished: "2026-11-27",
   dateModified: "2026-12-08",
 };

@@ -1,9 +1,9 @@
 "use client";
-
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import ToolCard from "@/components/tools/ToolCard";
 import Icon from "@/components/ui/Icon";
-import type { ToolSummary, CategorySlug } from "@/lib/types";
+import type { ToolSummary } from "@/lib/types";
 
 interface Props {
   tools: ToolSummary[];
@@ -27,6 +27,8 @@ export default function ToolExplorer({ tools, categories }: Props) {
     });
   }, [tools, query, selectedCat]);
 
+  const selected = categories.find((c) => c.slug === selectedCat);
+
   return (
     <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -44,6 +46,7 @@ export default function ToolExplorer({ tools, categories }: Props) {
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
+            aria-pressed={selectedCat === "all"}
             onClick={() => setSelectedCat("all")}
             className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
               selectedCat === "all"
@@ -57,6 +60,7 @@ export default function ToolExplorer({ tools, categories }: Props) {
             <button
               key={c.slug}
               type="button"
+              aria-pressed={selectedCat === c.slug}
               onClick={() => setSelectedCat(c.slug)}
               className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                 selectedCat === c.slug
@@ -69,18 +73,29 @@ export default function ToolExplorer({ tools, categories }: Props) {
           ))}
         </div>
       </div>
-
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((t) => (
           <ToolCard key={t.slug} tool={t} />
         ))}
       </div>
-
       {filtered.length === 0 && (
         <div className="py-16 text-center text-slate-500 dark:text-slate-400">
           No tools found matching your search. Try a different keyword.
         </div>
       )}
+      {selected ? (
+        <div className="mt-6 rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            Not sure which one to pick? The {selected.name} page explains when to use each tool.
+          </p>
+          <Link
+            href={`/category/${selected.slug}`}
+            className="btn-secondary mt-3 inline-flex min-h-11 items-center justify-center gap-2"
+          >
+            See the full {selected.name} page <Icon name="arrow-right" size={16} />
+          </Link>
+        </div>
+      ) : null}
     </div>
   );
-}
+            }

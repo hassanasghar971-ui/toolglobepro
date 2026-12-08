@@ -4,9 +4,9 @@ export const textFileSplitterTool = {
   h1: "Text and CSV File Splitter: Split Large Files by Lines or Size",
   tagline:
     "Split a large TXT, CSV or log file into smaller files by number of lines, by size or into equal parts. Lines are never cut in half. Free and private, up to 600 MB.",
-  metaTitle: "Text File Splitter - Split Large CSV, TXT & Log Files",
+  metaTitle: "Free Text File Splitter Online, No Sign-Up",
   metaDescription:
-    "Free online file splitter for large TXT, CSV and log files. Split by lines, by size or into equal parts, keep the CSV header in every file. Runs in your browser.",
+    "Free online file splitter, no sign-up, up to 600 MB. Split large TXT, CSV and log files by lines, size or equal parts in your browser with zero uploads.",
   category: "file-tools",
   icon: "file-text",
   maxFileMB: 600,
@@ -21,7 +21,7 @@ export const textFileSplitterTool = {
     "large csv file splitter",
   ],
   intro:
-    "Some files are simply too big to work with. A spreadsheet program refuses to open a CSV with millions of rows, an upload form rejects a log file over a size limit, and a text editor freezes on a huge export. The usual fix is to cut the file into smaller pieces. This text file splitter does that in your browser. Choose how many lines or how many megabytes each piece should have, or ask for a number of equal parts, and download the results. The file is read in small chunks, so it is not loaded into memory all at once, and nothing is uploaded to a server.",
+    "Some files are simply too big to work with. A spreadsheet program refuses to open a CSV with millions of rows, an upload form rejects a log file over a size limit, and a text editor freezes on a huge export. The usual fix is to cut the file into smaller pieces. This free text file splitter does that in your browser with no sign-up. Choose how many lines or how many megabytes each piece should have, or ask for a number of equal parts, and download the results. It is free forever, the file is read in small chunks so it is not loaded into memory all at once, and nothing is uploaded to a server.",
   howTo: [
     "Drop a text file onto the box or tap it to choose a file. Files up to 600 MB are accepted.",
     "Pick a method: by lines, by size or into equal parts, and enter the number.",
@@ -83,6 +83,14 @@ export const textFileSplitterTool = {
       q: "Why did I get one part more or less than I asked for?",
       a: "In equal parts mode the size is an estimate, and lines are never cut, so the real number can differ by one. Use the lines mode if you need an exact number of rows per file.",
     },
+    {
+      q: "When should I split by lines instead of file size?",
+      a: "Split by lines when an import tool or database loader caps the number of rows per batch, and split by size when a mail attachment or upload form enforces a megabyte ceiling.",
+    },
+    {
+      q: "What happens if a CSV row has a quoted newline?",
+      a: "Because splitting follows raw line endings rather than parsing multi-line quoted CSV cells, a row with an embedded newline can span across a split boundary. Spot-check the output if your CSV contains multi-line quoted text.",
+    },
   ],
   features: [
     "Split by number of lines, by size or into equal parts",
@@ -92,12 +100,12 @@ export const textFileSplitterTool = {
     "Progress bar and a cancel button",
     "Download pieces one by one or all at once",
     "Clear message for files that are not UTF-8",
-    "Private: nothing leaves your browser",
+    "Free forever, no sign-up, runs in your browser",
   ],
   schemaType: "WebApplication",
-  related: ["csv-to-json", "word-counter"],
+  related: ["csv-to-json", "word-counter", "json-formatter"],
   datePublished: "2026-11-27",
-  dateModified: "2026-11-27",
+  dateModified: "2026-12-08",
 };
 
 export default textFileSplitterTool;

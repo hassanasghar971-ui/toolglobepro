@@ -4,13 +4,14 @@ export const metaTagGeneratorTool = {
   h1: "Meta Tag Generator with Open Graph and X Card Preview",
   tagline:
     "Create the title, description, canonical, robots, Open Graph and X (Twitter) tags for any page, check their length and see a preview. Free, private, no sign-up.",
-  metaTitle: "Meta Tag Generator - Title, Description, Open Graph",
+  metaTitle: "Free Meta Tag Generator Online, No Sign-Up",
   metaDescription:
-    "Free meta tag generator. Build title, meta description, canonical, robots, Open Graph and X card tags, check length limits and preview how your page looks.",
+    "Free online meta tag generator, no sign-up. Build title, description, canonical, Open Graph and X card tags, check lengths and preview your page.",
   category: "seo-tools",
   icon: "code",
   keywords: [
     "meta tag generator",
+    "meta tag generator online free",
     "meta description generator",
     "open graph generator",
     "og tag generator",
@@ -20,7 +21,7 @@ export const metaTagGeneratorTool = {
     "next.js metadata generator",
   ],
   intro:
-    "Meta tags are small pieces of code in the head of a page that tell search engines and social networks what the page is about. A good title and description decide how your page looks in Google, and the Open Graph tags decide what appears when someone shares your link on Facebook, LinkedIn or WhatsApp. This meta tag generator lets you fill in a simple form and get clean, correctly escaped code that you can paste straight into your page, either as plain HTML or as a Next.js metadata object. Everything is built in your browser.",
+    "Meta tags are small pieces of code in the head of a page that tell search engines and social networks what the page is about. A good title and description decide how your page looks in Google, and the Open Graph tags decide what appears when someone shares your link on Facebook, LinkedIn or WhatsApp. This free meta tag generator lets you fill in a simple form, with no sign-up, and get clean, correctly escaped code that you can paste straight into your page, either as plain HTML or as a Next.js metadata object. It is free forever, and everything is built in your browser.",
   howTo: [
     "Type your page title and meta description. The counters show how close you are to the usual display limits.",
     "Enter the full page URL. It is used for the canonical link and for og:url.",
@@ -81,6 +82,14 @@ export const metaTagGeneratorTool = {
       q: "Is my data sent to a server?",
       a: "No. The tags are built in your browser. The only network request is the optional preview image, which your browser loads from the address you typed.",
     },
+    {
+      q: "Do I need both Open Graph and X card tags?",
+      a: "Open Graph tags are read by Facebook, LinkedIn, WhatsApp and many other apps, so they cover most shared links. X reads its own card tags first and can fall back to Open Graph. Filling in both keeps the preview the same everywhere, and this tool writes both from one form.",
+    },
+    {
+      q: "Do I need a canonical tag on every page?",
+      a: "It is a good habit. A canonical link that points to the page's own address removes doubt when the same page can be opened with extra parameters, such as tracking codes. Use the full address you want people to find in search, and make sure each page points to itself.",
+    },
   ],
   features: [
     "Title, description, canonical, robots and author tags",
@@ -90,12 +99,17 @@ export const metaTagGeneratorTool = {
     "Search result and social share previews",
     "HTML output and a Next.js metadata object",
     "Copy or download the code",
+    "Free forever, no sign-up",
     "Private: tags are built in your browser",
   ],
   schemaType: "WebApplication",
-  related: ["slug-generator", "social-media-character-counter"],
+  related: [
+    "slug-generator",
+    "utm-link-builder",
+    "social-media-character-counter",
+  ],
   datePublished: "2026-11-27",
-  dateModified: "2026-11-27",
+  dateModified: "2026-12-06",
 };
 
 export default metaTagGeneratorTool;

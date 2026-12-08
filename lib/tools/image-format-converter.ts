@@ -103,8 +103,10 @@ export const imageFormatConverter: ToolDefinition = {
   maxFileMB: 100,
   related: [
     "image-compressor",
+    "image-resizer",
     "image-to-webp-converter",
     "svg-to-png-converter",
+    "image-cropper",
     "image-metadata-remover",
   ],
   datePublished: "2026-11-27",

@@ -24,6 +24,7 @@ const GUIDES = {
     { slug: "carousel-post-maker", when: "Turning text or a quote into swipeable slides or a quote image for Instagram, LinkedIn or Stories." },
     { slug: "thread-post-splitter", when: "Cutting a long text into numbered posts that fit the character limit of X, Threads, Bluesky or Mastodon." },
     { slug: "hashtag-set-manager", when: "Cleaning, saving and mixing your own hashtag sets so you can paste the right group within an app's tag limit." },
+    { slug: "link-in-bio-page-builder", when: "Building a simple link page from your photo, links and social buttons, as one file you can host yourself." },
   ],
   "text-tools": [
     { slug: "word-counter", when: "Counting words, characters and sentences while you write or edit a draft." },

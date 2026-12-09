@@ -39,7 +39,7 @@ const HOME_FAQS: FaqItem[] = [
   },
   {
     q: "How big can the files be?",
-    a: "It depends on the tool, and every tool page shows its own limit. Text, CSV and data tools and the image compressor accept up to 600MB. Photo tools such as the resizer, cropper and watermark maker take up to 50MB per photo, because each photo is fully decoded in memory. Pasted-text tools have smaller limits. Everything runs in your device's memory, so a phone reaches its limit sooner than a laptop.",
+    a: "It depends on the tool, and every tool page shows its own limit. A few file tools go up to 600MB, such as the image compressor, the text file splitter, the file merger, CSV to JSON and the file encryptor. Photo tools such as the resizer, cropper and watermark maker take up to 50MB per photo, because each photo is fully decoded in memory. CSV cleaning takes up to 25MB, JSON to CSV up to 50MB, and pasted-text tools have smaller limits. These are caps, not promises: everything runs in your device's memory, so a phone reaches its limit sooner than a laptop.",
   },
   {
     q: "Do I need to install anything?",
@@ -55,7 +55,6 @@ export default function HomePage() {
   const tools = getAllTools();
   const summaries = tools.map(toSummary);
   const categories = getActiveCategories();
-
   return (
     <>
       <JsonLd
@@ -64,7 +63,6 @@ export default function HomePage() {
           tools.map((t) => ({ name: t.name, path: `/tools/${t.slug}` })),
         )}
       />
-
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-slate-200 dark:border-slate-800">
         <div
@@ -112,7 +110,6 @@ export default function HomePage() {
           </ul>
         </div>
       </section>
-
       {/* Tool explorer */}
       <section id="tools" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6">
         <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
@@ -128,11 +125,9 @@ export default function HomePage() {
           />
         </div>
       </section>
-
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <AdSlot slot="inline" />
       </div>
-
       {/* Categories */}
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
@@ -142,7 +137,6 @@ export default function HomePage() {
           <CategoryGrid categories={categories} />
         </div>
       </section>
-
       {/* Editorial content */}
       <section className="border-t border-slate-200 bg-slate-50 py-14 dark:border-slate-800 dark:bg-slate-900/40">
         <div className="article mx-auto max-w-3xl px-4 sm:px-6">
@@ -172,7 +166,6 @@ export default function HomePage() {
           </p>
         </div>
       </section>
-
       <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
         <FaqList faqs={HOME_FAQS} title="Frequently asked questions" />
       </section>

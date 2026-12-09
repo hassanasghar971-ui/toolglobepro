@@ -58,6 +58,9 @@ const CsvCleanerTool = dynamic(() => import("./CsvCleanerTool"), { loading: () =
 const PhotoRedactTool = dynamic(() => import("./PhotoRedactTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const ImageColorPickerTool = dynamic(() => import("./ImageColorPickerTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -101,6 +104,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "file-encryptor": FileCryptoTool,
   "csv-cleaner": CsvCleanerTool,
   "photo-blur-redact": PhotoRedactTool,
+  "image-color-picker": ImageColorPickerTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;
@@ -108,8 +112,5 @@ export const extraToolComponents = EXTRA_TOOL_COMPONENTS;
 export function getExtraToolComponent(slug: string): ComponentType | undefined {
   return EXTRA_TOOL_COMPONENTS[slug];
 }
-const ImageColorPickerTool = dynamic(() => import("./ImageColorPickerTool"), {
-  loading: () => <ExtraSkeleton />,
-});
 
 export default EXTRA_TOOL_COMPONENTS;

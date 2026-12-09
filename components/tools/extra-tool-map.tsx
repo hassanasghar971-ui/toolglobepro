@@ -70,6 +70,9 @@ const ThreadSplitterTool = dynamic(() => import("./ThreadSplitterTool"), {
 const HashtagSetManagerTool = dynamic(() => import("./HashtagSetManagerTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const LinkInBioBuilderTool = dynamic(() => import("./LinkInBioBuilderTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -117,6 +120,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "carousel-post-maker": CarouselPostMakerTool,
   "thread-post-splitter": ThreadSplitterTool,
   "hashtag-set-manager": HashtagSetManagerTool,
+  "link-in-bio-page-builder": LinkInBioBuilderTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

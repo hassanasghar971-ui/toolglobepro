@@ -41,6 +41,7 @@ import csvCleanerTool from "./csv-cleaner";
 import photoBlurRedactTool from "./photo-blur-redact";
 import imageColorPickerTool from "./image-color-picker";
 import carouselPostMakerTool from "./carousel-post-maker";
+import threadPostSplitterTool from "./thread-post-splitter";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -88,6 +89,7 @@ const BASE_EXTRA_TOOLS = [
   photoBlurRedactTool,
   imageColorPickerTool,
   carouselPostMakerTool,
+  threadPostSplitterTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

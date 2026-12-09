@@ -108,5 +108,8 @@ export const extraToolComponents = EXTRA_TOOL_COMPONENTS;
 export function getExtraToolComponent(slug: string): ComponentType | undefined {
   return EXTRA_TOOL_COMPONENTS[slug];
 }
+const ImageColorPickerTool = dynamic(() => import("./ImageColorPickerTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export default EXTRA_TOOL_COMPONENTS;

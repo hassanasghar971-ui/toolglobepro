@@ -64,6 +64,9 @@ const ImageColorPickerTool = dynamic(() => import("./ImageColorPickerTool"), {
 const CarouselPostMakerTool = dynamic(() => import("./CarouselPostMakerTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const ThreadSplitterTool = dynamic(() => import("./ThreadSplitterTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -109,6 +112,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "photo-blur-redact": PhotoRedactTool,
   "image-color-picker": ImageColorPickerTool,
   "carousel-post-maker": CarouselPostMakerTool,
+  "thread-post-splitter": ThreadSplitterTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

@@ -22,6 +22,7 @@ const GUIDES = {
     { slug: "linkedin-post-formatter", when: "Laying out a long LinkedIn post so the paragraphs and spacing read well." },
     { slug: "instagram-caption-line-break-generator", when: "Keeping blank lines and line breaks in an Instagram caption, so it does not collapse into one block." },
     { slug: "carousel-post-maker", when: "Turning text or a quote into swipeable slides or a quote image for Instagram, LinkedIn or Stories." },
+    { slug: "thread-post-splitter", when: "Cutting a long text into numbered posts that fit the character limit of X, Threads, Bluesky or Mastodon." },
   ],
   "text-tools": [
     { slug: "word-counter", when: "Counting words, characters and sentences while you write or edit a draft." },

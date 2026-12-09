@@ -43,6 +43,7 @@ import imageColorPickerTool from "./image-color-picker";
 import carouselPostMakerTool from "./carousel-post-maker";
 import threadPostSplitterTool from "./thread-post-splitter";
 import hashtagSetManagerTool from "./hashtag-set-manager";
+import linkInBioPageBuilderTool from "./link-in-bio-page-builder";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -92,6 +93,7 @@ const BASE_EXTRA_TOOLS = [
   carouselPostMakerTool,
   threadPostSplitterTool,
   hashtagSetManagerTool,
+  linkInBioPageBuilderTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

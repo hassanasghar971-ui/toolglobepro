@@ -21,6 +21,7 @@ const GUIDES = {
     { slug: "shorts-tiktok-safe-zone-checker", when: "Checking that captions and faces in a vertical video are not hidden under app buttons." },
     { slug: "linkedin-post-formatter", when: "Laying out a long LinkedIn post so the paragraphs and spacing read well." },
     { slug: "instagram-caption-line-break-generator", when: "Keeping blank lines and line breaks in an Instagram caption, so it does not collapse into one block." },
+    { slug: "carousel-post-maker", when: "Turning text or a quote into swipeable slides or a quote image for Instagram, LinkedIn or Stories." },
   ],
   "text-tools": [
     { slug: "word-counter", when: "Counting words, characters and sentences while you write or edit a draft." },

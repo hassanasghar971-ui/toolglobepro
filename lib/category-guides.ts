@@ -23,6 +23,7 @@ const GUIDES = {
     { slug: "instagram-caption-line-break-generator", when: "Keeping blank lines and line breaks in an Instagram caption, so it does not collapse into one block." },
     { slug: "carousel-post-maker", when: "Turning text or a quote into swipeable slides or a quote image for Instagram, LinkedIn or Stories." },
     { slug: "thread-post-splitter", when: "Cutting a long text into numbered posts that fit the character limit of X, Threads, Bluesky or Mastodon." },
+    { slug: "hashtag-set-manager", when: "Cleaning, saving and mixing your own hashtag sets so you can paste the right group within an app's tag limit." },
   ],
   "text-tools": [
     { slug: "word-counter", when: "Counting words, characters and sentences while you write or edit a draft." },

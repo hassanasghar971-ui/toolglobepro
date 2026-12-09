@@ -67,6 +67,9 @@ const CarouselPostMakerTool = dynamic(() => import("./CarouselPostMakerTool"), {
 const ThreadSplitterTool = dynamic(() => import("./ThreadSplitterTool"), {
   loading: () => <ExtraSkeleton />,
 });
+const HashtagSetManagerTool = dynamic(() => import("./HashtagSetManagerTool"), {
+  loading: () => <ExtraSkeleton />,
+});
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -113,6 +116,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "image-color-picker": ImageColorPickerTool,
   "carousel-post-maker": CarouselPostMakerTool,
   "thread-post-splitter": ThreadSplitterTool,
+  "hashtag-set-manager": HashtagSetManagerTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

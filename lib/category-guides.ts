@@ -47,6 +47,7 @@ const GUIDES = {
     { slug: "percentage-calculator", when: "Everyday percentage questions, such as discounts, tips and how much something changed." },
     { slug: "emi-calculator", when: "Checking the monthly payment and total interest on a fixed-rate loan, with a full schedule." },
     { slug: "compound-interest-calculator", when: "Seeing how savings or an investment could grow over time. It is an estimate, not financial advice." },
+    { slug: "number-to-words-converter", when: "Writing a number or money amount in words for a cheque, invoice or form, in million or lakh and crore style, or turning 21 into twenty-first." },
   ],
   "developer-tools": [
     { slug: "base64-converter", when: "Encoding text to Base64, or decoding a Base64 string back to readable text." },

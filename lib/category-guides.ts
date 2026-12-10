@@ -100,6 +100,7 @@ const GUIDES = {
   "encoding-decoding-tools": [
     { slug: "url-encoder-decoder", when: "Making a URL or query string safe to send, or reading one that is full of percent codes." },
     { slug: "text-to-binary-converter", when: "Turning text into binary, or binary back into text. It is not encryption." },
+    { slug: "morse-code-translator", when: "Turning a message into Morse code or reading Morse back as text, and hearing, flashing or saving it as sound." },
   ],
   "unit-converters": [
     { slug: "unit-converter", when: "Converting values between everyday units." },

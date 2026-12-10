@@ -78,6 +78,7 @@ const EngagementRateCalculatorTool = dynamic(() => import("./EngagementRateCalcu
 });
 const RegexTesterTool = dynamic(() => import("./RegexTesterTool"), { loading: () => <ExtraSkeleton /> });
 const MorseCodeTranslatorTool = dynamic(() => import("./MorseCodeTranslatorTool"), { loading: () => <ExtraSkeleton /> });
+const NumberToWordsTool = dynamic(() => import("./NumberToWordsTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -129,6 +130,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "engagement-rate-calculator": EngagementRateCalculatorTool,
   "regex-tester": RegexTesterTool,
   "morse-code-translator": MorseCodeTranslatorTool,
+  "number-to-words-converter": NumberToWordsTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

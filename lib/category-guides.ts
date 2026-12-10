@@ -14,6 +14,7 @@ const GUIDES = {
     { slug: "svg-to-png-converter", when: "Exporting an SVG logo or icon as a PNG that every app and form accepts." },
     { slug: "video-to-gif-maker", when: "Turning a short video clip into an animated GIF for chats and posts." },
     { slug: "images-to-gif-maker", when: "Putting several still photos in a row to make an animated GIF slideshow." },
+    { slug: "number-to-words-converter", when: "Writing out numbers in full English words for cheques, invoices, legal documents or formal text." },
   ],
   "social-media-tools": [
     { slug: "social-media-character-counter", when: "Checking a post against a platform's character limit before you publish it." },
@@ -101,6 +102,7 @@ const GUIDES = {
   "encoding-decoding-tools": [
     { slug: "url-encoder-decoder", when: "Making a URL or query string safe to send, or reading one that is full of percent codes." },
     { slug: "text-to-binary-converter", when: "Turning text into binary, or binary back into text. It is not encryption." },
+    { slug: "morse-code-translator", when: "Translating plain text into Morse code dots and dashes, or decoding Morse code back into readable text." },
   ],
   "unit-converters": [
     { slug: "unit-converter", when: "Converting values between everyday units." },

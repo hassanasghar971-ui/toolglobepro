@@ -77,6 +77,8 @@ const EngagementRateCalculatorTool = dynamic(() => import("./EngagementRateCalcu
   loading: () => <ExtraSkeleton />,
 });
 const RegexTesterTool = dynamic(() => import("./RegexTesterTool"), { loading: () => <ExtraSkeleton /> });
+const MorseCodeTranslatorTool = dynamic(() => import("./MorseCodeTranslatorTool"), { loading: () => <ExtraSkeleton /> });
+const NumberToWordsTool = dynamic(() => import("./NumberToWordsTool"), { loading: () => <ExtraSkeleton /> });
 const DuplicateLineRemoverTool = dynamic(() => import("./DuplicateLineRemoverTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
@@ -128,6 +130,8 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "link-in-bio-page-builder": LinkInBioBuilderTool,
   "engagement-rate-calculator": EngagementRateCalculatorTool,
   "regex-tester": RegexTesterTool,
+  "morse-code-translator": MorseCodeTranslatorTool,
+  "number-to-words-converter": NumberToWordsTool,
   "duplicate-line-remover": DuplicateLineRemoverTool,
 };
 

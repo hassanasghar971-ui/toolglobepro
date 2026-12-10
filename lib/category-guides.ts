@@ -25,6 +25,7 @@ const GUIDES = {
     { slug: "thread-post-splitter", when: "Cutting a long text into numbered posts that fit the character limit of X, Threads, Bluesky or Mastodon." },
     { slug: "hashtag-set-manager", when: "Cleaning, saving and mixing your own hashtag sets so you can paste the right group within an app's tag limit." },
     { slug: "link-in-bio-page-builder", when: "Building a simple link page from your photo, links and social buttons, as one file you can host yourself." },
+    { slug: "engagement-rate-calculator", when: "Checking how your posts perform, comparing them, and working out ad cost and return from numbers you type in." },
   ],
   "text-tools": [
     { slug: "word-counter", when: "Counting words, characters and sentences while you write or edit a draft." },

@@ -46,6 +46,8 @@ import hashtagSetManagerTool from "./hashtag-set-manager";
 import linkInBioPageBuilderTool from "./link-in-bio-page-builder";
 import engagementRateCalculatorTool from "./engagement-rate-calculator";
 import regexTesterTool from "./regex-tester";
+import morseCodeTranslatorTool from "./morse-code-translator";
+import numberToWordsConverterTool from "./number-to-words-converter";
 import duplicateLineRemoverTool from "./duplicate-line-remover";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
@@ -99,6 +101,8 @@ const BASE_EXTRA_TOOLS = [
   linkInBioPageBuilderTool,
   engagementRateCalculatorTool,
   regexTesterTool,
+  morseCodeTranslatorTool,
+  numberToWordsConverterTool,
   duplicateLineRemoverTool,
 ];
 

@@ -45,6 +45,7 @@ import threadPostSplitterTool from "./thread-post-splitter";
 import hashtagSetManagerTool from "./hashtag-set-manager";
 import linkInBioPageBuilderTool from "./link-in-bio-page-builder";
 import engagementRateCalculatorTool from "./engagement-rate-calculator";
+import regexTesterTool from "./regex-tester";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -96,6 +97,7 @@ const BASE_EXTRA_TOOLS = [
   hashtagSetManagerTool,
   linkInBioPageBuilderTool,
   engagementRateCalculatorTool,
+  regexTesterTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

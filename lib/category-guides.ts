@@ -91,6 +91,7 @@ const GUIDES = {
   "productivity-tools": [
     { slug: "pomodoro-timer", when: "Working in focused bursts with short breaks." },
     { slug: "online-teleprompter", when: "Reading a script on screen while you record a video." },
+    { slug: "online-notepad", when: "Jotting down notes, to-do lists or drafts that you want saved automatically on this device, without creating an account." },
   ],
   "design-color-tools": [
     { slug: "color-converter", when: "Converting a colour between formats such as HEX and RGB." },

@@ -92,6 +92,7 @@ const GUIDES = {
     { slug: "pomodoro-timer", when: "Working in focused bursts with short breaks." },
     { slug: "online-teleprompter", when: "Reading a script on screen while you record a video." },
     { slug: "online-notepad", when: "Jotting down notes, to-do lists or drafts that you want saved automatically on this device, without creating an account." },
+    { slug: "work-hours-calculator", when: "Adding up shifts and breaks, handling overnight work, converting minutes to decimal hours, or estimating overtime pay." },
   ],
   "design-color-tools": [
     { slug: "color-converter", when: "Converting a colour between formats such as HEX and RGB." },

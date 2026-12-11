@@ -49,6 +49,7 @@ const GUIDES = {
     { slug: "percentage-calculator", when: "Everyday percentage questions, such as discounts, tips and how much something changed." },
     { slug: "emi-calculator", when: "Checking the monthly payment and total interest on a fixed-rate loan, with a full schedule." },
     { slug: "compound-interest-calculator", when: "Seeing how savings or an investment could grow over time. It is an estimate, not financial advice." },
+    { slug: "scientific-calculator", when: "Everyday and school maths with brackets, powers, roots, trig in degrees or radians, logs, factorials and memory." },
   ],
   "developer-tools": [
     { slug: "base64-converter", when: "Encoding text to Base64, or decoding a Base64 string back to readable text." },

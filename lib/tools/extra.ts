@@ -49,6 +49,7 @@ import regexTesterTool from "./regex-tester";
 import morseCodeTranslatorTool from "./morse-code-translator";
 import numberToWordsConverterTool from "./number-to-words-converter";
 import scientificCalculatorTool from "./scientific-calculator";
+import bmiCalculatorTool from "./bmi-calculator";
 import duplicateLineRemoverTool from "./duplicate-line-remover";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
@@ -105,6 +106,7 @@ const BASE_EXTRA_TOOLS = [
   morseCodeTranslatorTool,
   numberToWordsConverterTool,
   scientificCalculatorTool,
+  bmiCalculatorTool,
   duplicateLineRemoverTool,
 ];
 

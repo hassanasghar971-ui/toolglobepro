@@ -101,6 +101,7 @@ const GUIDES = {
   "network-tools": [
     { slug: "ip-lookup", when: "Seeing your public IP address and where it appears to be. This tool has to contact a server to do it." },
     { slug: "ip-subnet-calculator", when: "Working out network ranges, masks and usable addresses for an IPv4 subnet." },
+    { slug: "download-time-calculator", when: "Working out how long a download will take, what speed you need, or how much data fits in a given time." },
   ],
   "encoding-decoding-tools": [
     { slug: "url-encoder-decoder", when: "Making a URL or query string safe to send, or reading one that is full of percent codes." },

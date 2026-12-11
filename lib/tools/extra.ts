@@ -52,6 +52,7 @@ import scientificCalculatorTool from "./scientific-calculator";
 import bmiCalculatorTool from "./bmi-calculator";
 import textToSpeechReaderTool from "./text-to-speech-reader";
 import onlineNotepadTool from "./online-notepad";
+import downloadTimeCalculatorTool from "./download-time-calculator";
 import duplicateLineRemoverTool from "./duplicate-line-remover";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
@@ -111,6 +112,7 @@ const BASE_EXTRA_TOOLS = [
   bmiCalculatorTool,
   textToSpeechReaderTool,
   onlineNotepadTool,
+  downloadTimeCalculatorTool,
   duplicateLineRemoverTool,
 ];
 

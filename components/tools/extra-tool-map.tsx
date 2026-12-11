@@ -83,6 +83,7 @@ const ScientificCalculatorTool = dynamic(() => import("./ScientificCalculatorToo
 const BmiCalculatorTool = dynamic(() => import("./BmiCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const TextToSpeechReaderTool = dynamic(() => import("./TextToSpeechReaderTool"), { loading: () => <ExtraSkeleton /> });
 const OnlineNotepadTool = dynamic(() => import("./OnlineNotepadTool"), { loading: () => <ExtraSkeleton /> });
+const DownloadTimeCalculatorTool = dynamic(() => import("./DownloadTimeCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const DuplicateLineRemoverTool = dynamic(() => import("./DuplicateLineRemoverTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
@@ -140,6 +141,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "bmi-calculator": BmiCalculatorTool,
   "text-to-speech-reader": TextToSpeechReaderTool,
   "online-notepad": OnlineNotepadTool,
+  "download-time-calculator": DownloadTimeCalculatorTool,
   "duplicate-line-remover": DuplicateLineRemoverTool,
 };
 

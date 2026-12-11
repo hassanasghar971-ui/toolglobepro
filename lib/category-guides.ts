@@ -99,6 +99,7 @@ const GUIDES = {
     { slug: "color-converter", when: "Converting a colour between formats such as HEX and RGB." },
     { slug: "color-contrast-checker", when: "Checking whether text and background colours are readable enough under the WCAG 2.x guidelines." },
     { slug: "image-color-picker", when: "Getting the HEX or RGB code of a colour in a photo, or pulling a palette out of a picture." },
+    { slug: "css-gradient-generator", when: "Making a CSS gradient, box shadow or rounded corners and copying the code." },
   ],
   "network-tools": [
     { slug: "ip-lookup", when: "Seeing your public IP address and where it appears to be. This tool has to contact a server to do it." },

@@ -80,6 +80,7 @@ const RegexTesterTool = dynamic(() => import("./RegexTesterTool"), { loading: ()
 const MorseCodeTranslatorTool = dynamic(() => import("./MorseCodeTranslatorTool"), { loading: () => <ExtraSkeleton /> });
 const NumberToWordsTool = dynamic(() => import("./NumberToWordsTool"), { loading: () => <ExtraSkeleton /> });
 const ScientificCalculatorTool = dynamic(() => import("./ScientificCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const BmiCalculatorTool = dynamic(() => import("./BmiCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const DuplicateLineRemoverTool = dynamic(() => import("./DuplicateLineRemoverTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
@@ -134,6 +135,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "morse-code-translator": MorseCodeTranslatorTool,
   "number-to-words-converter": NumberToWordsTool,
   "scientific-calculator": ScientificCalculatorTool,
+  "bmi-calculator": BmiCalculatorTool,
   "duplicate-line-remover": DuplicateLineRemoverTool,
 };
 

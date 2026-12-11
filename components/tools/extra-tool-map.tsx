@@ -86,6 +86,7 @@ const OnlineNotepadTool = dynamic(() => import("./OnlineNotepadTool"), { loading
 const DownloadTimeCalculatorTool = dynamic(() => import("./DownloadTimeCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const FuelEconomyConverterTool = dynamic(() => import("./FuelEconomyConverterTool"), { loading: () => <ExtraSkeleton /> });
 const WorkHoursCalculatorTool = dynamic(() => import("./WorkHoursCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const RandomNumberGeneratorTool = dynamic(() => import("./RandomNumberGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const DuplicateLineRemoverTool = dynamic(() => import("./DuplicateLineRemoverTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
@@ -146,6 +147,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "download-time-calculator": DownloadTimeCalculatorTool,
   "fuel-economy-converter": FuelEconomyConverterTool,
   "work-hours-calculator": WorkHoursCalculatorTool,
+  "random-number-generator": RandomNumberGeneratorTool,
   "duplicate-line-remover": DuplicateLineRemoverTool,
 };
 

@@ -62,6 +62,7 @@ const GUIDES = {
     { slug: "qr-code-generator", when: "Creating a QR code for a link, a text or a Wi-Fi network that people can scan." },
     { slug: "lorem-ipsum-generator", when: "Filling a mock-up with placeholder text of the length you need." },
     { slug: "random-name-picker", when: "Drawing a winner, or choosing who goes first, fairly from a list of names." },
+    { slug: "random-number-generator", when: "Picking numbers in a range, rolling dice, flipping a coin, or drawing lottery and raffle lines." },
   ],
   "file-tools": [
     { slug: "text-file-splitter", when: "Cutting a huge text, CSV or log file into smaller pieces that open or import easily." },

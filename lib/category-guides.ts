@@ -39,12 +39,12 @@ const GUIDES = {
     { slug: "timestamp-converter", when: "Turning a Unix timestamp into a readable date, or a date back into a timestamp." },
     { slug: "age-calculator", when: "Finding someone's exact age, or the gap between two dates, in years, months and days." },
     { slug: "time-zone-converter", when: "Picking a meeting time that works across cities. It covers about 70 cities." },
-    { slug: "date-calculator", when: "Counting days between dates, adding or subtracting time, working days or a countdown." },
   ],
   "seo-tools": [
     { slug: "slug-generator", when: "Turning a page title into a clean, readable URL slug." },
     { slug: "meta-tag-generator", when: "Writing the title, description and share-preview tags for a page, with length checks." },
     { slug: "utm-link-builder", when: "Tagging campaign links so your analytics shows which post or email brought the visit." },
+    { slug: "schema-markup-generator", when: "Creating JSON-LD structured data for an FAQ, article, product, event, local business or breadcrumb trail." },
   ],
   "math-calculators": [
     { slug: "percentage-calculator", when: "Everyday percentage questions, such as discounts, tips and how much something changed." },
@@ -79,7 +79,6 @@ const GUIDES = {
     { slug: "password-generator", when: "Creating a strong random password for a new account." },
     { slug: "hash-generator", when: "Creating a SHA-256 or MD5 hash, for example to compare two values." },
     { slug: "file-encryptor", when: "Locking a file or text with a password so only someone who knows it can open it. There is no recovery if the password is lost." },
-    { slug: "password-strength-checker", when: "Testing how strong a password is, how long it would take to crack, or whether it has leaked." },
   ],
   "data-tools": [
     { slug: "csv-to-json", when: "Converting a spreadsheet export into JSON for an app or an API." },
@@ -112,7 +111,6 @@ const GUIDES = {
     { slug: "url-encoder-decoder", when: "Making a URL or query string safe to send, or reading one that is full of percent codes." },
     { slug: "text-to-binary-converter", when: "Turning text into binary, or binary back into text. It is not encryption." },
     { slug: "morse-code-translator", when: "Translating plain text into Morse code dots and dashes, or decoding Morse code back into readable text." },
-    { slug: "number-base-converter", when: "Converting whole numbers between binary, octal, decimal, hex or any base up to 36, or checking two's complement bits." },
   ],
   "unit-converters": [
     { slug: "unit-converter", when: "Converting values between everyday units." },

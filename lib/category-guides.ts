@@ -79,6 +79,7 @@ const GUIDES = {
     { slug: "password-generator", when: "Creating a strong random password for a new account." },
     { slug: "hash-generator", when: "Creating a SHA-256 or MD5 hash, for example to compare two values." },
     { slug: "file-encryptor", when: "Locking a file or text with a password so only someone who knows it can open it. There is no recovery if the password is lost." },
+    { slug: "password-strength-checker", when: "Testing how strong a password is, how long it would take to crack, or whether it has leaked." },
   ],
   "data-tools": [
     { slug: "csv-to-json", when: "Converting a spreadsheet export into JSON for an app or an API." },

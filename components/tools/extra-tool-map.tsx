@@ -94,6 +94,7 @@ const NumberBaseConverterTool = dynamic(() => import("./NumberBaseConverterTool"
 const SchemaMarkupGeneratorTool = dynamic(() => import("./SchemaMarkupGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const DuplicateLineRemoverTool = dynamic(() => import("./DuplicateLineRemoverTool"), { loading: () => <ExtraSkeleton /> });
 const WebcamMicrophoneTestTool = dynamic(() => import("./WebcamMicrophoneTestTool"), { loading: () => <ExtraSkeleton /> });
+const GpaCalculatorTool = dynamic(() => import("./GpaCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -161,6 +162,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "schema-markup-generator": SchemaMarkupGeneratorTool,
   "duplicate-line-remover": DuplicateLineRemoverTool,
   "webcam-microphone-test": WebcamMicrophoneTestTool,
+  "gpa-calculator": GpaCalculatorTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

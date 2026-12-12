@@ -88,6 +88,8 @@ const FuelEconomyConverterTool = dynamic(() => import("./FuelEconomyConverterToo
 const WorkHoursCalculatorTool = dynamic(() => import("./WorkHoursCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const RandomNumberGeneratorTool = dynamic(() => import("./RandomNumberGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const CssGradientGeneratorTool = dynamic(() => import("./CssGradientGeneratorTool"), { loading: () => <ExtraSkeleton /> });
+const DateCalculatorTool = dynamic(() => import("./DateCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const PasswordStrengthCheckerTool = dynamic(() => import("./PasswordStrengthCheckerTool"), { loading: () => <ExtraSkeleton /> });
 const DuplicateLineRemoverTool = dynamic(() => import("./DuplicateLineRemoverTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
@@ -150,6 +152,8 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "work-hours-calculator": WorkHoursCalculatorTool,
   "random-number-generator": RandomNumberGeneratorTool,
   "css-gradient-generator": CssGradientGeneratorTool,
+  "date-calculator": DateCalculatorTool,
+  "password-strength-checker": PasswordStrengthCheckerTool,
   "duplicate-line-remover": DuplicateLineRemoverTool,
 };
 

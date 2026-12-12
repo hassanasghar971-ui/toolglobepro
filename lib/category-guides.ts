@@ -74,6 +74,7 @@ const GUIDES = {
     { slug: "browser-info", when: "Checking your browser, screen size and supported features before you report a bug." },
     { slug: "typing-speed-test", when: "Measuring how fast and how accurately you type." },
     { slug: "screen-webcam-recorder", when: "Recording your webcam, or your screen on a computer, straight from the browser." },
+    { slug: "webcam-microphone-test", when: "Checking that your camera, microphone, speakers, screen or keyboard works before a call." },
   ],
   "security-tools": [
     { slug: "password-generator", when: "Creating a strong random password for a new account." },

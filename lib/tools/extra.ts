@@ -59,6 +59,7 @@ import randomNumberGeneratorTool from "./random-number-generator";
 import cssGradientGeneratorTool from "./css-gradient-generator";
 import dateCalculatorTool from "./date-calculator";
 import passwordStrengthCheckerTool from "./password-strength-checker";
+import numberBaseConverterTool from "./number-base-converter";
 import duplicateLineRemoverTool from "./duplicate-line-remover";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
@@ -125,6 +126,7 @@ const BASE_EXTRA_TOOLS = [
   cssGradientGeneratorTool,
   dateCalculatorTool,
   passwordStrengthCheckerTool,
+  numberBaseConverterTool,
   duplicateLineRemoverTool,
 ];
 

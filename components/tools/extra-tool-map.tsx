@@ -93,6 +93,7 @@ const PasswordStrengthCheckerTool = dynamic(() => import("./PasswordStrengthChec
 const NumberBaseConverterTool = dynamic(() => import("./NumberBaseConverterTool"), { loading: () => <ExtraSkeleton /> });
 const SchemaMarkupGeneratorTool = dynamic(() => import("./SchemaMarkupGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const DuplicateLineRemoverTool = dynamic(() => import("./DuplicateLineRemoverTool"), { loading: () => <ExtraSkeleton /> });
+const WebcamMicrophoneTestTool = dynamic(() => import("./WebcamMicrophoneTestTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -159,6 +160,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "number-base-converter": NumberBaseConverterTool,
   "schema-markup-generator": SchemaMarkupGeneratorTool,
   "duplicate-line-remover": DuplicateLineRemoverTool,
+  "webcam-microphone-test": WebcamMicrophoneTestTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

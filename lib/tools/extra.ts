@@ -58,6 +58,7 @@ import workHoursCalculatorTool from "./work-hours-calculator";
 import randomNumberGeneratorTool from "./random-number-generator";
 import cssGradientGeneratorTool from "./css-gradient-generator";
 import duplicateLineRemoverTool from "./duplicate-line-remover";
+import dateCalculatorTool from "./date-calculator";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -122,6 +123,7 @@ const BASE_EXTRA_TOOLS = [
   randomNumberGeneratorTool,
   cssGradientGeneratorTool,
   duplicateLineRemoverTool,
+  dateCalculatorTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

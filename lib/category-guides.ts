@@ -52,6 +52,7 @@ const GUIDES = {
     { slug: "compound-interest-calculator", when: "Seeing how savings or an investment could grow over time. It is an estimate, not financial advice." },
     { slug: "scientific-calculator", when: "Everyday and school maths with brackets, powers, roots, trig in degrees or radians, logs, factorials and memory." },
     { slug: "bmi-calculator", when: "Checking your BMI and healthy weight range, or working out daily calories, body fat and ideal weight for a diet or fitness goal." },
+    { slug: "gpa-calculator", when: "Working out your semester GPA or CGPA, converting a CGPA to a percentage, or finding the grade you need next term." },
   ],
   "developer-tools": [
     { slug: "base64-converter", when: "Encoding text to Base64, or decoding a Base64 string back to readable text." },

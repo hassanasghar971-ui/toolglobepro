@@ -91,6 +91,7 @@ const CssGradientGeneratorTool = dynamic(() => import("./CssGradientGeneratorToo
 const DateCalculatorTool = dynamic(() => import("./DateCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const PasswordStrengthCheckerTool = dynamic(() => import("./PasswordStrengthCheckerTool"), { loading: () => <ExtraSkeleton /> });
 const NumberBaseConverterTool = dynamic(() => import("./NumberBaseConverterTool"), { loading: () => <ExtraSkeleton /> });
+const SchemaMarkupGeneratorTool = dynamic(() => import("./SchemaMarkupGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const DuplicateLineRemoverTool = dynamic(() => import("./DuplicateLineRemoverTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
@@ -156,6 +157,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "date-calculator": DateCalculatorTool,
   "password-strength-checker": PasswordStrengthCheckerTool,
   "number-base-converter": NumberBaseConverterTool,
+  "schema-markup-generator": SchemaMarkupGeneratorTool,
   "duplicate-line-remover": DuplicateLineRemoverTool,
 };
 

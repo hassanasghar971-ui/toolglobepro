@@ -62,6 +62,7 @@ import passwordStrengthCheckerTool from "./password-strength-checker";
 import numberBaseConverterTool from "./number-base-converter";
 import schemaMarkupGeneratorTool from "./schema-markup-generator";
 import duplicateLineRemoverTool from "./duplicate-line-remover";
+import webcamMicrophoneTestTool from "./webcam-microphone-test";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -130,6 +131,7 @@ const BASE_EXTRA_TOOLS = [
   numberBaseConverterTool,
   schemaMarkupGeneratorTool,
   duplicateLineRemoverTool,
+  webcamMicrophoneTestTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

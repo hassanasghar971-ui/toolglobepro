@@ -97,6 +97,7 @@ const WebcamMicrophoneTestTool = dynamic(() => import("./WebcamMicrophoneTestToo
 const GpaCalculatorTool = dynamic(() => import("./GpaCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const PrivacyPolicyGeneratorTool = dynamic(() => import("./PrivacyPolicyGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const CitationGeneratorTool = dynamic(() => import("./CitationGeneratorTool"), { loading: () => <ExtraSkeleton /> });
+const DnsLookupTool = dynamic(() => import("./DnsLookupTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -167,6 +168,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "gpa-calculator": GpaCalculatorTool,
   "privacy-policy-generator": PrivacyPolicyGeneratorTool,
   "citation-generator": CitationGeneratorTool,
+  "dns-lookup": DnsLookupTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

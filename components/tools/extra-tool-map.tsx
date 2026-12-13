@@ -99,6 +99,7 @@ const PrivacyPolicyGeneratorTool = dynamic(() => import("./PrivacyPolicyGenerato
 const CitationGeneratorTool = dynamic(() => import("./CitationGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const DnsLookupTool = dynamic(() => import("./DnsLookupTool"), { loading: () => <ExtraSkeleton /> });
 const AspectRatioCalculatorTool = dynamic(() => import("./AspectRatioCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const XmlToJsonConverterTool = dynamic(() => import("./XmlToJsonConverterTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -171,6 +172,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "citation-generator": CitationGeneratorTool,
   "dns-lookup": DnsLookupTool,
   "aspect-ratio-calculator": AspectRatioCalculatorTool,
+  "xml-to-json-converter": XmlToJsonConverterTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

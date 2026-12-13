@@ -64,6 +64,7 @@ import schemaMarkupGeneratorTool from "./schema-markup-generator";
 import duplicateLineRemoverTool from "./duplicate-line-remover";
 import webcamMicrophoneTestTool from "./webcam-microphone-test";
 import gpaCalculatorTool from "./gpa-calculator";
+import privacyPolicyGeneratorTool from "./privacy-policy-generator";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -134,6 +135,7 @@ const BASE_EXTRA_TOOLS = [
   duplicateLineRemoverTool,
   webcamMicrophoneTestTool,
   gpaCalculatorTool,
+  privacyPolicyGeneratorTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

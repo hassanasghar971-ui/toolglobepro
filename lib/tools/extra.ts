@@ -68,6 +68,7 @@ import privacyPolicyGeneratorTool from "./privacy-policy-generator";
 import citationGeneratorTool from "./citation-generator";
 import dnsLookupTool from "./dns-lookup";
 import aspectRatioCalculatorTool from "./aspect-ratio-calculator";
+import xmlToJsonConverterTool from "./xml-to-json-converter";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -142,6 +143,7 @@ const BASE_EXTRA_TOOLS = [
   citationGeneratorTool,
   dnsLookupTool,
   aspectRatioCalculatorTool,
+  xmlToJsonConverterTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

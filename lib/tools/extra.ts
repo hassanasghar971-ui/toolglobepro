@@ -66,6 +66,7 @@ import webcamMicrophoneTestTool from "./webcam-microphone-test";
 import gpaCalculatorTool from "./gpa-calculator";
 import privacyPolicyGeneratorTool from "./privacy-policy-generator";
 import citationGeneratorTool from "./citation-generator";
+import dnsLookupTool from "./dns-lookup";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -138,6 +139,7 @@ const BASE_EXTRA_TOOLS = [
   gpaCalculatorTool,
   privacyPolicyGeneratorTool,
   citationGeneratorTool,
+  dnsLookupTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

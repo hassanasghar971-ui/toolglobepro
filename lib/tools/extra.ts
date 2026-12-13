@@ -69,6 +69,7 @@ import citationGeneratorTool from "./citation-generator";
 import dnsLookupTool from "./dns-lookup";
 import aspectRatioCalculatorTool from "./aspect-ratio-calculator";
 import xmlToJsonConverterTool from "./xml-to-json-converter";
+import faviconGeneratorTool from "./favicon-generator";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -144,6 +145,7 @@ const BASE_EXTRA_TOOLS = [
   dnsLookupTool,
   aspectRatioCalculatorTool,
   xmlToJsonConverterTool,
+  faviconGeneratorTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

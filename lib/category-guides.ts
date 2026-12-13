@@ -120,6 +120,7 @@ const GUIDES = {
     { slug: "unit-converter", when: "Converting values between everyday units." },
     { slug: "cooking-measurement-converter", when: "Switching recipe amounts between cups, grams and spoons." },
     { slug: "fuel-economy-converter", when: "Converting mpg, km/L and L/100 km, or working out what a trip, a tank or a second car will cost." },
+    { slug: "aspect-ratio-calculator", when: "Finding an aspect ratio, resizing without stretching, cropping to 16:9, or looking up A4 size in pixels and screen PPI." },
   ],
   "document-text-helpers": [
     { slug: "markdown-previewer", when: "Writing Markdown and seeing how it will look as you type." },

@@ -91,6 +91,7 @@ const GUIDES = {
     { slug: "image-metadata-remover", when: "Stripping EXIF data, such as location and camera details, from a photo before you post it." },
     { slug: "text-redactor", when: "Hiding emails, phone numbers and similar details in text. It finds patterns, so read the result before you share it." },
     { slug: "photo-blur-redact", when: "Blurring or blocking out faces and text in a photo." },
+    { slug: "privacy-policy-generator", when: "Writing a privacy policy, terms of use or disclaimer for your website, blog or app." },
   ],
   "productivity-tools": [
     { slug: "pomodoro-timer", when: "Working in focused bursts with short breaks." },

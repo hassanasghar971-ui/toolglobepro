@@ -100,6 +100,7 @@ const CitationGeneratorTool = dynamic(() => import("./CitationGeneratorTool"), {
 const DnsLookupTool = dynamic(() => import("./DnsLookupTool"), { loading: () => <ExtraSkeleton /> });
 const AspectRatioCalculatorTool = dynamic(() => import("./AspectRatioCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const XmlToJsonConverterTool = dynamic(() => import("./XmlToJsonConverterTool"), { loading: () => <ExtraSkeleton /> });
+const FaviconGeneratorTool = dynamic(() => import("./FaviconGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -173,6 +174,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "dns-lookup": DnsLookupTool,
   "aspect-ratio-calculator": AspectRatioCalculatorTool,
   "xml-to-json-converter": XmlToJsonConverterTool,
+  "favicon-generator": FaviconGeneratorTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

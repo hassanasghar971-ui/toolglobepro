@@ -98,6 +98,7 @@ const GpaCalculatorTool = dynamic(() => import("./GpaCalculatorTool"), { loading
 const PrivacyPolicyGeneratorTool = dynamic(() => import("./PrivacyPolicyGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const CitationGeneratorTool = dynamic(() => import("./CitationGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const DnsLookupTool = dynamic(() => import("./DnsLookupTool"), { loading: () => <ExtraSkeleton /> });
+const AspectRatioCalculatorTool = dynamic(() => import("./AspectRatioCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -169,6 +170,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "privacy-policy-generator": PrivacyPolicyGeneratorTool,
   "citation-generator": CitationGeneratorTool,
   "dns-lookup": DnsLookupTool,
+  "aspect-ratio-calculator": AspectRatioCalculatorTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

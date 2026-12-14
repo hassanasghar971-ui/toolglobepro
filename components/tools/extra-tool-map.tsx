@@ -103,6 +103,7 @@ const XmlToJsonConverterTool = dynamic(() => import("./XmlToJsonConverterTool"),
 const FaviconGeneratorTool = dynamic(() => import("./FaviconGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const ColorPaletteGeneratorTool = dynamic(() => import("./ColorPaletteGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const YoutubeSeoGeneratorTool = dynamic(() => import("./YoutubeSeoGeneratorTool"), { loading: () => <ExtraSkeleton /> });
+const RobotsTxtGeneratorTool = dynamic(() => import("./RobotsTxtGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -179,6 +180,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "favicon-generator": FaviconGeneratorTool,
   "color-palette-generator": ColorPaletteGeneratorTool,
   "youtube-seo-generator": YoutubeSeoGeneratorTool,
+  "robots-txt-generator": RobotsTxtGeneratorTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

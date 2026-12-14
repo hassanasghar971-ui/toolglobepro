@@ -35,6 +35,7 @@ const GUIDES = {
     { slug: "text-diff-checker", when: "Comparing two versions of a text to see exactly what was added, removed or changed." },
     { slug: "fancy-text-generator", when: "Making decorative text for a bio or a post. It works with English letters and digits only." },
     { slug: "duplicate-line-remover", when: "Cleaning a pasted list: dropping repeated or empty lines, sorting, counting repeats, or switching between lines and comma lists." },
+    { slug: "invisible-text-generator", when: "Copying a blank or invisible character, or finding and removing hidden characters from pasted text." },
   ],
   "time-date-tools": [
     { slug: "timestamp-converter", when: "Turning a Unix timestamp into a readable date, or a date back into a timestamp." },

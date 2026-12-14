@@ -47,6 +47,7 @@ const GUIDES = {
     { slug: "utm-link-builder", when: "Tagging campaign links so your analytics shows which post or email brought the visit." },
     { slug: "schema-markup-generator", when: "Creating JSON-LD structured data for an FAQ, article, product, event, local business or breadcrumb trail." },
     { slug: "favicon-generator", when: "Making a favicon.ico, Apple touch icon and Android icons for your website from an image, a letter or an emoji." },
+    { slug: "robots-txt-generator", when: "Making a robots.txt file, testing which pages a crawler can open, or building a sitemap.xml from a list of page addresses." },
   ],
   "math-calculators": [
     { slug: "percentage-calculator", when: "Everyday percentage questions, such as discounts, tips and how much something changed." },

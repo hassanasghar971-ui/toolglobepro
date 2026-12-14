@@ -124,6 +124,7 @@ const GUIDES = {
     { slug: "url-encoder-decoder", when: "Making a URL or query string safe to send, or reading one that is full of percent codes." },
     { slug: "text-to-binary-converter", when: "Turning text into binary, or binary back into text. It is not encryption." },
     { slug: "morse-code-translator", when: "Translating plain text into Morse code dots and dashes, or decoding Morse code back into readable text." },
+    { slug: "roman-numeral-converter", when: "Turning a number, year or date into Roman numerals, reading a Roman numeral, or making a Roman numeral table." },
   ],
   "unit-converters": [
     { slug: "unit-converter", when: "Converting values between everyday units." },

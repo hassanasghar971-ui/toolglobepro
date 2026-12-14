@@ -58,6 +58,7 @@ const GUIDES = {
     { slug: "bmi-calculator", when: "Checking your BMI and healthy weight range, or working out daily calories, body fat and ideal weight for a diet or fitness goal." },
     { slug: "gpa-calculator", when: "Working out your semester GPA or CGPA, converting a CGPA to a percentage, or finding the grade you need next term." },
     { slug: "vat-gst-calculator", when: "Adding VAT, GST or sales tax to a price, taking tax out of a total, or working out a discount and tax on a bill." },
+    { slug: "tip-calculator", when: "Working out a tip, splitting a restaurant bill between friends, or sharing a bill by what each person ordered." },
   ],
   "developer-tools": [
     { slug: "base64-converter", when: "Encoding text to Base64, or decoding a Base64 string back to readable text." },

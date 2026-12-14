@@ -72,6 +72,7 @@ import xmlToJsonConverterTool from "./xml-to-json-converter";
 import faviconGeneratorTool from "./favicon-generator";
 import colorPaletteGeneratorTool from "./color-palette-generator";
 import youtubeSeoGeneratorTool from "./youtube-seo-generator";
+import robotsTxtGeneratorTool from "./robots-txt-generator";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -150,6 +151,7 @@ const BASE_EXTRA_TOOLS = [
   faviconGeneratorTool,
   colorPaletteGeneratorTool,
   youtubeSeoGeneratorTool,
+  robotsTxtGeneratorTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

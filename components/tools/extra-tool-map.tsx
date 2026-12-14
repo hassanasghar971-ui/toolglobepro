@@ -105,6 +105,7 @@ const ColorPaletteGeneratorTool = dynamic(() => import("./ColorPaletteGeneratorT
 const YoutubeSeoGeneratorTool = dynamic(() => import("./YoutubeSeoGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const RobotsTxtGeneratorTool = dynamic(() => import("./RobotsTxtGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const CronExpressionGeneratorTool = dynamic(() => import("./CronExpressionGeneratorTool"), { loading: () => <ExtraSkeleton /> });
+const InvisibleTextGeneratorTool = dynamic(() => import("./InvisibleTextGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -183,6 +184,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "youtube-seo-generator": YoutubeSeoGeneratorTool,
   "robots-txt-generator": RobotsTxtGeneratorTool,
   "cron-expression-generator": CronExpressionGeneratorTool,
+  "invisible-text-generator": InvisibleTextGeneratorTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

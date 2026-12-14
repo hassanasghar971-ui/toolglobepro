@@ -78,6 +78,7 @@ import invisibleTextGeneratorTool from "./invisible-text-generator";
 import vatGstCalculatorTool from "./vat-gst-calculator";
 import tipCalculatorTool from "./tip-calculator";
 import romanNumeralConverterTool from "./roman-numeral-converter";
+import htmlEntityEncoderDecoderTool from "./html-entity-encoder-decoder";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -162,6 +163,7 @@ const BASE_EXTRA_TOOLS = [
   vatGstCalculatorTool,
   tipCalculatorTool,
   romanNumeralConverterTool,
+  htmlEntityEncoderDecoderTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

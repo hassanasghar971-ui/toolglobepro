@@ -77,6 +77,7 @@ import cronExpressionGeneratorTool from "./cron-expression-generator";
 import invisibleTextGeneratorTool from "./invisible-text-generator";
 import vatGstCalculatorTool from "./vat-gst-calculator";
 import tipCalculatorTool from "./tip-calculator";
+import romanNumeralConverterTool from "./roman-numeral-converter";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -160,6 +161,7 @@ const BASE_EXTRA_TOOLS = [
   invisibleTextGeneratorTool,
   vatGstCalculatorTool,
   tipCalculatorTool,
+  romanNumeralConverterTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

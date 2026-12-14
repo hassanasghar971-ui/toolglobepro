@@ -531,9 +531,14 @@ export default function HtmlEntityEncoderDecoderTool() {
       {tab === "encode" ? (
         <div className="flex flex-col gap-4">
           <div className="card flex flex-col gap-2 p-4">
-            <label htmlFor="he-enc-in" className="text-sm font-medium">
-              {T.encode.inputLabel}
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="he-enc-in" className="text-sm font-medium">
+                {T.encode.inputLabel}
+              </label>
+              <button type="button" className={"btn-secondary " + BTN} style={BORDER} onClick={loadExample}>
+                {T.loadExample}
+              </button>
+            </div>
             <textarea
               id="he-enc-in"
               dir="auto"
@@ -605,9 +610,14 @@ export default function HtmlEntityEncoderDecoderTool() {
       {tab === "decode" ? (
         <div className="flex flex-col gap-4">
           <div className="card flex flex-col gap-2 p-4">
-            <label htmlFor="he-dec-in" className="text-sm font-medium">
-              {T.decode.inputLabel}
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="he-dec-in" className="text-sm font-medium">
+                {T.decode.inputLabel}
+              </label>
+              <button type="button" className={"btn-secondary " + BTN} style={BORDER} onClick={loadExample}>
+                {T.loadExample}
+              </button>
+            </div>
             <textarea
               id="he-dec-in"
               dir="auto"

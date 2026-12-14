@@ -108,6 +108,7 @@ const CronExpressionGeneratorTool = dynamic(() => import("./CronExpressionGenera
 const InvisibleTextGeneratorTool = dynamic(() => import("./InvisibleTextGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const VatGstCalculatorTool = dynamic(() => import("./VatGstCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const TipCalculatorTool = dynamic(() => import("./TipCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const RomanNumeralConverterTool = dynamic(() => import("./RomanNumeralConverterTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -189,6 +190,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "invisible-text-generator": InvisibleTextGeneratorTool,
   "vat-gst-calculator": VatGstCalculatorTool,
   "tip-calculator": TipCalculatorTool,
+  "roman-numeral-converter": RomanNumeralConverterTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

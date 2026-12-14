@@ -106,6 +106,7 @@ const YoutubeSeoGeneratorTool = dynamic(() => import("./YoutubeSeoGeneratorTool"
 const RobotsTxtGeneratorTool = dynamic(() => import("./RobotsTxtGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const CronExpressionGeneratorTool = dynamic(() => import("./CronExpressionGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const InvisibleTextGeneratorTool = dynamic(() => import("./InvisibleTextGeneratorTool"), { loading: () => <ExtraSkeleton /> });
+const VatGstCalculatorTool = dynamic(() => import("./VatGstCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -185,6 +186,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "robots-txt-generator": RobotsTxtGeneratorTool,
   "cron-expression-generator": CronExpressionGeneratorTool,
   "invisible-text-generator": InvisibleTextGeneratorTool,
+  "vat-gst-calculator": VatGstCalculatorTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

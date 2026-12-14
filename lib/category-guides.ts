@@ -125,6 +125,7 @@ const GUIDES = {
     { slug: "text-to-binary-converter", when: "Turning text into binary, or binary back into text. It is not encryption." },
     { slug: "morse-code-translator", when: "Translating plain text into Morse code dots and dashes, or decoding Morse code back into readable text." },
     { slug: "roman-numeral-converter", when: "Turning a number, year or date into Roman numerals, reading a Roman numeral, or making a Roman numeral table." },
+    { slug: "html-entity-encoder-decoder", when: "Use it to escape or unescape special characters for HTML, or to repair text full of entity codes." },
   ],
   "unit-converters": [
     { slug: "unit-converter", when: "Converting values between everyday units." },

@@ -109,6 +109,7 @@ const InvisibleTextGeneratorTool = dynamic(() => import("./InvisibleTextGenerato
 const VatGstCalculatorTool = dynamic(() => import("./VatGstCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const TipCalculatorTool = dynamic(() => import("./TipCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const RomanNumeralConverterTool = dynamic(() => import("./RomanNumeralConverterTool"), { loading: () => <ExtraSkeleton /> });
+const HtmlEntityEncoderDecoderTool = dynamic(() => import("./HtmlEntityEncoderDecoderTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -191,6 +192,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "vat-gst-calculator": VatGstCalculatorTool,
   "tip-calculator": TipCalculatorTool,
   "roman-numeral-converter": RomanNumeralConverterTool,
+  "html-entity-encoder-decoder": HtmlEntityEncoderDecoderTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

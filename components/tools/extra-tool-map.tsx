@@ -112,6 +112,7 @@ const RomanNumeralConverterTool = dynamic(() => import("./RomanNumeralConverterT
 const HtmlEntityEncoderDecoderTool = dynamic(() => import("./HtmlEntityEncoderDecoderTool"), { loading: () => <ExtraSkeleton /> });
 const JsonYamlConverterTool = dynamic(() => import("./JsonYamlConverterTool"), { loading: () => <ExtraSkeleton /> });
 const MarkdownTableGeneratorTool = dynamic(() => import("./MarkdownTableGeneratorTool"), { loading: () => <ExtraSkeleton /> });
+const SleepCycleCalculatorTool = dynamic(() => import("./SleepCycleCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -197,6 +198,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "html-entity-encoder-decoder": HtmlEntityEncoderDecoderTool,
   "json-yaml-converter": JsonYamlConverterTool,
   "markdown-table-generator": MarkdownTableGeneratorTool,
+  "sleep-cycle-calculator": SleepCycleCalculatorTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

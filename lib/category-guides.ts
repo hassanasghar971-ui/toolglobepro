@@ -148,6 +148,7 @@ const GUIDES = {
     { slug: "markdown-table-generator", when: "Use it to build or tidy a table for a README, wiki or notes." },
   ],
 } as { [key: string]: GuideItem[] };
+    { slug: "invoice-generator", when: "Use it to make an invoice, quotation or receipt and save it as a PDF." },
 
 export function getCategoryGuide(categorySlug: string) {
   return GUIDES[categorySlug] ?? [];

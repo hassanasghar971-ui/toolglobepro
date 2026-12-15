@@ -83,6 +83,7 @@ import jsonYamlConverterTool from "./json-yaml-converter";
 import markdownTableGeneratorTool from "./markdown-table-generator";
 import sleepCycleCalculatorTool from "./sleep-cycle-calculator";
 import imageToPdfConverterTool from "./image-to-pdf-converter";
+import profitMarginCalculatorTool from "./profit-margin-calculator";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -172,6 +173,7 @@ const BASE_EXTRA_TOOLS = [
   markdownTableGeneratorTool,
   sleepCycleCalculatorTool,
   imageToPdfConverterTool,
+  profitMarginCalculatorTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

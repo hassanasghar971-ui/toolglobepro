@@ -81,6 +81,7 @@ import romanNumeralConverterTool from "./roman-numeral-converter";
 import htmlEntityEncoderDecoderTool from "./html-entity-encoder-decoder";
 import jsonYamlConverterTool from "./json-yaml-converter";
 import markdownTableGeneratorTool from "./markdown-table-generator";
+import sleepCycleCalculatorTool from "./sleep-cycle-calculator";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -168,6 +169,7 @@ const BASE_EXTRA_TOOLS = [
   htmlEntityEncoderDecoderTool,
   jsonYamlConverterTool,
   markdownTableGeneratorTool,
+  sleepCycleCalculatorTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

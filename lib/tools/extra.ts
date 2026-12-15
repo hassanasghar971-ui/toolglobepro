@@ -82,6 +82,7 @@ import htmlEntityEncoderDecoderTool from "./html-entity-encoder-decoder";
 import jsonYamlConverterTool from "./json-yaml-converter";
 import markdownTableGeneratorTool from "./markdown-table-generator";
 import sleepCycleCalculatorTool from "./sleep-cycle-calculator";
+import imageToPdfConverterTool from "./image-to-pdf-converter";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -170,6 +171,7 @@ const BASE_EXTRA_TOOLS = [
   jsonYamlConverterTool,
   markdownTableGeneratorTool,
   sleepCycleCalculatorTool,
+  imageToPdfConverterTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));

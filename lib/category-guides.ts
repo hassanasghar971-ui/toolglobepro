@@ -36,6 +36,7 @@ const GUIDES = {
     { slug: "fancy-text-generator", when: "Making decorative text for a bio or a post. It works with English letters and digits only." },
     { slug: "duplicate-line-remover", when: "Cleaning a pasted list: dropping repeated or empty lines, sorting, counting repeats, or switching between lines and comma lists." },
     { slug: "invisible-text-generator", when: "Copying a blank or invisible character, or finding and removing hidden characters from pasted text." },
+    { slug: "email-phone-link-extractor", when: "Use it to pull emails, phone numbers or links out of pasted text or files." },
   ],
   "time-date-tools": [
     { slug: "timestamp-converter", when: "Turning a Unix timestamp into a readable date, or a date back into a timestamp." },

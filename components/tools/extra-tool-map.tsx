@@ -111,6 +111,7 @@ const TipCalculatorTool = dynamic(() => import("./TipCalculatorTool"), { loading
 const RomanNumeralConverterTool = dynamic(() => import("./RomanNumeralConverterTool"), { loading: () => <ExtraSkeleton /> });
 const HtmlEntityEncoderDecoderTool = dynamic(() => import("./HtmlEntityEncoderDecoderTool"), { loading: () => <ExtraSkeleton /> });
 const JsonYamlConverterTool = dynamic(() => import("./JsonYamlConverterTool"), { loading: () => <ExtraSkeleton /> });
+const MarkdownTableGeneratorTool = dynamic(() => import("./MarkdownTableGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -195,6 +196,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "roman-numeral-converter": RomanNumeralConverterTool,
   "html-entity-encoder-decoder": HtmlEntityEncoderDecoderTool,
   "json-yaml-converter": JsonYamlConverterTool,
+  "markdown-table-generator": MarkdownTableGeneratorTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

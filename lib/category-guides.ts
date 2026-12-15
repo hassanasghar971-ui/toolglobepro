@@ -61,6 +61,7 @@ const GUIDES = {
     { slug: "vat-gst-calculator", when: "Adding VAT, GST or sales tax to a price, taking tax out of a total, or working out a discount and tax on a bill." },
     { slug: "tip-calculator", when: "Working out a tip, splitting a restaurant bill between friends, or sharing a bill by what each person ordered." },
     { slug: "profit-margin-calculator", when: "Use it to check margin, markup, per-order profit or break-even ROAS." },
+    { slug: "platform-fee-calculator", when: "Use it to see what you keep after fees, or what to charge to keep a set amount." },
   ],
   "developer-tools": [
     { slug: "base64-converter", when: "Encoding text to Base64, or decoding a Base64 string back to readable text." },

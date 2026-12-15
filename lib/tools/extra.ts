@@ -85,6 +85,7 @@ import sleepCycleCalculatorTool from "./sleep-cycle-calculator";
 import imageToPdfConverterTool from "./image-to-pdf-converter";
 import profitMarginCalculatorTool from "./profit-margin-calculator";
 import platformFeeCalculatorTool from "./platform-fee-calculator";
+import emailPhoneLinkExtractorTool from "./email-phone-link-extractor";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -176,6 +177,11 @@ const BASE_EXTRA_TOOLS = [
   imageToPdfConverterTool,
   profitMarginCalculatorTool,
   platformFeeCalculatorTool,
+  emailPhoneLinkExtractorTool,
 ];
 
-export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) => withRelatedLinks(withSeoOverride(t)));
+export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>
+  withRelatedLinks(withSeoOverride(t)),
+);
+
+export default EXTRA_TOOLS;

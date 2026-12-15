@@ -114,6 +114,7 @@ const JsonYamlConverterTool = dynamic(() => import("./JsonYamlConverterTool"), {
 const MarkdownTableGeneratorTool = dynamic(() => import("./MarkdownTableGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const SleepCycleCalculatorTool = dynamic(() => import("./SleepCycleCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const ImageToPdfConverterTool = dynamic(() => import("./ImageToPdfConverterTool"), { loading: () => <ExtraSkeleton /> });
+const ProfitMarginCalculatorTool = dynamic(() => import("./ProfitMarginCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -201,6 +202,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "markdown-table-generator": MarkdownTableGeneratorTool,
   "sleep-cycle-calculator": SleepCycleCalculatorTool,
   "image-to-pdf-converter": ImageToPdfConverterTool,
+  "profit-margin-calculator": ProfitMarginCalculatorTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

@@ -113,6 +113,7 @@ const GUIDES = {
     { slug: "online-teleprompter", when: "Reading a script on screen while you record a video." },
     { slug: "online-notepad", when: "Jotting down notes, to-do lists or drafts that you want saved automatically on this device, without creating an account." },
     { slug: "work-hours-calculator", when: "Adding up shifts and breaks, handling overnight work, converting minutes to decimal hours, or estimating overtime pay." },
+    { slug: "invoice-generator", when: "Use it to make an invoice, quotation or receipt and save it as a PDF." },
   ],
   "design-color-tools": [
     { slug: "color-converter", when: "Converting a colour between formats such as HEX and RGB." },
@@ -148,7 +149,6 @@ const GUIDES = {
     { slug: "markdown-table-generator", when: "Use it to build or tidy a table for a README, wiki or notes." },
   ],
 } as { [key: string]: GuideItem[] };
-    { slug: "invoice-generator", when: "Use it to make an invoice, quotation or receipt and save it as a PDF." },
 
 export function getCategoryGuide(categorySlug: string) {
   return GUIDES[categorySlug] ?? [];

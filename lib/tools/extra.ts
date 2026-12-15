@@ -86,6 +86,7 @@ import imageToPdfConverterTool from "./image-to-pdf-converter";
 import profitMarginCalculatorTool from "./profit-margin-calculator";
 import platformFeeCalculatorTool from "./platform-fee-calculator";
 import emailPhoneLinkExtractorTool from "./email-phone-link-extractor";
+import youtubeEarningsCalculatorTool from "./youtube-earnings-calculator";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -178,6 +179,7 @@ const BASE_EXTRA_TOOLS = [
   profitMarginCalculatorTool,
   platformFeeCalculatorTool,
   emailPhoneLinkExtractorTool,
+  youtubeEarningsCalculatorTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

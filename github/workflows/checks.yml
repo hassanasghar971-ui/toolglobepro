@@ -1,0 +1,45 @@
+name: Repo checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      NEXT_PUBLIC_SITE_URL: https://toolglobepro-ten.vercel.app
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Registry and content checks
+        if: ${{ !cancelled() }}
+        run: node scripts/check-registry.mjs
+
+      - name: TypeScript
+        if: ${{ !cancelled() }}
+        run: npx tsc --noEmit
+
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: npm run build

@@ -41,6 +41,7 @@ const GUIDES = {
     { slug: "timestamp-converter", when: "Turning a Unix timestamp into a readable date, or a date back into a timestamp." },
     { slug: "age-calculator", when: "Finding someone's exact age, or the gap between two dates, in years, months and days." },
     { slug: "time-zone-converter", when: "Picking a meeting time that works across cities. It covers about 70 cities." },
+    { slug: "sleep-cycle-calculator", when: "Use it to pick a bedtime or wake-up time that fits whole sleep cycles." },
   ],
   "seo-tools": [
     { slug: "slug-generator", when: "Turning a page title into a clean, readable URL slug." },

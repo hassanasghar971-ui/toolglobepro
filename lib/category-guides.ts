@@ -94,6 +94,7 @@ const GUIDES = {
     { slug: "json-to-csv-converter", when: "Turning JSON data into a CSV file you can open in a spreadsheet." },
     { slug: "csv-cleaner", when: "Removing duplicate rows and tidying a messy CSV before you import it." },
     { slug: "xml-to-json-converter", when: "Beautifying or checking an XML file, converting XML to JSON, or turning JSON back into XML." },
+    { slug: "json-yaml-converter", when: "Use it to turn JSON into YAML, or YAML into JSON, for config files." },
   ],
   "privacy-tools": [
     { slug: "image-metadata-remover", when: "Stripping EXIF data, such as location and camera details, from a photo before you post it." },

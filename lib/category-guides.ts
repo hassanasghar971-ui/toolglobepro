@@ -78,6 +78,7 @@ const GUIDES = {
     { slug: "text-file-splitter", when: "Cutting a huge text, CSV or log file into smaller pieces that open or import easily." },
     { slug: "text-csv-file-merger", when: "Joining several text or CSV files into one file." },
     { slug: "zip-creator-extractor", when: "Packing files into a ZIP, or opening a standard ZIP to take files out. Password-protected ZIPs are not supported." },
+    { slug: "image-to-pdf-converter", when: "Use it to put photos or scans into one PDF, or one PDF each." },
   ],
   "web-utility-tools": [
     { slug: "browser-info", when: "Checking your browser, screen size and supported features before you report a bug." },

@@ -118,6 +118,7 @@ const ProfitMarginCalculatorTool = dynamic(() => import("./ProfitMarginCalculato
 const PlatformFeeCalculatorTool = dynamic(() => import("./PlatformFeeCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const EmailPhoneLinkExtractorTool = dynamic(() => import("./EmailPhoneLinkExtractorTool"), { loading: () => <ExtraSkeleton /> });
 const YoutubeEarningsCalculatorTool = dynamic(() => import("./YoutubeEarningsCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const InvoiceGeneratorTool = dynamic(() => import("./InvoiceGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -209,6 +210,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "platform-fee-calculator": PlatformFeeCalculatorTool,
   "email-phone-link-extractor": EmailPhoneLinkExtractorTool,
   "youtube-earnings-calculator": YoutubeEarningsCalculatorTool,
+  "invoice-generator": InvoiceGeneratorTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

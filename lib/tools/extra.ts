@@ -98,6 +98,7 @@ import imageGridSplitterTool from "./image-grid-splitter";
 import documentScannerTool from "./document-scanner";
 import screenTestTool from "./screen-test";
 import internetSpeedNeedsCalculatorTool from "./internet-speed-needs-calculator";
+import trackingLinkCleanerTool from "./tracking-link-cleaner";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -202,6 +203,7 @@ const BASE_EXTRA_TOOLS = [
   documentScannerTool,
   screenTestTool,
   internetSpeedNeedsCalculatorTool,
+  trackingLinkCleanerTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

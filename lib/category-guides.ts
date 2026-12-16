@@ -115,6 +115,7 @@ const GUIDES = {
     { slug: "online-notepad", when: "Jotting down notes, to-do lists or drafts that you want saved automatically on this device, without creating an account." },
     { slug: "work-hours-calculator", when: "Adding up shifts and breaks, handling overnight work, converting minutes to decimal hours, or estimating overtime pay." },
     { slug: "invoice-generator", when: "Use it to make an invoice, quotation or receipt and save it as a PDF." },
+    { slug: "freelance-rate-calculator", when: "Use it to work out the hourly or day rate you need, or what your rate leaves you." },
   ],
   "design-color-tools": [
     { slug: "color-converter", when: "Converting a colour between formats such as HEX and RGB." },

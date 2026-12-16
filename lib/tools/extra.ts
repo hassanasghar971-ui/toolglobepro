@@ -97,6 +97,7 @@ import totpCodeGeneratorTool from "./totp-code-generator";
 import imageGridSplitterTool from "./image-grid-splitter";
 import documentScannerTool from "./document-scanner";
 import screenTestTool from "./screen-test";
+import internetSpeedNeedsCalculatorTool from "./internet-speed-needs-calculator";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -200,6 +201,7 @@ const BASE_EXTRA_TOOLS = [
   imageGridSplitterTool,
   documentScannerTool,
   screenTestTool,
+  internetSpeedNeedsCalculatorTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

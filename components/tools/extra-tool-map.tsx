@@ -124,6 +124,7 @@ const ResumeBuilderTool = dynamic(() => import("./ResumeBuilderTool"), { loading
 const ElectricityBillCalculatorTool = dynamic(() => import("./ElectricityBillCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const FreelanceRateCalculatorTool = dynamic(() => import("./FreelanceRateCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const CsvExcelConverterTool = dynamic(() => import("./CsvExcelConverterTool"), { loading: () => <ExtraSkeleton /> });
+const TotpCodeGeneratorTool = dynamic(() => import("./TotpCodeGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -221,6 +222,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "electricity-bill-calculator": ElectricityBillCalculatorTool,
   "freelance-rate-calculator": FreelanceRateCalculatorTool,
   "csv-excel-converter": CsvExcelConverterTool,
+  "totp-code-generator": TotpCodeGeneratorTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

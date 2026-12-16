@@ -93,6 +93,7 @@ import resumeBuilderTool from "./resume-builder";
 import electricityBillCalculatorTool from "./electricity-bill-calculator";
 import freelanceRateCalculatorTool from "./freelance-rate-calculator";
 import csvExcelConverterTool from "./csv-excel-converter";
+import totpCodeGeneratorTool from "./totp-code-generator";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -192,6 +193,7 @@ const BASE_EXTRA_TOOLS = [
   electricityBillCalculatorTool,
   freelanceRateCalculatorTool,
   csvExcelConverterTool,
+  totpCodeGeneratorTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

@@ -94,6 +94,7 @@ const GUIDES = {
     { slug: "screen-webcam-recorder", when: "Recording your webcam, or your screen on a computer, straight from the browser." },
     { slug: "webcam-microphone-test", when: "Checking that your camera, microphone, speakers, screen or keyboard works before a call." },
     { slug: "screen-test", when: "Use it to check a screen for dead pixels, dead touch zones and refresh rate." },
+    { slug: "bubble-level", when: "Use it to check whether a surface is level, or to turn a slope into degrees or percent." },
   ],
   "security-tools": [
     { slug: "password-generator", when: "Creating a strong random password for a new account." },

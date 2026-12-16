@@ -99,6 +99,7 @@ import documentScannerTool from "./document-scanner";
 import screenTestTool from "./screen-test";
 import internetSpeedNeedsCalculatorTool from "./internet-speed-needs-calculator";
 import trackingLinkCleanerTool from "./tracking-link-cleaner";
+import bubbleLevelTool from "./bubble-level";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -204,6 +205,7 @@ const BASE_EXTRA_TOOLS = [
   screenTestTool,
   internetSpeedNeedsCalculatorTool,
   trackingLinkCleanerTool,
+  bubbleLevelTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

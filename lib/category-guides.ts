@@ -148,6 +148,7 @@ const GUIDES = {
     { slug: "text-to-speech-reader", when: "Listening to an article, email, study notes or a draft instead of reading it, or proofreading by ear with a voice and speed you choose." },
     { slug: "citation-generator", when: "Writing an APA, MLA, Chicago or Harvard reference and in-text citation for a website, book or journal article." },
     { slug: "markdown-table-generator", when: "Use it to build or tidy a table for a README, wiki or notes." },
+    { slug: "resume-builder", when: "Use it to write a simple one-column resume or CV and save it as a PDF." },
   ],
 } as { [key: string]: GuideItem[] };
 

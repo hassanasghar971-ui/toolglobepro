@@ -122,6 +122,7 @@ const InvoiceGeneratorTool = dynamic(() => import("./InvoiceGeneratorTool"), { l
 const SignatureMakerTool = dynamic(() => import("./SignatureMakerTool"), { loading: () => <ExtraSkeleton /> });
 const ResumeBuilderTool = dynamic(() => import("./ResumeBuilderTool"), { loading: () => <ExtraSkeleton /> });
 const ElectricityBillCalculatorTool = dynamic(() => import("./ElectricityBillCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const FreelanceRateCalculatorTool = dynamic(() => import("./FreelanceRateCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -217,6 +218,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "signature-maker": SignatureMakerTool,
   "resume-builder": ResumeBuilderTool,
   "electricity-bill-calculator": ElectricityBillCalculatorTool,
+  "freelance-rate-calculator": FreelanceRateCalculatorTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

@@ -88,6 +88,7 @@ import platformFeeCalculatorTool from "./platform-fee-calculator";
 import emailPhoneLinkExtractorTool from "./email-phone-link-extractor";
 import youtubeEarningsCalculatorTool from "./youtube-earnings-calculator";
 import invoiceGeneratorTool from "./invoice-generator";
+import signatureMakerTool from "./signature-maker";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -182,6 +183,7 @@ const BASE_EXTRA_TOOLS = [
   emailPhoneLinkExtractorTool,
   youtubeEarningsCalculatorTool,
   invoiceGeneratorTool,
+  signatureMakerTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

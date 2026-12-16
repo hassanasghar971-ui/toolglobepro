@@ -15,6 +15,7 @@ const GUIDES = {
     { slug: "video-to-gif-maker", when: "Turning a short video clip into an animated GIF for chats and posts." },
     { slug: "images-to-gif-maker", when: "Putting several still photos in a row to make an animated GIF slideshow." },
     { slug: "number-to-words-converter", when: "Writing out numbers in full English words for cheques, invoices, legal documents or formal text." },
+    { slug: "csv-excel-converter", when: "Use it to turn CSV files into Excel workbooks, or Excel sheets into CSV." },
   ],
   "social-media-tools": [
     { slug: "social-media-character-counter", when: "Checking a post against a platform's character limit before you publish it." },

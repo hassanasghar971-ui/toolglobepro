@@ -130,6 +130,7 @@ const DocumentScannerTool = dynamic(() => import("./DocumentScannerTool"), { loa
 const ScreenTestTool = dynamic(() => import("./ScreenTestTool"), { loading: () => <ExtraSkeleton /> });
 const InternetSpeedNeedsCalculatorTool = dynamic(() => import("./InternetSpeedNeedsCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const TrackingLinkCleanerTool = dynamic(() => import("./TrackingLinkCleanerTool"), { loading: () => <ExtraSkeleton /> });
+const BubbleLevelTool = dynamic(() => import("./BubbleLevelTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -233,6 +234,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "screen-test": ScreenTestTool,
   "internet-speed-needs-calculator": InternetSpeedNeedsCalculatorTool,
   "tracking-link-cleaner": TrackingLinkCleanerTool,
+  "bubble-level": BubbleLevelTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

@@ -94,6 +94,7 @@ import electricityBillCalculatorTool from "./electricity-bill-calculator";
 import freelanceRateCalculatorTool from "./freelance-rate-calculator";
 import csvExcelConverterTool from "./csv-excel-converter";
 import totpCodeGeneratorTool from "./totp-code-generator";
+import imageGridSplitterTool from "./image-grid-splitter";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -194,6 +195,7 @@ const BASE_EXTRA_TOOLS = [
   freelanceRateCalculatorTool,
   csvExcelConverterTool,
   totpCodeGeneratorTool,
+  imageGridSplitterTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

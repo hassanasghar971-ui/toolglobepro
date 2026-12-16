@@ -92,6 +92,7 @@ import signatureMakerTool from "./signature-maker";
 import resumeBuilderTool from "./resume-builder";
 import electricityBillCalculatorTool from "./electricity-bill-calculator";
 import freelanceRateCalculatorTool from "./freelance-rate-calculator";
+import csvExcelConverterTool from "./csv-excel-converter";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -190,6 +191,7 @@ const BASE_EXTRA_TOOLS = [
   resumeBuilderTool,
   electricityBillCalculatorTool,
   freelanceRateCalculatorTool,
+  csvExcelConverterTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

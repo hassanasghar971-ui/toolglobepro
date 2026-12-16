@@ -129,6 +129,7 @@ const ImageGridSplitterTool = dynamic(() => import("./ImageGridSplitterTool"), {
 const DocumentScannerTool = dynamic(() => import("./DocumentScannerTool"), { loading: () => <ExtraSkeleton /> });
 const ScreenTestTool = dynamic(() => import("./ScreenTestTool"), { loading: () => <ExtraSkeleton /> });
 const InternetSpeedNeedsCalculatorTool = dynamic(() => import("./InternetSpeedNeedsCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const TrackingLinkCleanerTool = dynamic(() => import("./TrackingLinkCleanerTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -231,6 +232,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "document-scanner": DocumentScannerTool,
   "screen-test": ScreenTestTool,
   "internet-speed-needs-calculator": InternetSpeedNeedsCalculatorTool,
+  "tracking-link-cleaner": TrackingLinkCleanerTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

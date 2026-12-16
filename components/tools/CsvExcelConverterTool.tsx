@@ -71,7 +71,7 @@ const DEFAULT_SETTINGS: Settings = {
 interface FileItem {
   id: number;
   name: string;
-  bytes: Uint8Array;
+  bytes: Uint8Array<ArrayBufferLike>;
 }
 
 interface XItem {
@@ -129,7 +129,7 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-function downloadBytes(name: string, bytes: Uint8Array, mime: string): void {
+function downloadBytes(name: string, bytes: Uint8Array<ArrayBufferLike>, mime: string): void {
   const blob = new Blob([bytes as BlobPart], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -143,7 +143,7 @@ function downloadBytes(name: string, bytes: Uint8Array, mime: string): void {
   }, 4000);
 }
 
-async function readFileBytes(file: File): Promise<Uint8Array> {
+async function readFileBytes(file: File): Promise<Uint8Array<ArrayBufferLike>> {
   const delays = [0, 300, 900];
   for (let i = 0; i < delays.length; i += 1) {
     const wait = delays[i] ?? 0;
@@ -514,7 +514,7 @@ export default function CsvExcelConverterTool() {
         skipped += 1;
         continue;
       }
-      let bytes = new Uint8Array(0);
+      let bytes: Uint8Array<ArrayBufferLike> = new Uint8Array(0);
       try {
         bytes = await readFileBytes(file);
       } catch {

@@ -128,6 +128,7 @@ const TotpCodeGeneratorTool = dynamic(() => import("./TotpCodeGeneratorTool"), {
 const ImageGridSplitterTool = dynamic(() => import("./ImageGridSplitterTool"), { loading: () => <ExtraSkeleton /> });
 const DocumentScannerTool = dynamic(() => import("./DocumentScannerTool"), { loading: () => <ExtraSkeleton /> });
 const ScreenTestTool = dynamic(() => import("./ScreenTestTool"), { loading: () => <ExtraSkeleton /> });
+const InternetSpeedNeedsCalculatorTool = dynamic(() => import("./InternetSpeedNeedsCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -229,6 +230,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "image-grid-splitter": ImageGridSplitterTool,
   "document-scanner": DocumentScannerTool,
   "screen-test": ScreenTestTool,
+  "internet-speed-needs-calculator": InternetSpeedNeedsCalculatorTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

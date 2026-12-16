@@ -95,6 +95,7 @@ import freelanceRateCalculatorTool from "./freelance-rate-calculator";
 import csvExcelConverterTool from "./csv-excel-converter";
 import totpCodeGeneratorTool from "./totp-code-generator";
 import imageGridSplitterTool from "./image-grid-splitter";
+import documentScannerTool from "./document-scanner";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -196,6 +197,7 @@ const BASE_EXTRA_TOOLS = [
   csvExcelConverterTool,
   totpCodeGeneratorTool,
   imageGridSplitterTool,
+  documentScannerTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

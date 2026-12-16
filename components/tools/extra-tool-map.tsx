@@ -120,6 +120,7 @@ const EmailPhoneLinkExtractorTool = dynamic(() => import("./EmailPhoneLinkExtrac
 const YoutubeEarningsCalculatorTool = dynamic(() => import("./YoutubeEarningsCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const InvoiceGeneratorTool = dynamic(() => import("./InvoiceGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const SignatureMakerTool = dynamic(() => import("./SignatureMakerTool"), { loading: () => <ExtraSkeleton /> });
+const ResumeBuilderTool = dynamic(() => import("./ResumeBuilderTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -213,6 +214,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "youtube-earnings-calculator": YoutubeEarningsCalculatorTool,
   "invoice-generator": InvoiceGeneratorTool,
   "signature-maker": SignatureMakerTool,
+  "resume-builder": ResumeBuilderTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

@@ -8,6 +8,7 @@ const GUIDES = {
     { slug: "image-resizer", when: "Setting an exact width and height in pixels, for a profile picture, a banner or a page layout." },
     { slug: "image-cropper", when: "Trimming a photo to the part that matters, or to a shape that fits where it will be used." },
     { slug: "photo-watermark-maker", when: "Stamping a watermark on photos before you share them, with up to 50 photos in one go." },
+    { slug: "image-grid-splitter", when: "Use it to cut one picture into a grid of tiles for a profile or panorama post." },
   ],
   "converters": [
     { slug: "image-format-converter", when: "Changing an image from one format to another, such as PNG to JPG or JPG to WebP." },

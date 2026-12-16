@@ -90,6 +90,7 @@ import youtubeEarningsCalculatorTool from "./youtube-earnings-calculator";
 import invoiceGeneratorTool from "./invoice-generator";
 import signatureMakerTool from "./signature-maker";
 import resumeBuilderTool from "./resume-builder";
+import electricityBillCalculatorTool from "./electricity-bill-calculator";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -186,6 +187,7 @@ const BASE_EXTRA_TOOLS = [
   invoiceGeneratorTool,
   signatureMakerTool,
   resumeBuilderTool,
+  electricityBillCalculatorTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

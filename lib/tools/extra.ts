@@ -96,6 +96,7 @@ import csvExcelConverterTool from "./csv-excel-converter";
 import totpCodeGeneratorTool from "./totp-code-generator";
 import imageGridSplitterTool from "./image-grid-splitter";
 import documentScannerTool from "./document-scanner";
+import screenTestTool from "./screen-test";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -198,6 +199,7 @@ const BASE_EXTRA_TOOLS = [
   totpCodeGeneratorTool,
   imageGridSplitterTool,
   documentScannerTool,
+  screenTestTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

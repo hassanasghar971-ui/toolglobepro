@@ -77,6 +77,7 @@ const GUIDES = {
     { slug: "lorem-ipsum-generator", when: "Filling a mock-up with placeholder text of the length you need." },
     { slug: "random-name-picker", when: "Drawing a winner, or choosing who goes first, fairly from a list of names." },
     { slug: "random-number-generator", when: "Picking numbers in a range, rolling dice, flipping a coin, or drawing lottery and raffle lines." },
+    { slug: "signature-maker", when: "Use it to draw or type a signature and save it as a transparent PNG." },
   ],
   "file-tools": [
     { slug: "text-file-splitter", when: "Cutting a huge text, CSV or log file into smaller pieces that open or import easily." },

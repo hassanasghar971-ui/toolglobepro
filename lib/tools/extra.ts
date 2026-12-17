@@ -102,6 +102,7 @@ import trackingLinkCleanerTool from "./tracking-link-cleaner";
 import bubbleLevelTool from "./bubble-level";
 import uuidGeneratorTool from "./uuid-generator";
 import barcodeGeneratorTool from "./barcode-generator";
+import subtitleConverterTool from "./subtitle-converter";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -210,6 +211,7 @@ const BASE_EXTRA_TOOLS = [
   bubbleLevelTool,
   uuidGeneratorTool,
   barcodeGeneratorTool,
+  subtitleConverterTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

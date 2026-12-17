@@ -81,6 +81,7 @@ const GUIDES = {
     { slug: "random-name-picker", when: "Drawing a winner, or choosing who goes first, fairly from a list of names." },
     { slug: "random-number-generator", when: "Picking numbers in a range, rolling dice, flipping a coin, or drawing lottery and raffle lines." },
     { slug: "signature-maker", when: "Use it to draw or type a signature and save it as a transparent PNG." },
+    { slug: "barcode-generator", when: "Use it to make a barcode for a product, label or shelf, one at a time or in bulk." },
   ],
   "file-tools": [
     { slug: "text-file-splitter", when: "Cutting a huge text, CSV or log file into smaller pieces that open or import easily." },

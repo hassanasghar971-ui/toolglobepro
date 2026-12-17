@@ -147,6 +147,7 @@ const GUIDES = {
     { slug: "download-time-calculator", when: "Working out how long a download will take, what speed you need, or how much data fits in a given time." },
     { slug: "dns-lookup", when: "Looking up a domain's A, MX, TXT or NS records, or checking its SPF, DKIM and DMARC email setup." },
     { slug: "internet-speed-needs-calculator", when: "Use it to work out how many Mbps and how much monthly data your home needs." },
+    { slug: "ip-address-converter", when: "Use it to write an IP address as a number, hex or IPv6, or to check if it is a private address." },
   ],
   "encoding-decoding-tools": [
     { slug: "url-encoder-decoder", when: "Making a URL or query string safe to send, or reading one that is full of percent codes." },

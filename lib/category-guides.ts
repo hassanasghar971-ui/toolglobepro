@@ -136,6 +136,7 @@ const GUIDES = {
     { slug: "image-color-picker", when: "Getting the HEX or RGB code of a colour in a photo, or pulling a palette out of a picture." },
     { slug: "css-gradient-generator", when: "Making a CSS gradient, box shadow or rounded corners and copying the code." },
     { slug: "color-palette-generator", when: "Building a color palette from one color, making a Tailwind-style shade scale, or getting random palette ideas." },
+    { slug: "color-blindness-simulator", when: "Use it to see how a picture or a set of colors looks to people with color blindness." },
   ],
   "network-tools": [
     { slug: "ip-lookup", when: "Seeing your public IP address and where it appears to be. This tool has to contact a server to do it." },

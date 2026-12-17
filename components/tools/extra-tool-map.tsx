@@ -142,6 +142,7 @@ const LandAreaConverterTool = dynamic(() => import("./LandAreaConverterTool"), {
 const EmailHeaderAnalyzerTool = dynamic(() => import("./EmailHeaderAnalyzerTool"), { loading: () => <ExtraSkeleton /> });
 const FileTypeCheckerTool = dynamic(() => import("./FileTypeCheckerTool"), { loading: () => <ExtraSkeleton /> });
 const DocumentMetadataRemoverTool = dynamic(() => import("./DocumentMetadataRemoverTool"), { loading: () => <ExtraSkeleton /> });
+const IpAddressConverterTool = dynamic(() => import("./IpAddressConverterTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -257,6 +258,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "email-header-analyzer": EmailHeaderAnalyzerTool,
   "file-type-checker": FileTypeCheckerTool,
   "document-metadata-remover": DocumentMetadataRemoverTool,
+  "ip-address-converter": IpAddressConverterTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

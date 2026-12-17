@@ -140,6 +140,7 @@ const HijriDateConverterTool = dynamic(() => import("./HijriDateConverterTool"),
 const ColorBlindnessSimulatorTool = dynamic(() => import("./ColorBlindnessSimulatorTool"), { loading: () => <ExtraSkeleton /> });
 const LandAreaConverterTool = dynamic(() => import("./LandAreaConverterTool"), { loading: () => <ExtraSkeleton /> });
 const EmailHeaderAnalyzerTool = dynamic(() => import("./EmailHeaderAnalyzerTool"), { loading: () => <ExtraSkeleton /> });
+const FileTypeCheckerTool = dynamic(() => import("./FileTypeCheckerTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -253,6 +254,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "color-blindness-simulator": ColorBlindnessSimulatorTool,
   "land-area-converter": LandAreaConverterTool,
   "email-header-analyzer": EmailHeaderAnalyzerTool,
+  "file-type-checker": FileTypeCheckerTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

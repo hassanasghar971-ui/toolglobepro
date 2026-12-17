@@ -112,6 +112,7 @@ import emailHeaderAnalyzerTool from "./email-header-analyzer";
 import fileTypeCheckerTool from "./file-type-checker";
 import documentMetadataRemoverTool from "./document-metadata-remover";
 import ipAddressConverterTool from "./ip-address-converter";
+import photoCollageMakerTool from "./photo-collage-maker";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -230,6 +231,7 @@ const BASE_EXTRA_TOOLS = [
   fileTypeCheckerTool,
   documentMetadataRemoverTool,
   ipAddressConverterTool,
+  photoCollageMakerTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

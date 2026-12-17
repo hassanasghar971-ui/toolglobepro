@@ -9,7 +9,7 @@ export interface Rect {
   h: number;
 }
 
-export interface Layout {​lib/photo-collage-engine.ts
+export interface Layout {
   id: string;
   count: number;
   cells: number[][];

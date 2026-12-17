@@ -101,6 +101,7 @@ import internetSpeedNeedsCalculatorTool from "./internet-speed-needs-calculator"
 import trackingLinkCleanerTool from "./tracking-link-cleaner";
 import bubbleLevelTool from "./bubble-level";
 import uuidGeneratorTool from "./uuid-generator";
+import barcodeGeneratorTool from "./barcode-generator";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -208,6 +209,7 @@ const BASE_EXTRA_TOOLS = [
   trackingLinkCleanerTool,
   bubbleLevelTool,
   uuidGeneratorTool,
+  barcodeGeneratorTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

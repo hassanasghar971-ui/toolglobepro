@@ -137,6 +137,7 @@ const SubtitleConverterTool = dynamic(() => import("./SubtitleConverterTool"), {
 const ChartMakerTool = dynamic(() => import("./ChartMakerTool"), { loading: () => <ExtraSkeleton /> });
 const ZakatCalculatorTool = dynamic(() => import("./ZakatCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const HijriDateConverterTool = dynamic(() => import("./HijriDateConverterTool"), { loading: () => <ExtraSkeleton /> });
+const ColorBlindnessSimulatorTool = dynamic(() => import("./ColorBlindnessSimulatorTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -247,6 +248,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "chart-maker": ChartMakerTool,
   "zakat-calculator": ZakatCalculatorTool,
   "hijri-date-converter": HijriDateConverterTool,
+  "color-blindness-simulator": ColorBlindnessSimulatorTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

@@ -73,6 +73,7 @@ const GUIDES = {
     { slug: "jwt-decoder", when: "Looking inside a JSON Web Token to read its header and claims while you debug." },
     { slug: "regex-tester", when: "Testing a pattern against real text, seeing every match and group, and trying a replacement before you use it in code." },
     { slug: "cron-expression-generator", when: "Turning a cron expression into plain English, checking its next run times, or building a cron schedule without memorising the syntax." },
+    { slug: "uuid-generator", when: "Use it to make UUIDs, ULIDs or short IDs in bulk, or to check what an ID is." },
   ],
   "generators": [
     { slug: "qr-code-generator", when: "Creating a QR code for a link, a text or a Wi-Fi network that people can scan." },

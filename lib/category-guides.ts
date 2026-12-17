@@ -106,6 +106,7 @@ const GUIDES = {
     { slug: "hash-generator", when: "Creating a SHA-256 or MD5 hash, for example to compare two values." },
     { slug: "file-encryptor", when: "Locking a file or text with a password so only someone who knows it can open it. There is no recovery if the password is lost." },
     { slug: "totp-code-generator", when: "Use it to get a login code from a setup key, or to test two-factor codes." },
+    { slug: "email-header-analyzer", when: "Use it to read an email's route and see whether SPF, DKIM and DMARC passed." },
   ],
   "data-tools": [
     { slug: "csv-to-json", when: "Converting a spreadsheet export into JSON for an app or an API." },

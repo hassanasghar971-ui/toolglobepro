@@ -131,6 +131,7 @@ const ScreenTestTool = dynamic(() => import("./ScreenTestTool"), { loading: () =
 const InternetSpeedNeedsCalculatorTool = dynamic(() => import("./InternetSpeedNeedsCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 const TrackingLinkCleanerTool = dynamic(() => import("./TrackingLinkCleanerTool"), { loading: () => <ExtraSkeleton /> });
 const BubbleLevelTool = dynamic(() => import("./BubbleLevelTool"), { loading: () => <ExtraSkeleton /> });
+const UuidGeneratorTool = dynamic(() => import("./UuidGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -235,6 +236,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "internet-speed-needs-calculator": InternetSpeedNeedsCalculatorTool,
   "tracking-link-cleaner": TrackingLinkCleanerTool,
   "bubble-level": BubbleLevelTool,
+  "uuid-generator": UuidGeneratorTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

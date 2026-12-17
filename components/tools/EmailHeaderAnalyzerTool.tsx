@@ -23,6 +23,7 @@ const BORDER = { borderColor: "rgba(128,128,128,0.35)" };
 const ACTIVE = { borderColor: "rgba(34,197,94,0.8)", background: "rgba(34,197,94,0.15)" };
 const AMBER = { borderColor: "rgba(245,158,11,0.7)", background: "rgba(245,158,11,0.12)" };
 const RED = { borderColor: "rgba(239,68,68,0.7)", background: "rgba(239,68,68,0.1)" };
+const NEUTRAL = { ...BORDER, background: "transparent" };
 const SETTINGS_KEY = "tgp-email-header-settings";
 const MAX_SHOWN_HEADERS = 300;
 
@@ -96,7 +97,7 @@ function levelStyle(level: string) {
   if (level === "ok") return ACTIVE;
   if (level === "warn") return AMBER;
   if (level === "bad") return RED;
-  return { ...BORDER, background: "transparent" };
+  return NEUTRAL;
 }
 
 async function copyText(text: string): Promise<boolean> {
@@ -361,7 +362,7 @@ export default function EmailHeaderAnalyzerTool() {
     verdictStyle = AMBER;
   } else if (noAuth) {
     verdictText = T.verdictNoAuth;
-    verdictStyle = BORDER;
+    verdictStyle = NEUTRAL;
   }
 
   const hopList: HopItem[] = ready ? ready.hops.map((h, i) => ({ h, n: i + 1 })) : [];

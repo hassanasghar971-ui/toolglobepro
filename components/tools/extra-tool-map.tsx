@@ -133,6 +133,7 @@ const TrackingLinkCleanerTool = dynamic(() => import("./TrackingLinkCleanerTool"
 const BubbleLevelTool = dynamic(() => import("./BubbleLevelTool"), { loading: () => <ExtraSkeleton /> });
 const UuidGeneratorTool = dynamic(() => import("./UuidGeneratorTool"), { loading: () => <ExtraSkeleton /> });
 const BarcodeGeneratorTool = dynamic(() => import("./BarcodeGeneratorTool"), { loading: () => <ExtraSkeleton /> });
+const SubtitleConverterTool = dynamic(() => import("./SubtitleConverterTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -239,6 +240,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "bubble-level": BubbleLevelTool,
   "uuid-generator": UuidGeneratorTool,
   "barcode-generator": BarcodeGeneratorTool,
+  "subtitle-converter": SubtitleConverterTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

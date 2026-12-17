@@ -17,6 +17,7 @@ const GUIDES = {
     { slug: "images-to-gif-maker", when: "Putting several still photos in a row to make an animated GIF slideshow." },
     { slug: "number-to-words-converter", when: "Writing out numbers in full English words for cheques, invoices, legal documents or formal text." },
     { slug: "csv-excel-converter", when: "Use it to turn CSV files into Excel workbooks, or Excel sheets into CSV." },
+    { slug: "subtitle-converter", when: "Use it to change subtitles between SRT, VTT and SBV, or to fix their timing." },
   ],
   "social-media-tools": [
     { slug: "social-media-character-counter", when: "Checking a post against a platform's character limit before you publish it." },

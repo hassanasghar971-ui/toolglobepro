@@ -136,6 +136,7 @@ const BarcodeGeneratorTool = dynamic(() => import("./BarcodeGeneratorTool"), { l
 const SubtitleConverterTool = dynamic(() => import("./SubtitleConverterTool"), { loading: () => <ExtraSkeleton /> });
 const ChartMakerTool = dynamic(() => import("./ChartMakerTool"), { loading: () => <ExtraSkeleton /> });
 const ZakatCalculatorTool = dynamic(() => import("./ZakatCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const HijriDateConverterTool = dynamic(() => import("./HijriDateConverterTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -245,6 +246,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "subtitle-converter": SubtitleConverterTool,
   "chart-maker": ChartMakerTool,
   "zakat-calculator": ZakatCalculatorTool,
+  "hijri-date-converter": HijriDateConverterTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

@@ -106,6 +106,7 @@ import subtitleConverterTool from "./subtitle-converter";
 import chartMakerTool from "./chart-maker";
 import zakatCalculatorTool from "./zakat-calculator";
 import hijriDateConverterTool from "./hijri-date-converter";
+import colorBlindnessSimulatorTool from "./color-blindness-simulator";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -218,6 +219,7 @@ const BASE_EXTRA_TOOLS = [
   chartMakerTool,
   zakatCalculatorTool,
   hijriDateConverterTool,
+  colorBlindnessSimulatorTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

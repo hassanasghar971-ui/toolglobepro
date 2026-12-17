@@ -109,6 +109,7 @@ import hijriDateConverterTool from "./hijri-date-converter";
 import colorBlindnessSimulatorTool from "./color-blindness-simulator";
 import landAreaConverterTool from "./land-area-converter";
 import emailHeaderAnalyzerTool from "./email-header-analyzer";
+import fileTypeCheckerTool from "./file-type-checker";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -224,6 +225,7 @@ const BASE_EXTRA_TOOLS = [
   colorBlindnessSimulatorTool,
   landAreaConverterTool,
   emailHeaderAnalyzerTool,
+  fileTypeCheckerTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

@@ -104,6 +104,7 @@ import uuidGeneratorTool from "./uuid-generator";
 import barcodeGeneratorTool from "./barcode-generator";
 import subtitleConverterTool from "./subtitle-converter";
 import chartMakerTool from "./chart-maker";
+import zakatCalculatorTool from "./zakat-calculator";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -214,6 +215,7 @@ const BASE_EXTRA_TOOLS = [
   barcodeGeneratorTool,
   subtitleConverterTool,
   chartMakerTool,
+  zakatCalculatorTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

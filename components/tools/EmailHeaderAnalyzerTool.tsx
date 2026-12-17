@@ -96,7 +96,7 @@ function levelStyle(level: string) {
   if (level === "ok") return ACTIVE;
   if (level === "warn") return AMBER;
   if (level === "bad") return RED;
-  return BORDER;
+  return { ...BORDER, background: "transparent" };
 }
 
 async function copyText(text: string): Promise<boolean> {

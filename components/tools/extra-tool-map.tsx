@@ -143,6 +143,7 @@ const EmailHeaderAnalyzerTool = dynamic(() => import("./EmailHeaderAnalyzerTool"
 const FileTypeCheckerTool = dynamic(() => import("./FileTypeCheckerTool"), { loading: () => <ExtraSkeleton /> });
 const DocumentMetadataRemoverTool = dynamic(() => import("./DocumentMetadataRemoverTool"), { loading: () => <ExtraSkeleton /> });
 const IpAddressConverterTool = dynamic(() => import("./IpAddressConverterTool"), { loading: () => <ExtraSkeleton /> });
+const PhotoCollageMakerTool = dynamic(() => import("./PhotoCollageMakerTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -259,6 +260,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "file-type-checker": FileTypeCheckerTool,
   "document-metadata-remover": DocumentMetadataRemoverTool,
   "ip-address-converter": IpAddressConverterTool,
+  "photo-collage-maker": PhotoCollageMakerTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

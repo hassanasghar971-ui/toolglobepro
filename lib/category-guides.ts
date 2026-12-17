@@ -92,6 +92,7 @@ const GUIDES = {
     { slug: "zip-creator-extractor", when: "Packing files into a ZIP, or opening a standard ZIP to take files out. Password-protected ZIPs are not supported." },
     { slug: "image-to-pdf-converter", when: "Use it to put photos or scans into one PDF, or one PDF each." },
     { slug: "document-scanner", when: "Use it to turn phone photos of paper pages into one clean, straight PDF." },
+    { slug: "file-type-checker", when: "Use it to find out what a file really is, whatever its name says." },
   ],
   "web-utility-tools": [
     { slug: "browser-info", when: "Checking your browser, screen size and supported features before you report a bug." },

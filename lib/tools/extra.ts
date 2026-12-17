@@ -105,6 +105,7 @@ import barcodeGeneratorTool from "./barcode-generator";
 import subtitleConverterTool from "./subtitle-converter";
 import chartMakerTool from "./chart-maker";
 import zakatCalculatorTool from "./zakat-calculator";
+import hijriDateConverterTool from "./hijri-date-converter";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -216,6 +217,7 @@ const BASE_EXTRA_TOOLS = [
   subtitleConverterTool,
   chartMakerTool,
   zakatCalculatorTool,
+  hijriDateConverterTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

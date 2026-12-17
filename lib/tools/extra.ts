@@ -110,6 +110,7 @@ import colorBlindnessSimulatorTool from "./color-blindness-simulator";
 import landAreaConverterTool from "./land-area-converter";
 import emailHeaderAnalyzerTool from "./email-header-analyzer";
 import fileTypeCheckerTool from "./file-type-checker";
+import documentMetadataRemoverTool from "./document-metadata-remover";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -226,6 +227,7 @@ const BASE_EXTRA_TOOLS = [
   landAreaConverterTool,
   emailHeaderAnalyzerTool,
   fileTypeCheckerTool,
+  documentMetadataRemoverTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

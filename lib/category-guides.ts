@@ -123,6 +123,7 @@ const GUIDES = {
     { slug: "photo-blur-redact", when: "Blurring or blocking out faces and text in a photo." },
     { slug: "privacy-policy-generator", when: "Writing a privacy policy, terms of use or disclaimer for your website, blog or app." },
     { slug: "tracking-link-cleaner", when: "Use it to strip tracking parts and redirect wrappers from links before you share them." },
+    { slug: "document-metadata-remover", when: "Use it to see and remove the author name and other hidden details inside a Word, Excel or PowerPoint file." },
   ],
   "productivity-tools": [
     { slug: "pomodoro-timer", when: "Working in focused bursts with short breaks." },

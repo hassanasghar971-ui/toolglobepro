@@ -354,7 +354,7 @@ export default function UuidGeneratorTool() {
       ? T.headCheck(checked.valid, checked.bad, checked.dups)
       : T.headCheckNone;
 
-  const toggle = (label: string, on: boolean, patch: Partial<Settings>): JSX.Element => (
+  const toggle = (label: string, on: boolean, patch: Partial<Settings>) => (
     <button
       type="button"
       aria-pressed={on}

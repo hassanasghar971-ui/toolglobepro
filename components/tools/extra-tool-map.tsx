@@ -145,6 +145,7 @@ const DocumentMetadataRemoverTool = dynamic(() => import("./DocumentMetadataRemo
 const IpAddressConverterTool = dynamic(() => import("./IpAddressConverterTool"), { loading: () => <ExtraSkeleton /> });
 const PhotoCollageMakerTool = dynamic(() => import("./PhotoCollageMakerTool"), { loading: () => <ExtraSkeleton /> });
 const DueDateCalculatorTool = dynamic(() => import("./DueDateCalculatorTool"), { loading: () => <ExtraSkeleton /> });
+const FractionCalculatorTool = dynamic(() => import("./FractionCalculatorTool"), { loading: () => <ExtraSkeleton /> });
 
 export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "percentage-calculator": PercentageCalculatorTool,
@@ -263,6 +264,7 @@ export const EXTRA_TOOL_COMPONENTS: Record<string, ComponentType> = {
   "ip-address-converter": IpAddressConverterTool,
   "photo-collage-maker": PhotoCollageMakerTool,
   "due-date-calculator": DueDateCalculatorTool,
+  "fraction-calculator": FractionCalculatorTool,
 };
 
 export const extraToolComponents = EXTRA_TOOL_COMPONENTS;

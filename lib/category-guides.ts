@@ -49,6 +49,7 @@ const GUIDES = {
     { slug: "time-zone-converter", when: "Picking a meeting time that works across cities. It covers about 70 cities." },
     { slug: "sleep-cycle-calculator", when: "Use it to pick a bedtime or wake-up time that fits whole sleep cycles." },
     { slug: "hijri-date-converter", when: "Use it to change a date between the Hijri and normal calendars, or to find Ramadan and Eid dates." },
+    { slug: "due-date-calculator", when: "Use it to find a pregnancy due date and see which week you are in." },
   ],
   "seo-tools": [
     { slug: "slug-generator", when: "Turning a page title into a clean, readable URL slug." },

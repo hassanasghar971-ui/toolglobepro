@@ -113,6 +113,7 @@ import fileTypeCheckerTool from "./file-type-checker";
 import documentMetadataRemoverTool from "./document-metadata-remover";
 import ipAddressConverterTool from "./ip-address-converter";
 import photoCollageMakerTool from "./photo-collage-maker";
+import dueDateCalculatorTool from "./due-date-calculator";
 import { withSeoOverride } from "./seo-overrides";
 import { withRelatedLinks } from "./related-links";
 
@@ -232,6 +233,7 @@ const BASE_EXTRA_TOOLS = [
   documentMetadataRemoverTool,
   ipAddressConverterTool,
   photoCollageMakerTool,
+  dueDateCalculatorTool,
 ];
 
 export const EXTRA_TOOLS = BASE_EXTRA_TOOLS.map((t) =>

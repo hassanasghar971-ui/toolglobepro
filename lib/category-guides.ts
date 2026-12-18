@@ -72,6 +72,7 @@ const GUIDES = {
     { slug: "platform-fee-calculator", when: "Use it to see what you keep after fees, or what to charge to keep a set amount." },
     { slug: "zakat-calculator", when: "Use it to estimate the zakat due on your savings, gold, silver and business goods." },
     { slug: "fraction-calculator", when: "Use it to add, subtract, multiply, divide, compare or simplify fractions and mixed numbers." },
+    { slug: "average-calculator", when: "Use it to find the mean, median, mode and standard deviation of a list of numbers." },
   ],
   "developer-tools": [
     { slug: "base64-converter", when: "Encoding text to Base64, or decoding a Base64 string back to readable text." },

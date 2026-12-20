@@ -4,6 +4,8 @@ export const BRAND = {
   dark: "#0b1020",
 } as const;
 
+const PRODUCTION_URL = "https://toolglobepro.com";
+
 function cleanText(value?: string): string {
   return typeof value === "string" ? value.trim() : "";
 }
@@ -16,20 +18,16 @@ function toOrigin(raw: string): string {
 }
 
 /*
-  Resolution order: explicit site URL, then the Vercel production host,
-  then the current deployment host, then local development.
-  Only NEXT_PUBLIC_ variables are read so the server and the client
-  always resolve to the same value. Each read is a literal
-  process.env.NAME so Next.js can inline it at build time.
+  Prefer explicit NEXT_PUBLIC_SITE_URL when set so local/custom overrides
+  still work, use localhost only in development, and otherwise fall back
+  to the canonical production origin so preview builds do not emit
+  deployment-specific canonical URLs.
 */
 function resolveSiteUrl(): string {
   const explicit = toOrigin(cleanText(process.env.NEXT_PUBLIC_SITE_URL));
   if (explicit !== "") return explicit;
-  const productionHost = toOrigin(cleanText(process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL));
-  if (productionHost !== "") return productionHost;
-  const deploymentHost = toOrigin(cleanText(process.env.NEXT_PUBLIC_VERCEL_URL));
-  if (deploymentHost !== "") return deploymentHost;
-  return "http://localhost:3000";
+  if (process.env.NODE_ENV === "development") return "http://localhost:3000";
+  return PRODUCTION_URL;
 }
 
 export const SITE = {

@@ -43,19 +43,81 @@ export default function AboutPage() {
         </p>
         <h2>How it works</h2>
         <p>
-          Modern browsers are far more capable than most people realise. ToolGlobe Pro uses Web Workers to keep heavy jobs off the main thread, the Streams API to read files piece by piece, and chunked processing so that large inputs don&apos;t lock up your tab. Because the work runs on your device, there is no upload queue and no waiting on a remote server.
+          Modern browsers are far more capable than most people realise. The tools do their work on your own device, and several of the larger ones use Web Workers to keep heavy jobs off the main thread, so a big file does not freeze your tab. Because the work runs on your device, there is no upload queue and no waiting on a remote server.
         </p>
         <p>
           Every tool page states its own file size limit. Some of the file tools accept files up to 600 MB, while others are set lower, because photo and video work needs far more memory than text does. These numbers are caps, not promises: a phone with little free memory may manage less than a laptop, and the tool will tell you plainly if a file is too much for it.
         </p>
         <h2>What you will find here</h2>
         <p>
-          The tools are grouped into categories, so you can browse by task. <Link href="/category/image-tools">Image Tools</Link> cover compressing, resizing and cropping photos. <Link href="/category/text-tools">Text Tools</Link> help you count, convert and compare text. <Link href="/category/developer-tools">Developer Tools</Link> handle JSON, Base64 and tokens. <Link href="/category/data-tools">Data Tools</Link> clean up CSV and JSON, and <Link href="/category/security-tools">Security Tools</Link> cover passwords, hashes and file encryption. New tools are added over time, and the home page always shows the full list.
+          The tools are grouped into categories, so you can browse by task. New tools are added over time, and the home page always shows the full list.
         </p>
+        <ul>
+          <li>
+            <Link href="/category/image-tools">Image Tools</Link> compress, resize, crop, watermark and combine photos, make ID photos and split a picture into a grid.
+          </li>
+          <li>
+            <Link href="/category/converters">Converters</Link> change image formats, turn SVG into PNG, make GIFs, and convert CSV, Excel and subtitle files.
+          </li>
+          <li>
+            <Link href="/category/text-tools">Text Tools</Link> help you count, convert, compare and clean up text.
+          </li>
+          <li>
+            <Link href="/category/document-text-helpers">Document and Text Helpers</Link> cover Markdown, readability checks, citations, reading text aloud and a simple resume builder.
+          </li>
+          <li>
+            <Link href="/category/developer-tools">Developer Tools</Link> handle JSON, Base64, tokens, regular expressions, cron schedules and unique IDs.
+          </li>
+          <li>
+            <Link href="/category/data-tools">Data Tools</Link> clean up and convert CSV, JSON, XML and YAML, and turn numbers into charts.
+          </li>
+          <li>
+            <Link href="/category/encoding-decoding-tools">Encoding and Decoding Tools</Link> work with URLs, binary, Morse code, Roman numerals, number bases and HTML entities.
+          </li>
+          <li>
+            <Link href="/category/security-tools">Security Tools</Link> cover passwords, hashes, file encryption, login codes and email headers.
+          </li>
+          <li>
+            <Link href="/category/privacy-tools">Privacy Tools</Link> remove hidden details from photos and documents, hide personal details in text, blur parts of a photo and clean tracking links.
+          </li>
+          <li>
+            <Link href="/category/file-tools">File Tools</Link> split and merge text files, pack and open ZIP files, make PDFs from photos and scans, and check what a file really is.
+          </li>
+          <li>
+            <Link href="/category/math-calculators">Math Calculators</Link> work out percentages, loans, fractions, averages, tax, margins, zakat and more.
+          </li>
+          <li>
+            <Link href="/category/unit-converters">Unit Converters</Link> change units, recipe measurements, fuel economy, aspect ratios, electricity costs and land areas.
+          </li>
+          <li>
+            <Link href="/category/time-date-tools">Time and Date Tools</Link> handle timestamps, ages, time zones, date gaps, Hijri dates, due dates and sleep cycles.
+          </li>
+          <li>
+            <Link href="/category/seo-tools">SEO Tools</Link> help with slugs, meta tags, campaign links, structured data, favicons and robots.txt.
+          </li>
+          <li>
+            <Link href="/category/social-media-tools">Social Media Tools</Link> help you format posts, check limits, plan hashtags and estimate video earnings.
+          </li>
+          <li>
+            <Link href="/category/generators">Generators</Link> make QR codes, barcodes, placeholder text, random picks and signatures.
+          </li>
+          <li>
+            <Link href="/category/productivity-tools">Productivity Tools</Link> include a focus timer, a teleprompter, a notepad, work-hours and invoice tools, and a freelance rate calculator.
+          </li>
+          <li>
+            <Link href="/category/design-color-tools">Design and Color Tools</Link> convert and check colours, pick colours from photos, build palettes and gradients, and preview colour blindness.
+          </li>
+          <li>
+            <Link href="/category/web-utility-tools">Web Utility Tools</Link> check your browser, typing speed, camera, microphone and screen, and record your screen or webcam.
+          </li>
+          <li>
+            <Link href="/category/network-tools">Network Tools</Link> cover IP addresses, subnets, DNS records, download times and internet speed needs.
+          </li>
+        </ul>
         <h2>What we stand for</h2>
         <ul>
           <li>
-            <strong>Privacy first.</strong> Your content is processed locally. Where a tool must contact a third-party service (an IP lookup, for example, which has to ask a server), the tool page says so plainly.
+            <strong>Privacy first.</strong> Your content is processed locally. A few tools have to contact an outside service to do their job, such as the IP lookup, the DNS lookup and the password breach check, and reading text aloud may use online voices in some browsers. Where that happens, the tool page says so plainly. Some tools also remember your settings or drafts, but only in your own browser.
           </li>
           <li>
             <strong>Genuinely free.</strong> No accounts, paywalls or daily limits. The &quot;Pro&quot; in the name is just part of the brand: there is no paid plan and no upgrade. A small amount of advertising from a third-party ad network covers the hosting and development time.

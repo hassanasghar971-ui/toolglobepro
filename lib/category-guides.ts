@@ -16,7 +16,6 @@ const GUIDES = {
     { slug: "svg-to-png-converter", when: "Exporting an SVG logo or icon as a PNG that every app and form accepts." },
     { slug: "video-to-gif-maker", when: "Turning a short video clip into an animated GIF for chats and posts." },
     { slug: "images-to-gif-maker", when: "Putting several still photos in a row to make an animated GIF slideshow." },
-    { slug: "number-to-words-converter", when: "Writing out numbers in full English words for cheques, invoices, legal documents or formal text." },
     { slug: "csv-excel-converter", when: "Use it to turn CSV files into Excel workbooks, or Excel sheets into CSV." },
     { slug: "subtitle-converter", when: "Use it to change subtitles between SRT, VTT and SBV, or to fix their timing." },
   ],
@@ -74,6 +73,7 @@ const GUIDES = {
     { slug: "zakat-calculator", when: "Use it to estimate the zakat due on your savings, gold, silver and business goods." },
     { slug: "fraction-calculator", when: "Use it to add, subtract, multiply, divide, compare or simplify fractions and mixed numbers." },
     { slug: "average-calculator", when: "Use it to find the mean, median, mode and standard deviation of a list of numbers." },
+    { slug: "number-to-words-converter", when: "Writing out numbers in full English words for cheques, invoices, legal documents or formal text." },
   ],
   "developer-tools": [
     { slug: "base64-converter", when: "Encoding text to Base64, or decoding a Base64 string back to readable text." },

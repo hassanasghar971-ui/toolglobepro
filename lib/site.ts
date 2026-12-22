@@ -35,7 +35,7 @@ export const SITE = {
   shortName: "ToolGlobe",
   tagline: "Free Online Tools That Run in Your Browser",
   description:
-    "Free, private online tools for writers, developers and marketers. Count words, format JSON, generate passwords and more, all in your browser with files up to 600MB.",
+    "Free online tools that run in your browser: count words, format JSON, compress images, work out loans and more. No sign-up. Most tools never upload files.",
   url: resolveSiteUrl(),
   locale: "en_US",
   owner: {

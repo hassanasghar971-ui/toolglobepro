@@ -50,6 +50,7 @@ const GUIDES = {
     { slug: "sleep-cycle-calculator", when: "Use it to pick a bedtime or wake-up time that fits whole sleep cycles." },
     { slug: "hijri-date-converter", when: "Use it to change a date between the Hijri and normal calendars, or to find Ramadan and Eid dates." },
     { slug: "due-date-calculator", when: "Use it to find a pregnancy due date and see which week you are in." },
+    { slug: "date-calculator", when: "Use it to count the days between two dates or add and subtract days from a date." },
   ],
   "seo-tools": [
     { slug: "slug-generator", when: "Turning a page title into a clean, readable URL slug." },
@@ -112,6 +113,7 @@ const GUIDES = {
     { slug: "file-encryptor", when: "Locking a file or text with a password so only someone who knows it can open it. There is no recovery if the password is lost." },
     { slug: "totp-code-generator", when: "Use it to get a login code from a setup key, or to test two-factor codes." },
     { slug: "email-header-analyzer", when: "Use it to read an email's route and see whether SPF, DKIM and DMARC passed." },
+    { slug: "password-strength-checker", when: "Use it to test how strong a password is and roughly how long it would take to crack." },
   ],
   "data-tools": [
     { slug: "csv-to-json", when: "Converting a spreadsheet export into JSON for an app or an API." },
@@ -159,6 +161,7 @@ const GUIDES = {
     { slug: "morse-code-translator", when: "Translating plain text into Morse code dots and dashes, or decoding Morse code back into readable text." },
     { slug: "roman-numeral-converter", when: "Turning a number, year or date into Roman numerals, reading a Roman numeral, or making a Roman numeral table." },
     { slug: "html-entity-encoder-decoder", when: "Use it to escape or unescape special characters for HTML, or to repair text full of entity codes." },
+    { slug: "number-base-converter", when: "Use it to convert numbers between binary, decimal, hexadecimal and other bases." },
   ],
   "unit-converters": [
     { slug: "unit-converter", when: "Converting values between everyday units." },

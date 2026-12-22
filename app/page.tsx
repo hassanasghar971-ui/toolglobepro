@@ -39,7 +39,7 @@ const HOME_FAQS: FaqItem[] = [
   },
   {
     q: "How big can the files be?",
-    a: "It depends on the tool, and every tool page shows its own limit. A few file tools go up to 600MB, such as the image compressor, the text file splitter, the file merger, CSV to JSON and the file encryptor. Photo tools such as the resizer, cropper and watermark maker take up to 50MB per photo, because each photo is fully decoded in memory. CSV cleaning takes up to 25MB, JSON to CSV up to 50MB, and pasted-text tools have smaller limits. These are caps, not promises: everything runs in your device's memory, so a phone reaches its limit sooner than a laptop.",
+    a: "It depends on the tool, and the file tools list their own limit on the page. A few go up to 600MB: the image compressor, the text file splitter, CSV to JSON and the file encryptor each take files up to 600MB, while the file merger counts 600MB across all of its files together. Photo tools such as the resizer, cropper and watermark maker take up to 50MB per photo, because each photo is fully decoded in memory. CSV cleaning takes up to 25MB, JSON to CSV up to 50MB, and pasted-text tools have smaller limits. These are caps, not promises: everything runs in your device's memory, so a phone reaches its limit sooner than a laptop.",
   },
   {
     q: "Do I need to install anything?",

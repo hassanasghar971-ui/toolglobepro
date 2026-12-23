@@ -8,8 +8,6 @@ import { getActiveCategories, getAllTools } from "@/lib/tools";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import JsonLd from "@/components/seo/JsonLd";
-import ConsentBanner from "@/components/ads/ConsentBanner";
-import AdsterraSocialBar from "@/components/ads/AdsterraSocialBar";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -100,8 +98,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </main>
           <Footer />
         </div>
-        <ConsentBanner />
-        <AdsterraSocialBar />
       </body>
     </html>
   );

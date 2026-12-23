@@ -5,7 +5,7 @@ import LegalLayout from "@/components/layout/LegalLayout";
 
 export const metadata = buildMetadata({
   title: "Disclaimer",
-  description: "Important notes on the accuracy of ToolGlobe Pro results, browser memory limits for large files, advertising and third-party links.",
+  description: "Important notes on the accuracy of ToolGlobe Pro results, browser memory limits for large files and third-party links.",
   path: "/disclaimer",
   keywords: ["disclaimer", "toolglobe pro disclaimer"],
 });
@@ -28,9 +28,9 @@ export default function DisclaimerPage() {
       <p>
         Our file tools are engineered to handle files up to 600MB in the browser by processing them in chunks. Performance still depends on your device, available memory and browser. On older or low-memory devices, very large files may be slow or fail. Keep a copy of your original file; we are not responsible for lost or corrupted data.
       </p>
-      <h2>Advertising and external links</h2>
+      <h2>External links</h2>
       <p>
-        Ads are supplied by third parties and appear because they help fund the free tools. Their appearance is not an endorsement. We are not responsible for the content, products or privacy practices of advertisers or linked websites.
+        The site may link to external websites. A link is not an endorsement, and we are not responsible for the content, products or privacy practices of linked websites. The site currently shows no advertising. If that changes, the Privacy Policy will be updated first.
       </p>
       <h2>No affiliation</h2>
       <p>

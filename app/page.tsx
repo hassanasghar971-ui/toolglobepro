@@ -31,7 +31,7 @@ export const metadata = buildMetadata({
 const HOME_FAQS: FaqItem[] = [
   {
     q: "Are the tools on ToolGlobe Pro really free?",
-    a: "Yes. Every tool is free to use with no account, no trial period and no limit on how often you use it. 'Pro' in the name means professional-quality tools, not a paid plan: there is no premium tier and nothing is locked. The site is supported by a small number of ads, which is what keeps it free.",
+    a: "Yes. Every tool is free to use with no account, no trial period and no limit on how often you use it. Pro in the name means professional-quality tools, not a paid plan: there is no premium tier and nothing is locked. The site currently shows no ads. If that ever changes, it will be to help cover hosting and development time, and the Privacy Policy will be updated first.",
   },
   {
     q: "Are my files or text uploaded to your servers?",

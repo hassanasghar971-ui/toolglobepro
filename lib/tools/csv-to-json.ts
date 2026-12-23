@@ -48,7 +48,7 @@ export const csvToJsonTool: Tool = {
     "Copy and download with no server upload",
   ],
   related: ["json-to-csv-converter", "json-formatter", "text-file-splitter", "text-csv-file-merger"],
-  dateModified: "2026-11-27",
+  dateModified: "2026-12-22",
   article: [
     {
       heading: "A CSV to JSON converter that keeps your data private",
@@ -88,7 +88,7 @@ export const csvToJsonTool: Tool = {
     {
       question: "How large a CSV can I convert?",
       answer:
-        "Up to 600 MB. Large files are streamed in chunks, so memory use stays low while the JSON is built. Very large results are offered as a download, and the screen shows a preview of the first rows.",
+        "Up to 600 MB. Large files are read in chunks instead of being loaded whole, and the JSON is built piece by piece, so memory use stays lower than with a whole-file read. Very large results are offered as a download, and the screen shows a preview of the first rows.",
     },
     {
       question: "Why do my accented letters look wrong?",

@@ -45,10 +45,9 @@ export default function TermsPage() {
       <p>
         To the fullest extent permitted by law, {SITE.owner.name} and {SITE.name} are not liable for any indirect, incidental, special or consequential damages, or for loss of data, profits or goodwill, arising from your use of, or inability to use, the site. Nothing in these Terms limits liability that cannot be limited by law, including your statutory consumer rights.
       </p>
-      <h2>7. Third-party advertising and links</h2>
+      <h2>7. Third-party links</h2>
       <p>
-        The site displays third-party ads and may link to external sites. We don&apos;t endorse or control them and are not responsible for their content or practices. Advertising is governed by our{" "}
-        <Link href="/privacy-policy">Privacy Policy</Link>.
+        The site may link to external sites. We do not endorse or control them and are not responsible for their content or practices. The site currently shows no advertising. If that changes, the Privacy Policy will be updated first.
       </p>
       <h2>8. Changes</h2>
       <p>

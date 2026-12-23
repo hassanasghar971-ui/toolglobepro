@@ -3,7 +3,6 @@ import Logo from "./Logo";
 import Icon from "@/components/ui/Icon";
 import { SITE, whatsappLink } from "@/lib/site";
 import { getActiveCategories, getAllTools } from "@/lib/tools";
-import { PrivacyChoicesButton } from "@/components/ads/ConsentBanner";
 
 export default function Footer() {
   const categories = getActiveCategories();
@@ -103,11 +102,6 @@ export default function Footer() {
                 </Link>
               </li>
             ))}
-            <li>
-              <PrivacyChoicesButton
-                className={`${col} cursor-pointer text-left underline-offset-2 hover:underline`}
-              />
-            </li>
           </ul>
         </nav>
       </div>

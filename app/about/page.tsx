@@ -120,13 +120,13 @@ export default function AboutPage() {
             <strong>Privacy first.</strong> Your content is processed locally. A few tools have to contact an outside service to do their job, such as the IP lookup, the DNS lookup and the password breach check, and reading text aloud may use online voices in some browsers. Where that happens, the tool page says so plainly. Some tools also remember your settings or drafts, but only in your own browser.
           </li>
           <li>
-            <strong>Genuinely free.</strong> No accounts, paywalls or daily limits. The &quot;Pro&quot; in the name is just part of the brand: there is no paid plan and no upgrade. A small amount of advertising from a third-party ad network covers the hosting and development time.
+            <strong>Genuinely free.</strong> No accounts, paywalls or daily limits. The &quot;Pro&quot; in the name is just part of the brand: there is no paid plan and no upgrade. The site currently shows no advertising. If that changes to help cover hosting and development time, the Privacy Policy will be updated first.
           </li>
           <li>
             <strong>Useful explanations.</strong> Each tool comes with practical, human-written guidance, so you know what the output means and when to trust it.
           </li>
           <li>
-            <strong>Respect for your choices.</strong> In the EU, ads load only after you accept. Everywhere else you can opt out at any time with the Your Privacy Choices link in the footer, and we honour the Global Privacy Control signal. Read the{" "}
+            <strong>No hidden extras.</strong> There is nothing to sign up for, and the site currently loads no advertising scripts. If ads are added later, we will update the Privacy Policy first and show a consent choice where the law requires one. Read the{" "}
             <Link href="/privacy-policy">Privacy Policy</Link> for the details.
           </li>
         </ul>

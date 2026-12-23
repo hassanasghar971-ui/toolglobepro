@@ -48,8 +48,8 @@ export const SITE = {
   },
 } as const;
 
-export const LEGAL_UPDATED_ISO = "2026-11-01";
-export const LEGAL_UPDATED_LABEL = "November 1, 2026";
+export const LEGAL_UPDATED_ISO = "2026-12-23";
+export const LEGAL_UPDATED_LABEL = "December 23, 2026";
 
 export function absoluteUrl(path = "/"): string {
   return `${SITE.url}${path.startsWith("/") ? path : `/${path}`}`;

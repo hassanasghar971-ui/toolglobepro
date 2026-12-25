@@ -46,7 +46,7 @@ export default function AboutPage() {
           Modern browsers are far more capable than most people realise. The tools do their work on your own device, and some of the larger ones use Web Workers to keep heavy jobs off the main thread, so a big file is less likely to freeze your tab. Because the work runs on your device, there is no upload queue and no waiting on a remote server.
         </p>
         <p>
-          File tools state their own size limit on the page. Some of them accept files up to 600 MB each: the image compressor, the text file splitter, CSV to JSON and the file encryptor. The file merger counts 600 MB across all of its files together, and the file encryptor also stops at 1 GB in total per run. Other tools are set lower, because photo work needs far more memory than text does. These numbers are caps, not promises: a phone with little free memory may manage less than a laptop, and the tools say so when a file is over their limit.
+          File tools state their own size limit on the page. Some of them accept files up to 600 MB each: the image compressor, the text file splitter, CSV to JSON and the file encryptor. The file merger counts 600 MB across all of its files together, and the file encryptor also stops at 1 GB in total per run. The ZIP tool creates archives up to 1 GB in total and opens ZIP files up to 4 GB. Most other tools are set lower, because photo work needs far more memory than text does. These numbers are caps, not promises: a phone with little free memory may manage less than a laptop, and the tools say so when a file is over their limit.
         </p>
         <h2>What you will find here</h2>
         <p>

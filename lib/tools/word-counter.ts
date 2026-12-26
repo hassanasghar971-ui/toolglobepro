@@ -40,7 +40,7 @@ export const wordCounterTool = {
     "Runs in your browser, nothing is uploaded",
     "Free forever, no sign-up",
   ],
-  dateModified: "2026-11-27",
+  dateModified: "2026-12-26",
   article: [
     {
       heading: "Why accurate word counting matters",
@@ -61,6 +61,13 @@ export const wordCounterTool = {
       paragraphs: [
         "Many briefs state a length, and a counter keeps you honest. Short blog posts and news items often sit between 500 and 800 words, in-depth guides run to 1,500 words or more, and school essays follow the number in the assignment. A meta description, by contrast, is measured in characters, because search results cut it off at roughly 155 to 160 of them.",
         "Characters with spaces is usually the figure that platforms and forms use for their limits, while characters without spaces turns up in translation work and some exam rules. When in doubt, check which one the rule means. Paste your text once and read both numbers instead of counting twice.",
+      ],
+    },
+    {
+      heading: "Counting tips for essays and social posts",
+      paragraphs: [
+        "The counter counts whatever is in the box, so paste only the part your rules include. Some essay instructions leave out the title, the reference list or quotations, and a counter cannot know which rule applies to you.",
+        "Social platforms set their own limits and change them from time to time, so confirm the current number on the platform itself. A platform may count emoji or links differently from a plain character count, so leave a small margin below the limit.",
       ],
     },
   ],
@@ -87,6 +94,21 @@ export const wordCounterTool = {
       question: "How do I check keyword density without stuffing?",
       answer:
         "Use the keyword density analysis to see which words you repeat most. If one term appears far more often than natural writing would, swap some for synonyms or rephrase the sentence. There is no fixed percentage that guarantees better results.",
+    },
+    {
+      question: "Why do two word counters show slightly different totals?",
+      answer:
+        "Tools differ in how they treat hyphenated words, numbers and symbols that stand alone, and a word processor may also count footnotes or text boxes. A gap of a few words is normal. For an official limit, check how the organization that sets it counts words.",
+    },
+    {
+      question: "How long does it take to read 1,000 words?",
+      answer:
+        "At the 225 words per minute used here, 1,000 words takes about four and a half minutes. Careful reading of technical text is slower, so treat the figure as a guide, not a promise.",
+    },
+    {
+      question: "Can I use the speaking time for a presentation?",
+      answer:
+        "Yes, as a rough guide. Paste your script, note the speaking time, then read it aloud once with a timer and adjust. Pauses, slides and questions add time that no counter can predict.",
     },
   ],
 };

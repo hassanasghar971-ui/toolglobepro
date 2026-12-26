@@ -198,6 +198,9 @@ const MAX_FILE_MB_BY_SLUG: Record<string, number> = {
   "url-encoder-decoder": 600,
   "markdown-previewer": 600,
   "json-formatter": 600,
+  "image-to-pdf-converter": 40,
+  "csv-excel-converter": 4,
+  "subtitle-converter": 2,
 };
 
 const DEFAULT_HOW_TO: string[] = [

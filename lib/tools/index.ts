@@ -1,4 +1,4 @@
-import type {
+Import type {
   Category,
   CategorySlug,
   ContentSection,
@@ -197,6 +197,7 @@ const MAX_FILE_MB_BY_SLUG: Record<string, number> = {
   "csv-to-json": 600,
   "url-encoder-decoder": 600,
   "markdown-previewer": 600,
+  "json-formatter": 600,
 };
 
 const DEFAULT_HOW_TO: string[] = [

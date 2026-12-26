@@ -69,15 +69,15 @@ export default function ToolPageShell({
         <p className="text-lg!">{tool.intro}</p>
         <h2>How to use {tool.name}</h2>
         <ol>
-          {tool.howTo.map((step) => (
-            <li key={step}>{step}</li>
+          {tool.howTo.map((step, i) => (
+            <li key={`${i}-${step}`}>{step}</li>
           ))}
         </ol>
-        {tool.sections.map((s) => (
-          <section key={s.heading}>
+        {tool.sections.map((s, i) => (
+          <section key={`${i}-${s.heading}`}>
             <h2>{s.heading}</h2>
-            {s.paragraphs.map((p) => (
-              <p key={p}>{p}</p>
+            {s.paragraphs.map((p, k) => (
+              <p key={`${k}-${p}`}>{p}</p>
             ))}
           </section>
         ))}
@@ -115,7 +115,7 @@ export default function ToolPageShell({
 
       <AdSlot slot="footer" className="mt-12" />
 
-      <p className="mt-10 text-xs text-slate-400">
+      <p className="mt-10 text-xs text-slate-500 dark:text-slate-400">
         Last updated: <time dateTime={tool.dateModified}>{tool.dateModified}</time>
       </p>
     </div>

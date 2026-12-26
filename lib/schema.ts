@@ -1,11 +1,8 @@
-import { SITE, absoluteUrl, whatsappLink } from "./site";
+import { SITE, absoluteUrl } from "./site";
 import type { Category, CategorySlug, FaqItem, ToolDefinition } from "./types";
-
 type Json = Record<string, unknown>;
-
 const CTX = "https://schema.org";
 const ORG_ID = `${SITE.url}/#organization`;
-
 export function organizationSchema(): Json {
   return {
     "@context": CTX,
@@ -14,20 +11,17 @@ export function organizationSchema(): Json {
     name: SITE.name,
     url: SITE.url,
     logo: { "@type": "ImageObject", url: absoluteUrl("/icon"), width: 512, height: 512 },
-    email: SITE.owner.email,
     founder: { "@type": "Person", name: SITE.owner.name },
     contactPoint: [
       {
         "@type": "ContactPoint",
         contactType: "customer support",
-        email: SITE.owner.email,
+        url: absoluteUrl("/contact"),
         availableLanguage: ["English"],
       },
     ],
-    sameAs: SITE.owner.whatsapp.map((w) => whatsappLink(w.number)),
   };
 }
-
 export function websiteSchema(): Json {
   return {
     "@context": CTX,
@@ -40,7 +34,6 @@ export function websiteSchema(): Json {
     publisher: { "@id": ORG_ID },
   };
 }
-
 export function breadcrumbSchema(items: { name: string; href: string }[]): Json {
   return {
     "@context": CTX,
@@ -53,7 +46,6 @@ export function breadcrumbSchema(items: { name: string; href: string }[]): Json 
     })),
   };
 }
-
 export function faqSchema(faqs: FaqItem[]): Json {
   return {
     "@context": CTX,
@@ -65,13 +57,11 @@ export function faqSchema(faqs: FaqItem[]): Json {
     })),
   };
 }
-
 /*
   Only categories that differ from the default are listed here.
   Any category not listed, including future ones, uses the default.
 */
 const DEFAULT_APP_CATEGORY = "UtilitiesApplication";
-
 const APP_CATEGORY_OVERRIDES: Partial<Record<CategorySlug, string>> = {
   "developer-tools": "DeveloperApplication",
   "data-tools": "DeveloperApplication",
@@ -83,7 +73,6 @@ const APP_CATEGORY_OVERRIDES: Partial<Record<CategorySlug, string>> = {
   "image-tools": "MultimediaApplication",
   "design-color-tools": "DesignApplication",
 };
-
 export function toolSchema(tool: ToolDefinition): Json {
   const url = absoluteUrl(`/tools/${tool.slug}`);
   return {
@@ -106,7 +95,6 @@ export function toolSchema(tool: ToolDefinition): Json {
     publisher: { "@id": ORG_ID },
   };
 }
-
 export function itemListSchema(name: string, items: { name: string; path: string }[]): Json {
   return {
     "@context": CTX,
@@ -120,7 +108,6 @@ export function itemListSchema(name: string, items: { name: string; path: string
     })),
   };
 }
-
 export function collectionPageSchema(category: Category, items: { name: string; path: string }[]): Json {
   const url = absoluteUrl(`/category/${category.slug}`);
   return {
@@ -134,7 +121,6 @@ export function collectionPageSchema(category: Category, items: { name: string; 
     mainEntity: itemListSchema(category.name, items),
   };
 }
-
 export function webPageSchema(opts: {
   name: string;
   description: string;

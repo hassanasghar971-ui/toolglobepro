@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Logo from "./Logo";
-import Icon from "@/components/ui/Icon";
-import { SITE, whatsappLink } from "@/lib/site";
+import { SITE } from "@/lib/site";
 import { getActiveCategories, getAllTools } from "@/lib/tools";
 
 export default function Footer() {
@@ -30,28 +29,6 @@ export default function Footer() {
             Free, private online tools that run in your browser. No sign-up and no uploads. Each
             tool page lists its own file limit.
           </p>
-          <ul className="mt-5 space-y-2 text-sm">
-            <li>
-              <a
-                href={`mailto:${SITE.owner.email}`}
-                className="inline-flex items-center gap-2 text-slate-600 hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300"
-              >
-                <Icon name="mail" size={16} /> {SITE.owner.email}
-              </a>
-            </li>
-            {SITE.owner.whatsapp.map((w) => (
-              <li key={w.number}>
-                <a
-                  href={whatsappLink(w.number)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-slate-600 hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300"
-                >
-                  <Icon name="message" size={16} /> {w.label}: {w.display}
-                </a>
-              </li>
-            ))}
-          </ul>
         </div>
 
         <nav aria-label="Categories">

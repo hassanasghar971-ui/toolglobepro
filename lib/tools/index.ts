@@ -1,4 +1,4 @@
-Import type {
+import type {
   Category,
   CategorySlug,
   ContentSection,

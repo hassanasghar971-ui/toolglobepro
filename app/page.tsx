@@ -39,7 +39,7 @@ const HOME_FAQS: FaqItem[] = [
   },
   {
     q: "How big can the files be?",
-    a: "It depends on the tool, and the file tools list their own limit on the page. A few go up to 600MB: the image compressor, the text file splitter, CSV to JSON and the file encryptor each take files up to 600MB, while the file merger counts 600MB across all of its files together. Photo tools such as the resizer, cropper and watermark maker take up to 50MB per photo, because each photo is fully decoded in memory. CSV cleaning takes up to 25MB, JSON to CSV up to 50MB, and pasted-text tools have smaller limits. These are caps, not promises: everything runs in your device's memory, so a phone reaches its limit sooner than a laptop.",
+    a: "It depends on the tool, and the file tools list their own limit on the page. A few go up to 600MB: the image compressor, the text file splitter, CSV to JSON and the file encryptor each take files up to 600MB, while the file merger counts 600MB across all of its files together. The ZIP tool creates archives up to 1GB in total. Photo tools such as the resizer, cropper and watermark maker take up to 50MB per photo, because each photo is fully decoded in memory. CSV cleaning takes up to 25MB, JSON to CSV up to 50MB, and pasted-text tools have smaller limits. These are caps, not promises: everything runs in your device's memory, so a phone reaches its limit sooner than a laptop.",
   },
   {
     q: "Do I need to install anything?",
@@ -82,7 +82,8 @@ export default function HomePage() {
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-400">
             Word counters, JSON formatters, image tools, ZIP and GIF makers and more. Everything
             runs on your own device, so it is fast and private. Selected file tools take large
-            files, up to 600MB, and each tool page lists its own limit.
+            files, up to 600MB, the ZIP tool builds archives up to 1GB, and each tool page lists
+            its own limit.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <a href="#tools" className="btn-primary px-6 py-3 text-base">
@@ -96,7 +97,10 @@ export default function HomePage() {
             {[
               { icon: "shield", text: "No sign-up, no tracking of your content" },
               { icon: "zap", text: "Instant results, zero waiting on servers" },
-              { icon: "upload", text: "Large files on selected tools, up to 600MB" },
+              {
+                icon: "upload",
+                text: "Large files on selected tools, up to 600MB (ZIP archives up to 1GB)",
+              },
             ].map((b) => (
               <li key={b.text} className="flex items-center justify-center gap-2">
                 <Icon

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { SITE, LEGAL_UPDATED_ISO, whatsappLink } from "@/lib/site";
 import { webPageSchema } from "@/lib/schema";
@@ -5,14 +6,12 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import JsonLd from "@/components/seo/JsonLd";
 import Icon from "@/components/ui/Icon";
 import ContactForm from "@/components/contact/ContactForm";
-
 export const metadata = buildMetadata({
   title: "Contact ToolGlobe Pro",
   description: "Get in touch with Hassan Asghar, the developer of ToolGlobe Pro, by email or WhatsApp. Report a bug, request a tool or ask about partnerships.",
   path: "/contact",
   keywords: ["contact toolglobe pro", "report a bug", "request a tool"],
 });
-
 export default function ContactPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-14">
@@ -85,6 +84,26 @@ export default function ContactPage() {
           </div>
         </div>
       </div>
+      <section className="article mt-12 max-w-3xl">
+        <h2>What to include when you report a problem</h2>
+        <p>A clear report lets the developer reproduce the problem quickly. Where you can, mention:</p>
+        <ul>
+          <li>The tool name, or the address of the page you were on.</li>
+          <li>What you did, step by step, and what you expected to happen.</li>
+          <li>What happened instead, including any red error message word for word.</li>
+          <li>
+            Your browser and device, for example Chrome on Android or Safari on iPhone. The{" "}
+            <Link href="/tools/browser-info">Browser Info tool</Link> can copy these details for you.
+          </li>
+          <li>The type and rough size of any file involved. Please do not send private files, because a description is enough.</li>
+        </ul>
+        <h2>Asking for a new tool</h2>
+        <p>
+          Describe the job you are trying to get done, and say which existing tool comes closest. A request that
+          explains a real task is much easier to judge than a tool name alone. Requests help decide what is built
+          next, but no request can be promised or given a date.
+        </p>
+      </section>
     </div>
   );
 }

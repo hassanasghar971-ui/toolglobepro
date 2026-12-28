@@ -1,0 +1,45 @@
+name: Site QA
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Site to test"
+        default: "https://toolglobepro.com"
+      max_tool_pages:
+        description: "Max tool pages to click-test (0 means all)"
+        default: "0"
+      block_third_party:
+        description: "Block ad and other third-party requests (true or false)"
+        default: "true"
+  push:
+    paths:
+      - "qa/**"
+      - ".github/workflows/qa.yml"
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install packages
+        working-directory: qa
+        run: npm install
+      - name: Install browser
+        working-directory: qa
+        run: npx playwright install --with-deps chromium
+      - name: Run QA
+        working-directory: qa
+        env:
+          BASE_URL: ${{ github.event.inputs.base_url }}
+          MAX_TOOLS: ${{ github.event.inputs.max_tool_pages }}
+          BLOCK_THIRD_PARTY: ${{ github.event.inputs.block_third_party }}
+        run: node run.mjs
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-report
+          path: qa/out

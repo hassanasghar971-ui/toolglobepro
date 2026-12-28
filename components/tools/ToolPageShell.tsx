@@ -8,7 +8,8 @@ import AdSlot from "@/components/ads/AdSlot";
 import ToolCard from "./ToolCard";
 import { getCategory } from "@/lib/categories";
 import { toolSchema } from "@/lib/schema";
-import { getRelatedTools, toSummary } from "@/lib/tools";
+import { toSummary } from "@/lib/tools";
+import { getPageRelatedTools } from "@/lib/related-links";
 import type { ToolDefinition } from "@/lib/types";
 
 export default function ToolPageShell({
@@ -19,7 +20,7 @@ export default function ToolPageShell({
   children: ReactNode;
 }) {
   const category = getCategory(tool.category);
-  const related = getRelatedTools(tool, 3).map(toSummary);
+  const related = getPageRelatedTools(tool).map(toSummary);
 
   const crumbs = [
     { name: "Home", href: "/" },

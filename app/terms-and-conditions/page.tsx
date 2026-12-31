@@ -47,7 +47,7 @@ export default function TermsPage() {
       </p>
       <h2>7. Third-party links</h2>
       <p>
-        The site may link to external sites. We do not endorse or control them and are not responsible for their content or practices. The site currently shows no advertising. If that changes, the Privacy Policy will be updated first.
+        The site may link to external sites. We do not endorse or control them and are not responsible for their content or practices. The site may show advertising, as described in the Privacy Policy.
       </p>
       <h2>8. Changes</h2>
       <p>

@@ -32,7 +32,7 @@ export const CATEGORIES: Category[] = [
     tagline: "Create and test strong passwords, compute hashes and lock files with encryption built into your browser.",
     description: "Free online security tools: password generator and strength checker, SHA-256 and MD5 hashes, and an AES-256 file encryptor. No sign-up, no passwords sent.",
     body: [
-      "Security Tools helps with four everyday jobs. Generate a long random password, check how strong a password you already use really is, compute a hash to confirm that a file or a piece of text has not changed, and encrypt a file or a block of text with a password before you share or store it.",
+      "Security Tools covers everyday protection jobs, including generating login codes and reading email headers.",
       "Passwords and hashes are produced with your browser's built-in cryptography, and the encryptor uses AES-256-GCM with a key derived from your password. This happens on your device, so your passwords and files are never sent to us. The one network step is the strength checker's optional breach check, which sends only a short hash prefix and never the password itself; the page explains how it works. The file encryptor has no recovery option: if you forget the password, nobody can open the data, including us.",
       "Be realistic about what a web tool can promise. The encryptor has not been independently audited, and the files it creates open only inside the same tool. A strength score is an estimate, not proof that a password is safe, so use a unique password for each important account and keep a note of it somewhere safe. MD5 is included for checksums and older systems, not for protecting anything.",
     ],
@@ -45,8 +45,8 @@ export const CATEGORIES: Category[] = [
     tagline: "Look up IPs and DNS records, plan IPv4 subnets and estimate download times.",
     description: "Free online network tools: IP lookup, DNS lookup, IPv4 subnet calculator and download time calculator. No sign-up. The two lookups need internet.",
     body: [
-      "Network Tools has four practical helpers. The IP lookup shows your public IP address and the details that can be looked up for it, the DNS lookup reads the records published for a domain, the subnet calculator turns an IPv4 address and prefix into a network address, broadcast address, host range and mask, and the download time calculator estimates how long a file takes at a given connection speed.",
-      "They differ in one important way. The subnet and download time calculators are plain arithmetic and run entirely in your browser. The IP lookup and the DNS lookup have to ask a service outside your device, so they need an internet connection, and the domain name you type into the DNS lookup is sent to the public DNS provider that answers it. The page says which providers are used.",
+      "Network Tools helps you look up IP addresses and DNS records, convert IP address formats, plan subnets, and estimate download times and the internet speed your home needs.",
+      "They differ in one important way. The subnet and download time calculators are plain arithmetic and run entirely in your browser, and the new IP format converter and speed calculator also run in your browser. The IP lookup and the DNS lookup have to ask a service outside your device, so they need an internet connection, and the domain name you type into the DNS lookup is sent to the public DNS provider that answers it. The page says which providers are used.",
       "Typical uses are checking which address a website sees when you connect, confirming that a record change has taken effect, planning how to split a network into smaller subnets, or working out whether a large file will finish downloading before a deadline. The download figure is a theoretical estimate, and real transfers are usually slower. The subnet calculator covers IPv4 only, so IPv6 ranges need another method.",
     ],
     icon: "globe",
@@ -85,7 +85,7 @@ export const CATEGORIES: Category[] = [
     description: "Free online file tools: text file splitter, text and CSV file merger, and a ZIP creator and extractor. No sign-up, and files stay on your device.",
     body: [
       "File Tools handles jobs that usually need desktop software. Split a very large text file into smaller parts, join several text or CSV files into one, or bundle files into a ZIP and open one that someone has sent you.",
-      "Files are read by your browser and never uploaded, so a log file, an export or a folder of documents stays on your device. Each page lists its own limit instead of one promise for the whole group. Those limits are caps, not guarantees, because a very large file still depends on how much memory your phone or computer has free.",
+      "Files are read by your browser and never uploaded, so a log file, an export or a folder of documents stays on your device. Each page lists its own limit instead of one promise for the whole group. Newer file utilities in this group also run locally so you can handle routine batch tasks without external uploads. Those limits are caps, not guarantees, because a very large file still depends on how much memory your phone or computer has free.",
       "Know the boundaries. The merger works with plain UTF-8 text and CSV, and the ZIP tool deals with standard ZIP files only, so password-protected archives, RAR and 7z are outside what it does. If a job fails halfway, try a smaller batch or close other tabs and run it again.",
     ],
     icon: "upload",
@@ -98,7 +98,7 @@ export const CATEGORIES: Category[] = [
     description: "Free online converters: image format converter, SVG to PNG, video to GIF and images to GIF. No sign-up, no watermark, and files stay in your browser.",
     body: [
       "Converters changes a file from the format you have into the one you need. Switch an image between PNG, JPG and WebP, turn an SVG into a PNG at a size you choose, make a short animated GIF from a video clip, or build one from a set of photos.",
-      "Conversion happens on your device, so photos and clips are not uploaded, and nothing is stamped on the result. Browsers do not all support the same formats, which is why a few limits exist. Not every video codec can be opened by every browser, and some older browsers cannot save WebP. If a file will not load, the page tells you.",
+      "Conversion happens on your device, so photos and clips are not uploaded, and nothing is stamped on the result. Newer format helpers in this category also process conversions in the browser to keep workflows quick. Browsers do not all support the same formats, which is why a few limits exist. Not every video codec can be opened by every browser, and some older browsers cannot save WebP. If a file will not load, the page tells you.",
       "GIFs are large for what they show, so keep them short and small if you plan to share them. For plain image shrinking rather than a format change, the Image Tools group has a compressor and a resizer. To remove location data from a photo before sharing it, use the metadata remover in Privacy Tools.",
     ],
     icon: "refresh",
@@ -163,7 +163,7 @@ export const CATEGORIES: Category[] = [
     description: "Free online generators: QR code generator, Lorem Ipsum generator, random name picker and random number generator. No sign-up; made in your browser.",
     body: [
       "Generators creates things on demand. Turn a link, Wi-Fi details or plain text into a QR code you can download, produce placeholder paragraphs for a layout, pick a winner from a list of names with a spinning wheel, or draw random numbers from a range you set.",
-      "QR codes are made on your device, so the link or Wi-Fi password you encode is not logged by a third-party generator. The codes are static: they have no expiry and no scan counter behind them. The random picker and the number generator draw from what you type in, and nothing is sent anywhere.",
+      "QR codes are made on your device, so the link or Wi-Fi password you encode is not logged by a third-party generator. The codes are static: they have no expiry and no scan counter behind them. Newer generators added to this group also run locally without sending inputs to a server. The random picker and the number generator draw from what you type in, and nothing is sent anywhere.",
       "For classroom draws, giveaways and team turns, everything stays in the tab. They suit everyday draws, not gambling or anything where security matters. Before printing a QR code, scan it with two different phones and check the destination, because a mistyped character makes a code that looks fine and goes nowhere. For passwords and other random secrets, use the generator in Security Tools.",
     ],
     icon: "zap",
@@ -176,7 +176,7 @@ export const CATEGORIES: Category[] = [
     description: "Free online time and date tools: Unix timestamp converter, age calculator, time zone converter and date calculator. No sign-up, runs in your browser.",
     body: [
       "Time and Date Tools answers the questions that cause the most mix-ups. What moment does this epoch number in a log mean, how old is someone on a given day, how many days lie between two dates or what date falls after adding some days, and what time will it be for a colleague in another city when it is nine o'clock for you.",
-      "The timestamp converter shows a value in your own timezone and in UTC. The age calculator gives an exact result, the date calculator handles the gap between dates and adding or subtracting time, and the time zone converter can suggest an overlapping time for several cities and save a meeting as a calendar file. Daylight saving rules come from your browser's own time zone data.",
+      "The timestamp converter shows a value in your own timezone and in UTC. The age calculator gives an exact result, the date calculator handles the gap between dates and adding or subtracting time, and newer time helpers also calculate schedules in the browser. The time zone converter can suggest an overlapping time for several cities and save a meeting as a calendar file. Daylight saving rules come from your browser's own time zone data.",
       "Two limits are worth knowing. The age calculator counts days in UTC, and a 29 February birthday is counted on 28 February in years that are not leap years. The time zone converter covers about 70 major cities rather than every place on the map. All of it runs in your browser with nothing to sign up for. For cron schedules, see Developer Tools.",
     ],
     icon: "clock",
@@ -202,7 +202,7 @@ export const CATEGORIES: Category[] = [
     description: "Free online unit converters: everyday units, cooking measures, fuel economy and an aspect ratio calculator. No sign-up, and it all runs in your browser.",
     body: [
       "Unit Converters is for moments when the numbers are in the wrong system. The unit converter handles everyday measurements, the cooking converter deals with kitchen cases such as cups, spoons and ounces, the fuel economy converter moves between units such as mpg and km/l, and the aspect ratio calculator finds the matching width or height when you resize something and want to keep its proportions.",
-      "Pick a value, choose the units on each side and read the answer straight away. Because it runs in your browser, it works quickly on a phone while you are cooking, comparing cars or checking a spec. There is no sign-up, and nothing you enter is stored on a server.",
+      "Pick a value, choose the units on each side and read the answer straight away. Because it runs in your browser, it works quickly on a phone while you are cooking, comparing cars or checking a spec. Newer unit helpers also compute conversions locally without network calls. There is no sign-up, and nothing you enter is stored on a server.",
       "A cup of flour and a cup of sugar do not weigh the same, so converting cooking volume to weight is an approximation that depends on the ingredient. For recipes where accuracy matters, such as baking, use a kitchen scale when you can. For percentages and loan figures, see Math Calculators, and for resizing the image itself, see Image Tools.",
     ],
     icon: "arrow-right",
@@ -215,7 +215,7 @@ export const CATEGORIES: Category[] = [
     description: "Free online web utilities: browser info, typing speed test, screen and webcam recorder and a webcam and microphone test. No sign-up, no watermark.",
     body: [
       "Web Utility Tools gathers practical helpers for the browser itself. See what your browser reports about your screen, language and features, measure your typing speed and accuracy, check that your camera and microphone work before a call, and record your screen, webcam or microphone into a video you can save.",
-      "The recorder and the test page ask permission before they use a camera or microphone, and anything you record is saved on your device rather than uploaded. Screen capture works on computers but not in most phone browsers, where the camera and microphone options still work. Recordings are lost if you refresh the page, so download them before you leave.",
+      "The recorder and the test page ask permission before they use a camera or microphone, and anything you record is saved on your device rather than uploaded. Newer browser checks in this group also stay client-side for quick diagnostics. Screen capture works on computers but not in most phone browsers, where the camera and microphone options still work. Recordings are lost if you refresh the page, so download them before you leave.",
       "The browser info page is handy when you report a bug or when support asks which browser and version you use, and you can copy or download the summary. If the webcam test shows nothing, check the permission setting for the site and whether another app is using the camera. The typing test keeps your scores on this device only, so clearing your browser data removes them.",
     ],
     icon: "globe",
@@ -227,7 +227,7 @@ export const CATEGORIES: Category[] = [
     tagline: "A Pomodoro timer, teleprompter, notepad and work hours calculator for focused work.",
     description: "Free online productivity tools: Pomodoro timer, teleprompter, notepad and a work hours calculator. No sign-up, and your notes stay in your browser.",
     body: [
-      "Productivity Tools has four focused helpers. The Pomodoro timer splits work into timed focus sessions and short breaks, the online teleprompter scrolls your script on screen at a speed you choose, the online notepad gives you a quick place to write, and the work hours calculator adds up the time you worked from start and finish times and breaks.",
+      "Productivity Tools includes a Pomodoro timer for focus sessions, a teleprompter, a notepad, a work hours calculator, an invoice generator and a freelance rate calculator.",
       "All of them run in the tab you have open. There is nothing to install and no account, and what you type stays on your device. Because there is no server behind the notepad, your notes live in this browser on this device, so they do not sync to other devices and clearing your browser data removes them. Copy anything important somewhere safe. Fullscreen and keep-awake support varies by browser and is more limited on iPhone Safari, so test the teleprompter before a live recording.",
       "A common starting point is 25 minutes of focus followed by a 5 minute break, then you see how it fits the way you actually work. For a talk, check the length of your script with the word counter in Text Tools, and use the screen and webcam recorder in Web Utility Tools to record a practice take. For a pay claim, check your totals against your employer's own rules.",
     ],

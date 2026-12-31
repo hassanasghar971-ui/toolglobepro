@@ -8,6 +8,7 @@ export const ipLookup = {
     "Free online IP lookup, no sign-up needed. See your public IP address, city, region, country and ISP in one click, then copy it instantly.",
   category: "network-tools",
   icon: "globe",
+  needsInternet: true,
   keywords: [
     "what is my ip",
     "what is my ip address",

@@ -11,11 +11,23 @@ import ToolExplorer from "@/components/home/ToolExplorer";
 import CategoryGrid from "@/components/home/CategoryGrid";
 import AdSlot from "@/components/ads/AdSlot";
 
+// Set to true only when ads are approved and the Privacy Policy has been updated.
+const ADS_ACTIVE: boolean = false;
+
+const POPULAR_TOOLS = [
+  { slug: "word-counter", label: "Word Counter" },
+  { slug: "json-formatter", label: "JSON Formatter" },
+  { slug: "image-compressor", label: "Image Compressor" },
+  { slug: "qr-code-generator", label: "QR Code Generator" },
+  { slug: "password-generator", label: "Password Generator" },
+  { slug: "ip-lookup", label: "My IP Address" },
+];
+
 export const metadata = buildMetadata({
   title: `${SITE.name} – Free Online Tools That Run in Your Browser`,
   absoluteTitle: true,
   description:
-    "Free online tools that run in your browser: word counter, JSON formatter, image tools, QR codes and more. No sign-up, nothing uploaded.",
+    "Free online tools: word counter, JSON formatter, image tools, QR codes and more. No sign-up. File and text tools run on your device.",
   path: "/",
   keywords: [
     "free online tools",
@@ -35,11 +47,11 @@ const HOME_FAQS: FaqItem[] = [
   },
   {
     q: "Are my files or text uploaded to your servers?",
-    a: "No. The tools process your text and files directly inside your browser using your own device's memory and processor. Nothing you type or drop in is sent to us. The only exception is a tool that needs the internet by nature, like an IP lookup, and that is clearly stated on its page.",
+    a: "No. File and text tools process your content inside your browser using your own device's memory and processor. A few network tools, such as IP lookup, send the details they need to outside services, and that is stated on their pages.",
   },
   {
     q: "How big can the files be?",
-    a: "It depends on the tool, and the file tools list their own limit on the page. A few go up to 600MB: the image compressor, the text file splitter, CSV to JSON and the file encryptor each take files up to 600MB, while the file merger counts 600MB across all of its files together. The ZIP tool creates archives up to 1GB in total. Photo tools such as the resizer, cropper and watermark maker take up to 50MB per photo, because each photo is fully decoded in memory. CSV cleaning takes up to 25MB, JSON to CSV up to 50MB, and pasted-text tools have smaller limits. These are caps, not promises: everything runs in your device's memory, so a phone reaches its limit sooner than a laptop.",
+    a: "It depends on the tool, and the file tools list their own limit on the page. A few go up to 600MB: the image compressor, the text file splitter, CSV to JSON and the file encryptor each take files up to 600MB, while the file merger counts 600MB across all of its files together. The ZIP tool creates archives up to 1GB in total. Photo tools such as the resizer, cropper and watermark maker take up to 50MB per photo, because each photo is fully decoded in memory. CSV cleaning takes up to 25MB, JSON to CSV up to 50MB, and pasted-text tools have smaller limits. These are caps, not promises: file tools run in your device's memory, so a phone reaches its limit sooner than a laptop.",
   },
   {
     q: "Do I need to install anything?",
@@ -55,6 +67,9 @@ export default function HomePage() {
   const tools = getAllTools();
   const summaries = tools.map(toSummary);
   const categories = getActiveCategories();
+  // Only link to tools that exist.
+  const popular = POPULAR_TOOLS.filter((p) => tools.some((t) => t.slug === p.slug));
+
   return (
     <>
       <JsonLd
@@ -69,23 +84,32 @@ export default function HomePage() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-brand-50 via-white to-white dark:from-brand-950/40 dark:via-slate-950 dark:to-slate-950"
         />
-        <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:px-6 sm:py-24">
+        <div className="mx-auto max-w-6xl px-4 py-8 text-center sm:px-6 sm:py-24">
           <p className="chip mx-auto">
             <Icon name="lock" size={14} /> Private by design · Runs in your browser
           </p>
-          <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl dark:text-white">
+          <h1 className="mx-auto mt-4 max-w-3xl text-3xl font-extrabold tracking-tight text-slate-900 sm:mt-6 sm:text-5xl dark:text-white">
             Free online tools that{" "}
             <span className="bg-linear-to-r from-brand-600 to-cyan-500 bg-clip-text text-transparent">
               never upload your files
             </span>
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-400">
-            Word counters, JSON formatters, image tools, ZIP and GIF makers and more. Everything
-            runs on your own device, so it is fast and private. Selected file tools take large
-            files, up to 600MB, the ZIP tool builds archives up to 1GB, and each tool page lists
-            its own limit.
+          <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-slate-600 sm:mt-5 sm:text-lg sm:leading-8 dark:text-slate-400">
+            Word counters, JSON formatters, image tools and more. File and text tools run on your
+            device; a few network tools, such as IP lookup, use outside services.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <nav aria-label="Popular tools" className="mx-auto mt-5 max-w-2xl">
+            <ul className="flex flex-wrap justify-center gap-2">
+              {popular.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/tools/${p.slug}`} className="chip py-2 hover:text-brand-700">
+                    {p.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-8">
             <a href="#tools" className="btn-primary px-6 py-3 text-base">
               Browse all tools <Icon name="arrow-right" size={18} />
             </a>
@@ -93,10 +117,10 @@ export default function HomePage() {
               How it works
             </Link>
           </div>
-          <ul className="mx-auto mt-10 grid max-w-3xl gap-3 text-sm text-slate-600 sm:grid-cols-3 dark:text-slate-400">
+          <ul className="mx-auto mt-8 grid max-w-3xl gap-3 text-sm text-slate-600 sm:mt-10 sm:grid-cols-3 dark:text-slate-400">
             {[
               { icon: "shield", text: "No sign-up, no tracking of your content" },
-              { icon: "zap", text: "Instant results, zero waiting on servers" },
+              { icon: "zap", text: "No upload wait for file and text tools" },
               {
                 icon: "upload",
                 text: "Large files on selected tools, up to 600MB (ZIP archives up to 1GB)",
@@ -129,9 +153,11 @@ export default function HomePage() {
           />
         </div>
       </section>
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <AdSlot slot="inline" />
-      </div>
+      {ADS_ACTIVE && (
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <AdSlot slot="inline" />
+        </div>
+      )}
       {/* Categories */}
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
@@ -146,15 +172,15 @@ export default function HomePage() {
         <div className="article mx-auto max-w-3xl px-4 sm:px-6">
           <h2 className="mt-0!">Online tools without the usual trade-offs</h2>
           <p>
-            Most free online utilities ask you to upload your document to a server you know nothing
+            Many free online utilities ask you to upload your document to a server you know nothing
             about, wait for it to come back, and hope nobody keeps a copy. That is a poor deal when
             you are working with a client contract, a private dataset or an unreleased draft.
           </p>
           <p>
-            ToolGlobe Pro takes the opposite approach. The heavy lifting happens inside your browser
-            tab, and several of the larger tools use background workers so that a big file does not
-            freeze the page. Your content stays on your device from start to finish. A few tools,
-            such as the IP lookup, need the internet by nature, and they say so on their page.
+            ToolGlobe Pro takes a different approach. File and text tools do their work inside your
+            browser tab, and several of the larger tools use background workers so that a big file
+            does not freeze the page. A few network tools, such as IP lookup, use outside services,
+            and they say so on their pages.
           </p>
           <p>
             The collection is built for the jobs people actually search for every day: checking an

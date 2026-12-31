@@ -20,7 +20,7 @@ export const ipLookup = {
   ],
   schemaType: "WebApplication",
   datePublished: "2025-11-01",
-  dateModified: "2026-11-27",
+  dateModified: "2026-12-31",
   related: ["ip-subnet-calculator", "browser-info", "password-generator"],
   features: [
     "Detects public IPv4 and IPv6 addresses",
@@ -29,7 +29,7 @@ export const ipLookup = {
     "One-click copy for IP and details",
   ],
   intro:
-    "Free forever and no sign-up: open the page and your public IP address appears straight away, together with the city, region, country and internet provider your connection points to. Use it to confirm that a VPN is working, to copy your IP for a firewall allow-list or a support ticket, or to see what any website can already see about your connection. Your browser asks a public IP lookup service for the details, and ToolGlobe does not store them.",
+    "Free forever and no sign-up: open the page and your public IP address appears straight away, together with the city, region, country and internet provider your connection points to. Use it to confirm that a VPN is working, to copy your IP for a firewall allow-list or a support ticket, or to see what any website can already see about your connection. Your browser asks a third-party IP lookup service for the details, and ToolGlobe does not save the result.",
   howTo: [
     "Open this page. Your public IP details load automatically, so there is no button to press.",
     "Read your IPv4 or IPv6 address, country, region, city and ISP name.",
@@ -40,14 +40,14 @@ export const ipLookup = {
     {
       heading: "What does your IP address reveal?",
       paragraphs: [
-        "An IP address itself does not reveal your home address or personal identity, but it does show your approximate geographic location down to the city level, as well as the company providing your internet connection (your ISP).",
+        "An IP address itself does not reveal your home address or personal identity, but it can suggest your approximate location, though the city may be wrong. It can also show the company providing your internet connection (your ISP).",
         "Websites use this information to serve localized content, show relevant currencies, or enforce regional restrictions. If you use a VPN or a proxy, the IP address shown will belong to the VPN server rather than your physical location.",
       ],
     },
     {
       heading: "IPv4 vs. IPv6",
       paragraphs: [
-        "IPv4 addresses are the familiar four-part numbers separated by dots (e.g., 192.168.1.1, though public ones look different). Because the world ran out of unique IPv4 addresses, IPv6 was introduced using hexadecimal notation separated by colons.",
+        "IPv4 addresses are the familiar four-part numbers separated by dots (e.g., 203.0.113.25). IPv6 was created because IPv4 addresses were running out, and it uses hexadecimal notation separated by colons.",
         "Both versions work seamlessly with this tool, depending on what your network provider assigns to your current session.",
       ],
     },
@@ -62,11 +62,11 @@ export const ipLookup = {
   faqs: [
     {
       q: "Is my IP address logged or stored?",
-      a: "No. The lookup request goes directly to a secure provider to fetch your connection details for you, and we do not store, log, or track your IP address on any server.",
+      a: "The lookup goes from your browser to a third-party provider, and ToolGlobe does not save the result. Like most websites, our hosting provider may log your IP address when you load a page, as described in our Privacy Policy.",
     },
     {
       q: "Why is the location showing a different city?",
-      a: "IP geolocation is based on databases maintained by ISPs and registries. It points to the nearest regional routing hub, which can sometimes be a few miles or even a neighboring city away from your exact physical spot.",
+      a: "IP geolocation is based on databases that estimate where an address is used. It often points to a regional network hub, which can be some distance or even a neighboring city away from your exact physical spot.",
     },
     {
       q: "Does a VPN change the result?",
@@ -74,7 +74,7 @@ export const ipLookup = {
     },
     {
       q: "Does the lookup send my IP to another service?",
-      a: "To work out your location and ISP, the page asks a third-party IP lookup service. That service sees your IP address, exactly as every website you visit does. ToolGlobe itself does not store or log it.",
+      a: "Yes. To work out your location and ISP, your browser asks a third-party IP lookup service, which sees your IP address. ToolGlobe does not save the result, though our hosting provider may log your IP address when you load a page.",
     },
     {
       q: "Why do I see an address that starts with 192.168 on other pages?",
@@ -82,5 +82,4 @@ export const ipLookup = {
     },
   ],
 };
-
 export default ipLookup;

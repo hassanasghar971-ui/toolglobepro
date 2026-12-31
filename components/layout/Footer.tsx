@@ -17,7 +17,6 @@ export default function Footer() {
   const year = new Date().getFullYear();
   const col =
     "text-sm text-slate-600 hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300";
-
   return (
     <footer className="mt-16 border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-5">
@@ -26,11 +25,10 @@ export default function Footer() {
             <Logo />
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-6 text-slate-600 dark:text-slate-400">
-            Free, private online tools that run in your browser. No sign-up and no uploads. Each
-            tool page lists its own file limit.
+            Free online tools with no sign-up. File and text tools run on your device; a few
+            network tools, such as IP lookup, use outside services.
           </p>
         </div>
-
         <nav aria-label="Categories">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
             Categories
@@ -45,7 +43,6 @@ export default function Footer() {
             ))}
           </ul>
         </nav>
-
         <nav aria-label="Featured tools">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
             Featured tools
@@ -60,7 +57,6 @@ export default function Footer() {
             ))}
           </ul>
         </nav>
-
         <nav aria-label="Company and legal">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
             Company
@@ -82,13 +78,12 @@ export default function Footer() {
           </ul>
         </nav>
       </div>
-
       <div className="border-t border-slate-200 dark:border-slate-800">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:px-6 dark:text-slate-400">
           <p>
             © {year} {SITE.name}. Built by {SITE.owner.name}.
           </p>
-          <p>Your files are processed in your browser and are never uploaded.</p>
+          <p>File and text tools run on your device; network tools use outside services.</p>
         </div>
       </div>
     </footer>

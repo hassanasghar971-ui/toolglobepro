@@ -8,6 +8,7 @@ export const dnsLookupTool = {
     "Free online DNS lookup and email record checker: A, MX, TXT, NS, SPF, DKIM and DMARC. No sign-up. Queries go to Google or Cloudflare DNS.",
   category: "network-tools",
   icon: "globe",
+  needsInternet: true,
   keywords: [
     "dns lookup",
     "dns record checker",

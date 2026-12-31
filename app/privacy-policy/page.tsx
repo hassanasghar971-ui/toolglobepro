@@ -16,14 +16,31 @@ export default function PrivacyPolicyPage() {
     <LegalLayout title="Privacy Policy" description="How ToolGlobe Pro handles your data." path="/privacy-policy">
       <p>
         This policy explains what information {SITE.name} (&quot;we&quot;, &quot;us&quot;) handles when you visit{" "}
-        {SITE.url} and use our tools, and the choices you have. The short version: the content you process in our tools stays on your device.
+        {SITE.url} and use our tools, and the choices you have. The short version: file and text tools run on your device; a few network tools, such as IP lookup, use outside services.
       </p>
       <h2>1. The content you process</h2>
       <p>
-        Text, files and other inputs you enter into our tools are processed locally in your browser. We do not upload, receive, store or inspect them. Closing the tab clears them.
+        Text and files you enter into our file and text tools are processed locally in your browser. We do not upload, receive, store or inspect them.
       </p>
       <p>
-        A few tools are different by nature, because they need the internet to answer. The IP Address Finder asks a third-party geolocation service about your connection. The DNS lookup tool has to ask an outside DNS service about the domain you type. The password strength checker&apos;s breach check sends only a short prefix of a hash of the password, never the password itself. Read-aloud features may use online voices provided by your browser or device. Any such exception is stated on that tool&apos;s page.
+        A few tools are different by nature, because they need the internet to answer:
+      </p>
+      <ul>
+        <li>
+          <strong>My IP Address &amp; Location Finder.</strong> Your browser contacts ipwho.is, a third-party geolocation service, which receives your IP address. If you look up another address, that address is sent to it too.
+        </li>
+        <li>
+          <strong>DNS lookup.</strong> The domain you type is sent to an outside DNS service.
+        </li>
+        <li>
+          <strong>Password breach check.</strong> Only a short prefix of a hash of the password is sent, never the password itself.
+        </li>
+        <li>
+          <strong>Read-aloud features.</strong> These may use online voices provided by your browser or device.
+        </li>
+      </ul>
+      <p>
+        Outside services that are contacted over the internet can see your IP address and handle data under their own privacy policies.
       </p>
       <p>
         Tools that can use your camera or microphone, such as the Screen &amp; Webcam Recorder and the ID &amp; Passport Photo Maker, do so only after your browser asks for your permission. The pictures and sound stay on your device and are used only inside that tool.
@@ -55,7 +72,7 @@ export default function PrivacyPolicyPage() {
       </p>
       <h2>6. Retention and security</h2>
       <p>
-        We keep very little: hosting logs are retained for the period set by our provider, and messages you send are kept only as long as needed to respond. Pages are served over HTTPS and tools run client-side, which reduces the data exposed in the first place.
+        We keep very little: hosting logs are retained for the period set by our provider, and messages you send are kept only as long as needed to respond. Pages are served over HTTPS, and file and text tools run client-side, which reduces the data exposed in the first place.
       </p>
       <h2>7. Changes to this policy</h2>
       <p>

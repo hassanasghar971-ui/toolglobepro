@@ -26,11 +26,11 @@ export default function DisclaimerPage() {
       </p>
       <h2>Large files and your device</h2>
       <p>
-        Our file tools are engineered to handle files up to 600MB in the browser by processing them in chunks. Performance still depends on your device, available memory and browser. On older or low-memory devices, very large files may be slow or fail. Keep a copy of your original file; we are not responsible for lost or corrupted data.
+        File size limits differ by tool and are listed on each file tool&apos;s page. Performance depends on your device, available memory and browser, so large files may be slow or fail. Keep a copy of your original file. We are not responsible for lost or corrupted data.
       </p>
       <h2>External links</h2>
       <p>
-        The site may link to external websites. A link is not an endorsement, and we are not responsible for the content, products or privacy practices of linked websites. The site currently shows no advertising. If that changes, the Privacy Policy will be updated first.
+        The site may link to external websites. A link is not an endorsement, and we are not responsible for the content, products or privacy practices of linked websites. The site may show advertising, as described in the Privacy Policy.
       </p>
       <h2>No affiliation</h2>
       <p>

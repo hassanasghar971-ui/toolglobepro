@@ -105,6 +105,7 @@ export interface ToolDefinition {
   features: string[];
   schemaType: SchemaType;
   maxFileMB?: number;
+  needsInternet?: boolean;
   related?: string[];
   datePublished: string;
   dateModified: string;

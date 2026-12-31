@@ -43,7 +43,7 @@ export default function ToolPageShell({
           <li className="chip">
             <Icon name="check" size={14} /> Free forever
           </li>
-          {tool.slug === "ip-lookup" ? (
+          {tool.needsInternet ? (
             <li className="chip">
               <Icon name="globe" size={14} /> Needs an internet connection
             </li>

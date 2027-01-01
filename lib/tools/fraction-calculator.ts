@@ -1,4 +1,7 @@
-export const fractionCalculatorTool = {
+// File path: lib/tools/fraction-calculator.ts (verify exact path in your repo)
+import type { ToolDefinition } from "@/lib/types";
+
+export const fractionCalculatorTool: ToolDefinition = {
   slug: "fraction-calculator",
   name: "Fraction Calculator",
   h1: "Free Fraction Calculator: Add, Subtract, Multiply, Divide and Simplify",

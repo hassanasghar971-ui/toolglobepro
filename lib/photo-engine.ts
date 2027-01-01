@@ -13,7 +13,7 @@ export const ZOOM_MAX = 5;
 export const PRESETS = [
   { id: "us", label: "US passport / visa 2 × 2 in", w: 50.8, h: 50.8, unit: "mm" },
   { id: "eu", label: "35 × 45 mm (UK, EU, Australia)", w: 35, h: 45, unit: "mm" },
-  { id: "ca", label: "Canada 50 × 70 mm", w: 50, h: 70, unit: "mm" },
+  { id: "ca", label: "Canada 50 × 70 mm (passport needs a photo studio)", w: 50, h: 70, unit: "mm" },
   { id: "cn", label: "China visa 33 × 48 mm", w: 33, h: 48, unit: "mm" },
   { id: "sq", label: "Online form 600 × 600 px", w: 600, h: 600, unit: "px" },
   { id: "small", label: "Small ID 25 × 35 mm", w: 25, h: 35, unit: "mm" },
@@ -145,7 +145,7 @@ export function formatBytes(bytes: number): string {
 }
 
 export function ensureFileName(name: string, ext: string, fallback: string): string {
-  const cleaned = name.replace(/[\\\/:*?"<>]/g, "-").trim();
+  const cleaned = name.replace(/[\\\/:*?"<>|]/g, "-").trim();
   const base = cleaned.length > 0 ? cleaned : fallback;
   return base.toLowerCase().endsWith("." + ext) ? base : base + "." + ext;
 }
@@ -553,7 +553,12 @@ function shrink(c: HTMLCanvasElement, f: number): HTMLCanvasElement {
   return out;
 }
 
-export async function encodeJpeg(canvas: HTMLCanvasElement, maxBytes: number, dpi: number): Promise<EncodeResult> {
+export async function encodeJpeg(
+  canvas: HTMLCanvasElement,
+  maxBytes: number,
+  dpi: number,
+  allowScale = true
+): Promise<EncodeResult> {
   const baseW = canvas.width;
   let work = canvas;
   if (maxBytes <= 0) {
@@ -567,14 +572,17 @@ export async function encodeJpeg(canvas: HTMLCanvasElement, maxBytes: number, dp
       underTarget: true,
     };
   }
+  // Exact pixel sizes cannot be scaled, so allow a lower quality instead
+  const minQ = allowScale ? 0.3 : 0.1;
+  const rounds = allowScale ? 10 : 1;
   let lastBlob: Blob = new Blob([]);
-  for (let round = 0; round < 10; round += 1) {
-    const low = await toBlobAsync(work, "image/jpeg", 0.3);
+  for (let round = 0; round < rounds; round += 1) {
+    const low = await toBlobAsync(work, "image/jpeg", minQ);
     lastBlob = low;
     if (low.size <= maxBytes) {
       let best = low;
-      let bestQ = 0.3;
-      let lo = 0.3;
+      let bestQ = minQ;
+      let lo = minQ;
       let hi = 0.95;
       for (let i = 0; i < 6; i += 1) {
         const mid = (lo + hi) / 2;
@@ -596,12 +604,13 @@ export async function encodeJpeg(canvas: HTMLCanvasElement, maxBytes: number, dp
         underTarget: true,
       };
     }
-    if (work.width < 160) break;
+    // Do not shrink after the last attempt: w and h must match lastBlob
+    if (round === rounds - 1 || work.width < 160) break;
     work = shrink(work, 0.85);
   }
   return {
     blob: await withJpegDpi(lastBlob, (dpi * work.width) / baseW),
-    quality: 0.3,
+    quality: minQ,
     w: work.width,
     h: work.height,
     scaled: work.width !== baseW,

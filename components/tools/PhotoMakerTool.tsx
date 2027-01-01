@@ -37,10 +37,13 @@ import type { Edit } from "../../lib/photo-engine";
 const STORAGE_KEY = "tgp-photo-settings";
 const IMAGE_EXTS: string[] = ["jpg", "jpeg", "png", "webp", "gif", "bmp", "avif", "heic", "heif"];
 
-// Values are % of photo height. Verify each preset against its official rules.
+// Values are % of photo height (ry is half the head height).
+// Verify each preset against its official rules.
 const GUIDES: Record<string, { cy: number; ry: number; eye: number }> = {
-  eu: { cy: 48, ry: 38, eye: 45 },
-  us: { cy: 42, ry: 30, eye: 40 }, // Apni real US preset id yahan verify karein
+  eu: { cy: 48, ry: 36.5, eye: 45 },
+  us: { cy: 42, ry: 30, eye: 40 },
+  ca: { cy: 46, ry: 24, eye: 44 },
+  cn: { cy: 40, ry: 32, eye: 38 },
 };
 
 const ICON_COPY = "M9 9h11v11H9z M5 15H4V4h11v1";
@@ -573,7 +576,7 @@ export default function PhotoMakerTool() {
     setWorking("Preparing your photo...");
     try {
       await pause(30);
-      const res = await encodeJpeg(renderFinal(), target * 1024, sz.dpi);
+      const res = await encodeJpeg(renderFinal(), target * 1024, sz.dpi, unit !== "px");
       saveBlob(ensureFileName(fileName, "jpg", "passport-photo"), res.blob);
       const line =
         formatBytes(res.blob.size) + ", " + res.w + " × " + res.h + " px, JPG quality " + Math.round(res.quality * 100) + "%";
@@ -622,7 +625,11 @@ export default function PhotoMakerTool() {
   async function sharePhoto() {
     if (!hasPhoto) return;
     try {
-      const res = await encodeJpeg(renderFinal(), target * 1024, sz.dpi);
+      const res = await encodeJpeg(renderFinal(), target * 1024, sz.dpi, unit !== "px");
+      if (target > 0 && !res.underTarget) {
+        flash("Could not get under " + target + " KB. Choose a bigger limit or a smaller size.", true);
+        return;
+      }
       const file = new File([res.blob], ensureFileName(fileName, "jpg", "passport-photo"), { type: "image/jpeg" });
       if (navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title: "Passport photo" });
@@ -980,11 +987,11 @@ export default function PhotoMakerTool() {
       {hasPhoto ? (
         <section className="card space-y-4">
           <h2 className="text-lg font-semibold">4. Save your photo</h2>
-          {edit.bgMode === "replace" || edit.bright || edit.contrast || edit.sat ? (
+          {edit.bgMode === "replace" || edit.bright || edit.contrast || edit.sat || edit.flip ? (
             <p role="note" className="rounded-lg border border-amber-500 p-3 text-sm">
-              You changed the background, light or colour. Some passport offices reject
-              digitally altered photos. Check the official rules, or retake the photo
-              against a plain wall.
+              You changed the background, light or colour, or mirrored the photo. Some
+              passport offices reject digitally altered photos. Check the official rules,
+              or retake the photo against a plain wall.
             </p>
           ) : null}
           <div>
@@ -995,7 +1002,9 @@ export default function PhotoMakerTool() {
               ))}
             </div>
             <p className="mt-1 text-xs opacity-70">
-              With a limit, quality is lowered as little as possible. If that is not enough, the picture is made slightly smaller.
+              {unit === "px"
+                ? "With a limit, only the quality is lowered, so your pixel size stays exact."
+                : "With a limit, quality is lowered as little as possible. If that is not enough, the picture is made slightly smaller."}
             </p>
           </div>
           <label className="block text-sm">
@@ -1082,7 +1091,8 @@ export default function PhotoMakerTool() {
             ) : null}
           </div>
           <p className="text-xs opacity-70">
-            Print at 100% or actual size. Do not choose fit to page, or the photos will change size.
+            Print at 100% or actual size. Do not choose fit to page, or the photos will change size. Use the JPG
+            sheet for printing: the PNG has no DPI setting and may print at the wrong size.
           </p>
         </section>
       ) : null}
@@ -1099,7 +1109,7 @@ export default function PhotoMakerTool() {
           <li>It crops and sizes your photo, but it cannot promise that an embassy or office accepts it. Always check the official rules for your country.</li>
           <li>It does not detect faces. Use the guide and the zoom to place your head yourself.</li>
           <li>Background colour change is colour matching, not AI. It works best with a plain, evenly lit wall.</li>
-          <li>A file size limit lowers JPG quality first, then the picture size, so very small limits give softer photos.</li>
+          <li>A file size limit lowers JPG quality first. For mm and inch sizes it may then reduce the picture size; pixel sizes stay exact. Very small limits give softer photos.</li>
           <li>Photos up to 50 MB open. Very large photos are worked on at up to 4096 px on the long side, which is plenty for passport sizes.</li>
           <li>HEIC or HEIF photos may not open in some browsers. Save a JPG or PNG copy if that happens.</li>
           <li>The JPG carries its print resolution. PNG files do not.</li>

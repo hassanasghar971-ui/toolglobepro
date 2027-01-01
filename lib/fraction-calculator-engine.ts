@@ -1,3 +1,4 @@
+// File path: lib/fraction-calculator-engine.ts (verify exact path in your repo)
 export const MAX_DIGITS = 4;
 export const MAX_INT_DIGITS = 6;
 export const MAX_FRAC_DIGITS = 9;
@@ -114,12 +115,18 @@ function trimZeros(s: string): string {
   return t === "-0" ? "0" : t;
 }
 
+function clampPlaces(places: number): number {
+  if (!Number.isFinite(places)) return 8;
+  return Math.min(100, Math.max(0, Math.round(places)));
+}
+
 export interface DecOut {
   text: string;
   kind: string;
 }
 
 export function decimalOf(f: Frac, places: number): DecOut {
+  const safePlaces = clampPlaces(places);
   let rest = f.d;
   let twos = 0;
   let fives = 0;
@@ -133,9 +140,11 @@ export function decimalOf(f: Frac, places: number): DecOut {
   }
   const k = twos > fives ? twos : fives;
   const v = f.n / f.d;
-  if (rest === 1 && k <= places) return { text: trimZeros(v.toFixed(k)), kind: "exact" };
+  if (rest === 1 && k <= safePlaces) {
+    return { text: trimZeros(v.toFixed(k)), kind: "exact" };
+  }
   const kind = rest === 1 ? "rounded" : "repeats";
-  return { text: trimZeros(v.toFixed(places)), kind };
+  return { text: trimZeros(v.toFixed(safePlaces)), kind };
 }
 
 function percentOf(f: Frac): string {
@@ -146,7 +155,8 @@ function percentOf(f: Frac): string {
 }
 
 export function errText(e: number): string {
-  const t = trimZeros(e.toFixed(8));
+  const safe = Number.isFinite(e) ? Math.max(0, e) : 0;
+  const t = trimZeros(safe.toFixed(8));
   return t === "0" ? "0.00000001" : t;
 }
 
@@ -209,8 +219,12 @@ export function parseOperand(o: Operand): Parsed {
   const whole = w === "" ? 0 : Number(w);
   const top = t === "" ? 0 : Number(t);
   const bottom = b === "" ? 1 : Number(b);
+  if (!Number.isSafeInteger(whole) || !Number.isSafeInteger(top) || !Number.isSafeInteger(bottom)) {
+    return badParsed("toobig");
+  }
   if (bottom === 0) return badParsed("zerobottom");
   const total = whole * bottom + top;
+  if (!Number.isSafeInteger(total)) return badParsed("toobig");
   const rawN = o.neg ? 0 - total : total;
   return { problem: "", frac: reduce(rawN, bottom), rawN, rawD: bottom };
 }
@@ -268,7 +282,7 @@ export function calcTwo(a: Frac, b: Frac, op: string): CalcResult {
   steps.push({ id: "flip", v: [b.n, b.d, flipN, flipD] });
   const pn = a.n * flipN;
   const pd = a.d * flipD;
-  if (bigBad([pn, pd])) return failCalc("toobig");
+  if (bigBad([flipN, flipD, pn, pd])) return failCalc("toobig");
   steps.push({ id: "mul", v: [a.n, flipN, a.d, flipD, pn, pd] });
   const frac = pushSimplify(steps, pn, pd);
   return { problem: "", frac, steps, cmp: 0 };
@@ -337,6 +351,7 @@ function computeDecimal(f: Form): View {
   if (ip.length > MAX_INT_DIGITS) return emptyView("toolong", "dec");
   if (fp.length > MAX_FRAC_DIGITS) return emptyView("toomany", "dec");
   const digits = Number(ip + fp);
+  if (!Number.isSafeInteger(digits)) return emptyView("toolong", "dec");
   const scale = Math.pow(10, fp.length);
   const signed = neg ? 0 - digits : digits;
   const exact = reduce(signed, scale);
@@ -385,6 +400,7 @@ export interface Decoded {
 
 export function decodeForm(raw: string): Decoded {
   const base = emptyForm();
+  if (!raw || raw.length > 2000) return { ok: false, form: base };
   const p = raw.split("~");
   if (p.length !== 16) return { ok: false, form: base };
   const g = (i: number): string => p[i] ?? "";

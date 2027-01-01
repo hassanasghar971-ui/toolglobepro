@@ -50,6 +50,14 @@ export const aspectRatioCalculatorTool = {
       ],
     },
     {
+      heading: "Worked examples",
+      paragraphs: [
+        "Resizing: a 1920 x 1080 image scaled to a width of 1280 gives a height of 720.",
+        "Printing: a 3000 x 2400 pixel photo at 300 dpi prints at 10 x 8 inches.",
+        "Cropping: a 4000 x 3000 photo cropped to 16:9 becomes 4000 x 2250.",
+      ],
+    },
+    {
       heading: "What this calculator does not do",
       paragraphs: [
         "It does not open, resize, crop or upload pictures, and it does not measure your real screen. PPI is calculated from the numbers you type. To change a picture, use the Image Resizer or the Image Cropper.",

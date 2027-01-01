@@ -4,7 +4,6 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import {
   DEFAULT_SETTINGS,
   FORMAT_KEYS,
-  MAX_TEXT_CHARS,
   SIZE_KEYS,
   TAB_KEYS,
   TYPE_KEYS,
@@ -311,7 +310,7 @@ export default function BarcodeGeneratorTool() {
             ? new TextEncoder().encode(toSvg(geo, it.enc.display))
             : await pngBytes(geo, it.enc.display);
         files.push({
-          name: pad3(i + 1) + "-" + safeName(it.enc.used) + "." + (settings.format === "svg" ? "svg" : "png"),
+          name: pad3(it.line) + "-" + safeName(it.enc.used) + "." + (settings.format === "svg" ? "svg" : "png"),
           data: data,
         });
         if (i % 5 === 4) {
@@ -492,7 +491,6 @@ export default function BarcodeGeneratorTool() {
               id="bc-value"
               className="input"
               dir="ltr"
-              maxLength={80}
               value={one}
               placeholder={T.valuePlaceholder}
               aria-invalid={one.trim().length > 0 && !encOne.ok}

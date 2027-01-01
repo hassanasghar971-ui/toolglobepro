@@ -37,6 +37,12 @@ import type { Edit } from "../../lib/photo-engine";
 const STORAGE_KEY = "tgp-photo-settings";
 const IMAGE_EXTS: string[] = ["jpg", "jpeg", "png", "webp", "gif", "bmp", "avif", "heic", "heif"];
 
+// Values are % of photo height. Verify each preset against its official rules.
+const GUIDES: Record<string, { cy: number; ry: number; eye: number }> = {
+  eu: { cy: 48, ry: 38, eye: 45 },
+  us: { cy: 42, ry: 30, eye: 40 }, // Apni real US preset id yahan verify karein
+};
+
 const ICON_COPY = "M9 9h11v11H9z M5 15H4V4h11v1";
 const ICON_DOWNLOAD = "M12 3v12 M7 10l5 5 5-5 M4 21h16";
 const ICON_SHARE = "M4 12v7h16v-7 M12 16V3 M7 8l5-5 5 5";
@@ -199,6 +205,7 @@ export default function PhotoMakerTool() {
   const past = useRef<Edit[]>([]);
   const future = useRef<Edit[]>([]);
   const lastChange = useRef(0);
+  const noticeTimer = useRef<number | null>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const lastDist = useRef(0);
   const openRef = useRef<(f: File) => void>(() => undefined);
@@ -249,9 +256,23 @@ export default function PhotoMakerTool() {
       : String(Math.round(sz.mmW * 10) / 10) + "x" + String(Math.round(sz.mmH * 10) / 10) + "mm";
 
   const flash = useCallback((message: string, bad?: boolean) => {
+    if (noticeTimer.current !== null) {
+      window.clearTimeout(noticeTimer.current);
+    }
     setNotice(message);
     setNoticeBad(bad === true);
-    window.setTimeout(() => setNotice(""), 3500);
+    noticeTimer.current = window.setTimeout(() => {
+      setNotice("");
+      noticeTimer.current = null;
+    }, 3500);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (noticeTimer.current !== null) {
+        window.clearTimeout(noticeTimer.current);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -396,7 +417,7 @@ export default function PhotoMakerTool() {
       buf = await file.arrayBuffer();
     } catch {
       setWorking("");
-      setError("Your phone stopped this page from reading that photo (this stopped this page after a short time on some Android phones). Tap Choose photo again, or Refresh page.");
+      setError("This browser could not read that photo. Tap Choose photo again, or refresh the page.");
       return;
     }
     try {
@@ -589,8 +610,9 @@ export default function PhotoMakerTool() {
   async function copyImage() {
     if (!hasPhoto) return;
     try {
-      const blob = await toBlobAsync(renderFinal(), "image/png", 1);
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      await navigator.clipboard.write([
+        new ClipboardItem({ "image/png": toBlobAsync(renderFinal(), "image/png", 1) }),
+      ]);
       flash("Photo copied. Paste it into a chat or document.");
     } catch {
       flash("Could not copy the image here. Use Download.", true);
@@ -681,7 +703,8 @@ export default function PhotoMakerTool() {
     if (sheetRef.current) sheetRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  const faceRx = clamp((22 * sz.pxH) / sz.pxW, 16, 36);
+  const g = GUIDES[presetId] ?? { cy: 46, ry: 33, eye: 40 };
+  const faceRx = clamp((g.ry * 0.67 * sz.pxH) / sz.pxW, 16, 44);
   const busy = working.length > 0;
 
   return (
@@ -838,15 +861,23 @@ export default function PhotoMakerTool() {
               <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
                 <ellipse
                   cx="50%"
-                  cy="46%"
+                  cy={g.cy + "%"}
                   rx={faceRx + "%"}
-                  ry="33%"
+                  ry={g.ry + "%"}
                   fill="none"
                   stroke="rgba(34,197,94,0.95)"
                   strokeWidth="2"
                   strokeDasharray="6 4"
                 />
-                <line x1="0" y1="40%" x2="100%" y2="40%" stroke="rgba(59,130,246,0.9)" strokeWidth="1.5" strokeDasharray="4 4" />
+                <line
+                  x1="0"
+                  y1={g.eye + "%"}
+                  x2="100%"
+                  y2={g.eye + "%"}
+                  stroke="rgba(59,130,246,0.9)"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 4"
+                />
                 <line x1="50%" y1="0" x2="50%" y2="100%" stroke="rgba(255,255,255,0.7)" strokeWidth="1" strokeDasharray="3 5" />
               </svg>
             ) : null}
@@ -949,6 +980,13 @@ export default function PhotoMakerTool() {
       {hasPhoto ? (
         <section className="card space-y-4">
           <h2 className="text-lg font-semibold">4. Save your photo</h2>
+          {edit.bgMode === "replace" || edit.bright || edit.contrast || edit.sat ? (
+            <p role="note" className="rounded-lg border border-amber-500 p-3 text-sm">
+              You changed the background, light or colour. Some passport offices reject
+              digitally altered photos. Check the official rules, or retake the photo
+              against a plain wall.
+            </p>
+          ) : null}
           <div>
             <p className="mb-1 text-sm font-medium">File size for online forms</p>
             <div className="flex flex-wrap gap-2">

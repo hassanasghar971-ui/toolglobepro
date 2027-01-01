@@ -23,7 +23,7 @@ export const barcodeGeneratorTool = {
     "barcode label generator",
   ],
   intro:
-    "This is a free online barcode generator that works on your phone and runs entirely in your browser. Choose Code 128 for order numbers and labels, EAN-13 or UPC-A for retail-style numbers, EAN-8 for small packs, or Code 39 for simple warehouse tags. Type a value and the barcode appears at once. For EAN and UPC you can type the digits without the last one, and the check digit is worked out and added for you. Need many? Paste one value per line and save every barcode as a ZIP of PNG or SVG files. It is Free Forever, needs no sign-up, and nothing you type is uploaded.",
+    "This is a free online barcode generator that works on your phone and runs entirely in your browser. Choose Code 128 for order numbers and labels, EAN-13 or UPC-A for retail-style numbers, EAN-8 for small packs, or Code 39 for simple warehouse tags. Type a value and the barcode appears at once. For EAN and UPC you can type the digits without the last one, and the check digit is worked out and added for you. Need many? Paste one value per line and save every barcode as a ZIP of PNG or SVG files. It is free, needs no sign-up, and nothing you type is uploaded.",
   howTo: [
     "Pick the barcode type: Code 128, EAN-13, UPC-A, EAN-8 or Code 39.",
     "Type or paste your value. For EAN-13 type 12 digits, for UPC-A 11 digits, for EAN-8 7 digits, and the check digit is added.",
@@ -43,6 +43,7 @@ export const barcodeGeneratorTool = {
       heading: "What a check digit is",
       paragraphs: [
         "The last digit of an EAN or UPC number is a check digit. It is calculated from the other digits so that a scanner can notice a typing mistake. Type the number without its last digit and this page adds the right one. Type the whole number and it checks the last digit, then tells you what it should be if it is wrong.",
+        "For example, take 400638133393. Multiply the digits from left to right by 1 and 3 in turn and add the results, which gives 89. The next multiple of ten is 90, so the check digit is 1 and the full number is 4006381333931.",
       ],
     },
     {
@@ -60,16 +61,16 @@ export const barcodeGeneratorTool = {
       ],
     },
     {
-      heading: "Honest limits",
+      heading: "What this page does not make",
       paragraphs: [
-        "This page makes five linear barcode types. It does not make ISBN, GS1-128, Data Matrix, PDF417 or QR codes. A number made here is not registered to you. Shops and online marketplaces expect product numbers that were issued to your business, so use made-up numbers for practice, internal stock and your own labels only. Bars are black on white, and the digits under EAN and UPC bars sit in one line rather than the exact retail layout. The limit is 300 barcodes per batch.",
+        "It does not make GS1-128, Data Matrix, PDF417 or QR codes. An ISBN can be drawn as a plain EAN-13, but without the printed ISBN line or price add-on found on many books.",
       ],
     },
   ],
   faqs: [
     {
       q: "What is the difference between Code 128 and EAN-13?",
-      a: "Code 128 can hold letters, digits and symbols of any reasonable length, so it suits your own labels. EAN-13 holds exactly 13 digits and is the format printed on products sold in shops, which is why its last digit is a check digit.",
+      a: "Code 128 can hold letters, digits and symbols up to 80 characters here, so it suits your own labels. EAN-13 holds exactly 13 digits and is the format printed on products sold in shops, which is why its last digit is a check digit.",
     },
     {
       q: "Why does the tool add a digit to my EAN or UPC number?",
@@ -125,7 +126,7 @@ export const barcodeGeneratorTool = {
     "hash-generator",
   ],
   datePublished: "2026-12-22",
-  dateModified: "2026-12-22",
+  dateModified: "2027-01-01",
 };
 
 export default barcodeGeneratorTool;

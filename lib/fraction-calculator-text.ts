@@ -1,3 +1,4 @@
+// File path: lib/fraction-calculator-text.ts (verify exact path in your repo)
 export const T = {
   tabsLabel: "What do you want to do?",
   tabs: {
@@ -136,7 +137,7 @@ export const T = {
     "Use it to check your own working. It is not a replacement for learning the method, and it does not mark homework.",
   ],
   privacyNote:
-    "Private by design: everything is worked out on this phone. Nothing is uploaded. Your numbers are not saved; only the tab and options are.",
+    "Private by design: everything is worked out on your device. Nothing is uploaded. Your numbers are not saved; only the tab and options are.",
   savedAt: "Tab and options saved in this browser at ",
   savedNone: "Nothing saved yet.",
   savedNote: "Your numbers are never saved.",
@@ -149,4 +150,4 @@ export const T = {
   undone: "Undone.",
   exampleDone: "Example loaded.",
   swapDone: "The two fractions were swapped.",
-};
+} as const;

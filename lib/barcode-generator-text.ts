@@ -118,6 +118,7 @@ export const T = {
   limits: [
     "Makes Code 128 (digit pairs or text), EAN-13, UPC-A, EAN-8 and Code 39. It does not make ISBN, ITF, GS1-128, Data Matrix, PDF417 or QR codes.",
     "Bars are always black on white, because scanners need strong contrast. Choose Large for small labels you will print and shrink.",
+    "For EAN and UPC on printed labels, choose Large and print at 300 pixels per inch. Small and Medium give narrower bars than retail standards allow, and the bars are shorter than standard retail height.",
     "A barcode that looks right can still fail on a label that is too small, blurred, curved or low in contrast. Print one and try it with the scanner you will use.",
     "Product numbers for shops must be issued to you. A number made here is not registered to anyone.",
     "The digits under EAN and UPC bars are printed in one line, not in the exact retail layout with digits beside the guard bars.",

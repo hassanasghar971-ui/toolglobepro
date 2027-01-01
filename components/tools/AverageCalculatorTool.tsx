@@ -1,3 +1,4 @@
+// File path: components/tools/AverageCalculatorTool.tsx (verify exact path in your repo)
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -87,7 +88,10 @@ function labelOf(id: string): string {
 
 async function copyText(s: string): Promise<boolean> {
   try {
-    if (typeof navigator.clipboard !== "undefined") {
+    if (
+      typeof navigator !== "undefined" &&
+      typeof navigator.clipboard !== "undefined"
+    ) {
       await navigator.clipboard.writeText(s);
       return true;
     }
@@ -123,10 +127,15 @@ function downloadText(name: string, text: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+function safeCsvCell(s: string): string {
+  const neutralized = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+  return csvCell(neutralized);
+}
+
 function buildCsv(rows: Row[]): string {
-  const lines = [csvCell(T.csvMeasure) + "," + csvCell(T.csvValue)];
+  const lines = [safeCsvCell(T.csvMeasure) + "," + safeCsvCell(T.csvValue)];
   for (const r of rows) {
-    lines.push(csvCell(labelOf(r.id)) + "," + csvCell(shown(r)));
+    lines.push(safeCsvCell(labelOf(r.id)) + "," + safeCsvCell(shown(r)));
   }
   return lines.join("\r\n") + "\r\n";
 }
@@ -207,7 +216,8 @@ export default function AverageCalculatorTool() {
   const lastPush = useRef(0);
   const noticeTimer = useRef(0);
   const armTimer = useRef(0);
-  const resultRef = useRef(null as unknown as HTMLDivElement);
+  const focusTimer = useRef(0);
+  const resultRef = useRef<HTMLDivElement | null>(null);
 
   const say = useCallback((msg: string) => {
     setNotice(msg);
@@ -216,7 +226,8 @@ export default function AverageCalculatorTool() {
   }, []);
 
   const focusResult = useCallback(() => {
-    window.setTimeout(() => {
+    if (focusTimer.current > 0) window.clearTimeout(focusTimer.current);
+    focusTimer.current = window.setTimeout(() => {
       const el = resultRef.current;
       if (!el) return;
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -248,7 +259,8 @@ export default function AverageCalculatorTool() {
       /* ignore */
     }
     setCanPaste(
-      typeof navigator.clipboard !== "undefined" &&
+      typeof navigator !== "undefined" &&
+        typeof navigator.clipboard !== "undefined" &&
         typeof navigator.clipboard.readText === "function",
     );
     setLoaded(true);
@@ -272,6 +284,7 @@ export default function AverageCalculatorTool() {
     return () => {
       if (noticeTimer.current > 0) window.clearTimeout(noticeTimer.current);
       if (armTimer.current > 0) window.clearTimeout(armTimer.current);
+      if (focusTimer.current > 0) window.clearTimeout(focusTimer.current);
     };
   }, []);
 

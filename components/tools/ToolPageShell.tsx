@@ -64,8 +64,6 @@ export default function ToolPageShell({
         {children}
       </section>
 
-      <AdSlot slot="inline" className="mt-8" />
-
       <article className="article mt-12 max-w-3xl">
         <p className="text-lg!">{tool.intro}</p>
         <h2>How to use {tool.name}</h2>
@@ -74,6 +72,7 @@ export default function ToolPageShell({
             <li key={`${i}-${step}`}>{step}</li>
           ))}
         </ol>
+        <AdSlot slot="inline" className="my-8" />
         {tool.sections.map((s, i) => (
           <section key={`${i}-${s.heading}`}>
             <h2>{s.heading}</h2>

@@ -300,8 +300,18 @@ function refinePair(
   const { runs, approximate } = diffRuns(aKeys, bKeys, REFINE_EDIT_DISTANCE);
   if (approximate) return null;
   let common = 0;
-  for (const r of runs) if (r.t === EQ) common += r.n;
-  if (common / Math.max(aTok.length, bTok.length) < 0.3) return null;
+  walkRuns(
+    runs,
+    (ai, _bi, n) => {
+      common += countUnits(aTok, ai, n, "words");
+    },
+    () => {},
+  );
+  const total = Math.max(
+    countUnits(aTok, 0, aTok.length, "words"),
+    countUnits(bTok, 0, bTok.length, "words"),
+  );
+  if (total > 0 && common / total < 0.3) return null;
   const sides = buildSides(aTok, bTok, runs);
   return { left: sides.left, right: sides.right };
 }

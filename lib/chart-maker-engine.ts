@@ -193,15 +193,13 @@ export function fileStem(title: string): string {
   return t === "" ? "chart" : t;
 }
 
-/* Reads "1200", "1,200", "1.200,50", "$5", "-$5", "45%", "-3". NaN when it is not a number. */
+/* Reads "1200", "1,200", "1.200,50", "1,20,000", "0,125", "$5", "45%", "-3". NaN when it is not a number. */
 export function parseNumber(cell: string): number {
   const t = cell.replace(/[\s\u00a0]/g, "");
-  const m = t.match(
-    /^([-+]?)([\u0024\u20ac\u00a3\u00a5\u20b9]?)\s*([-+]?)(\.?\d[\d.,]*)%?$/,
-  );
+  const m = t.match(/^([-+]?)[\u0024\u20ac\u00a3\u00a5\u20b9]?([-+]?)(\.?\d[\d.,]*)%?$/);
   if (!m) return NaN;
-  const neg = m[1] === "-" || m[3] === "-";
-  let body = m[4] ?? "";
+  const neg = m[1] === "-" ? true : m[2] === "-";
+  let body = m[3] ?? "";
   const hasC = body.indexOf(",") >= 0;
   const hasD = body.indexOf(".") >= 0;
   if (hasC && hasD) {
@@ -211,8 +209,9 @@ export function parseNumber(cell: string): number {
       body = body.replace(/,/g, "");
     }
   } else if (hasC) {
-    if (/^\d{1,3}(,\d{3})+$/.test(body)) body = body.replace(/,/g, "");
-    else if (/^\d+,\d+$/.test(body)) body = body.replace(",", ".");
+    if (/^[1-9]\d{0,2}(,\d{3})+$/.test(body) || /^[1-9]\d?(,\d{2})+,\d{3}$/.test(body)) {
+      body = body.replace(/,/g, "");
+    } else if (/^\d+,\d+$/.test(body)) body = body.replace(",", ".");
     else return NaN;
   } else if (hasD) {
     if (/^\d{1,3}(\.\d{3}){2,}$/.test(body)) body = body.replace(/\./g, "");
@@ -235,8 +234,10 @@ export function fmtNum(v: number, maxDec: number): string {
 }
 
 function pickDelimiter(lines: string[]): string {
-  if (lines.some((l) => l.indexOf("\t") >= 0)) return "\t";
-  if (lines.some((l) => l.indexOf(";") >= 0)) return ";";
+  const most = (d: string): boolean =>
+    lines.filter((l) => l.indexOf(d) >= 0).length > lines.length / 2;
+  if (most("\t")) return "\t";
+  if (most(";")) return ";";
   return ",";
 }
 
@@ -281,6 +282,11 @@ export function parseData(text: string, words: Words): ChartData {
   const lines = raw.filter((l) => l.trim() !== "");
   const delim = pickDelimiter(lines);
   const table: string[][] = lines.map((l) => {
+    const spaced =
+      delim === "," && !/,\s/.test(l)
+        ? l.trim().match(/^([^,]*[^,\s])\s+([-+]?[$€£¥₹]?[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?%?)$/)
+        : null;
+    if (spaced) return [spaced[1] ?? "", spaced[2] ?? ""];
     const cells = splitCells(l, delim);
     if (cells.length === 1) {
       const m = (cells[0] ?? "").trim().match(/^(.*\S)\s+(\S+)$/);
@@ -297,6 +303,15 @@ export function parseData(text: string, words: Words): ChartData {
         break;
       }
     }
+  }
+  const isYear = (c: string): boolean => /^(19|20)\d{2}$/.test(c.trim());
+  if (
+    table.length >= 2 &&
+    first.length >= 3 &&
+    !isYear(first[0] ?? "") &&
+    first.slice(1).every((c, i, a) => isYear(c) && (i === 0 || Number(c) > Number(a[i - 1])))
+  ) {
+    hasHeader = true;
   }
   const body = hasHeader ? table.slice(1) : table;
   let maxCells = 2;
@@ -377,7 +392,13 @@ function sortData(d: ChartData, mode: string, firstOnly: boolean): ChartData {
 }
 
 function esc(s: string): string {
-  return s
+  return Array.from(s)
+    .filter((c) => {
+      const n = c.codePointAt(0) ?? 0;
+      if (n < 32) return n === 9 || n === 10 || n === 13;
+      return !(n >= 0xd800 && n <= 0xdfff) && n !== 0xfffe && n !== 0xffff;
+    })
+    .join("")
     .replace(/\u0026/g, "\u0026amp;")
     .replace(/\u003c/g, "\u0026lt;")
     .replace(/\u003e/g, "\u0026gt;")
@@ -420,7 +441,13 @@ function affixed(text: string, s: Settings): string {
 }
 
 function valText(v: number, s: Settings): string {
-  return affixed(fmtNum(v, 2), s);
+  const a = Math.abs(v);
+  const dec = a > 0 && a < 1 ? Math.min(10, 1 - Math.floor(Math.log10(a))) : 2;
+  return affixed(fmtNum(v, dec), s);
+}
+
+function tickDecimals(step: number): number {
+  return Math.max(0, Math.min(10, -Math.floor(Math.log10(step) + 1e-9)));
 }
 
 function niceScale(lo: number, hi: number, maxTicks: number): Scale {
@@ -494,7 +521,8 @@ function cartesian(
   const sc = niceScale(rg[0] ?? 0, rg[1] ?? 0, 5);
   const span = sc.max - sc.min;
   const ticks = tickList(sc);
-  const tickTexts = ticks.map((t) => affixed(fmtNum(t, 4), s));
+  const tickDec = tickDecimals(sc.step);
+  const tickTexts = ticks.map((t) => affixed(fmtNum(t, tickDec), s));
   let maxTick = 1;
   for (const t of tickTexts) maxTick = Math.max(maxTick, t.length);
   const px = g.pad + maxTick * g.ax * 0.56 + g.fs * 0.7;
@@ -587,11 +615,18 @@ function horizontal(d: ChartData, s: Settings, g: Geo, colors: string[], th: The
   const sc = niceScale(rg[0] ?? 0, rg[1] ?? 0, 5);
   const span = sc.max - sc.min;
   const ticks = tickList(sc);
+  const tickDec = tickDecimals(sc.step);
   let maxLab = 1;
   for (const l of d.labels) maxLab = Math.max(maxLab, l.length);
   const labMax = Math.min(maxLab, 18);
-  const px = g.pad + labMax * g.ax * 0.56 + g.fs * 0.7;
-  const room = s.showValues ? g.vf * 0.56 * 9 : g.fs;
+  let valLen = 1;
+  for (const se of d.series) {
+    for (const v of se.values) valLen = Math.max(valLen, valText(v, s).length);
+  }
+  const room = s.showValues ? g.vf * 0.56 * valLen + g.vf * 0.6 : g.fs;
+  const negRoom = s.showValues && sc.min < 0 ? room : 0;
+  const labelEdge = g.pad + labMax * g.ax * 0.56 + g.fs * 0.7;
+  const px = labelEdge + negRoom;
   const pw = Math.max(100, g.W - g.pad - room - px);
   const py = g.top;
   const ph = Math.max(80, g.bottom - g.ax * 2 - py);
@@ -602,7 +637,7 @@ function horizontal(d: ChartData, s: Settings, g: Geo, colors: string[], th: The
   for (const t of ticks) {
     const x = xOf(t);
     if (s.grid && Math.abs(t) > 1e-12) out += lineEl(x, py, x, py + ph, th.grid, 1);
-    out += txt(x, py + ph + g.ax * 1.4, g.ax, th.axis, affixed(fmtNum(t, 4), s), "middle", "");
+    out += txt(x, py + ph + g.ax * 1.4, g.ax, th.axis, affixed(fmtNum(t, tickDec), s), "middle", "");
   }
   out += lineEl(base, py, base, py + ph, th.axis, 1.5);
   const groupH = slot * 0.72;
@@ -630,7 +665,7 @@ function horizontal(d: ChartData, s: Settings, g: Geo, colors: string[], th: The
   const stepL = Math.max(1, Math.ceil((g.ax * 1.2) / slot));
   for (let i = 0; i < n; i += stepL) {
     const y = py + (i + 0.5) * slot + g.ax * 0.35;
-    out += txt(px - g.fs * 0.4, y, g.ax, th.text, clip(d.labels[i] ?? "", labMax), "end", "");
+    out += txt(labelEdge - g.fs * 0.4, y, g.ax, th.text, clip(d.labels[i] ?? "", labMax), "end", "");
   }
   return out;
 }
@@ -679,17 +714,18 @@ function pieSvg(
     if (!p) continue;
     const frac = p.value / total;
     const a1 = a0 + frac * Math.PI * 2;
+    const end = a0 + Math.min(frac * Math.PI * 2, Math.PI * 2 - 0.005);
     const large = frac > 0.5 ? 1 : 0;
     const x0 = cx + r * Math.cos(a0);
     const y0 = cy + r * Math.sin(a0);
-    const x1 = cx + r * Math.cos(a1);
-    const y1 = cy + r * Math.sin(a1);
+    const x1 = cx + r * Math.cos(end);
+    const y1 = cy + r * Math.sin(end);
     let path = "";
     if (donut) {
       const xi0 = cx + ri * Math.cos(a0);
       const yi0 = cy + ri * Math.sin(a0);
-      const xi1 = cx + ri * Math.cos(a1);
-      const yi1 = cy + ri * Math.sin(a1);
+      const xi1 = cx + ri * Math.cos(end);
+      const yi1 = cy + ri * Math.sin(end);
       path =
         "M " + r1(x0) + " " + r1(y0) + " A " + r1(r) + " " + r1(r) + " 0 " + large + " 1 " + r1(x1) + " " + r1(y1) +
         " L " + r1(xi1) + " " + r1(yi1) + " A " + r1(ri) + " " + r1(ri) + " 0 " + large + " 0 " + r1(xi0) + " " + r1(yi0) + " Z";

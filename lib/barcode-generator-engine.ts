@@ -8,7 +8,7 @@ export const MAX_ITEMS = 300;
 export const MAX_VALUE = 80;
 export const MAX_CODE39 = 40;
 export const MAX_TEXT_CHARS = 60000;
-export const QUIET = 10;
+export const QUIET = 11;
 
 export interface Settings {
   tab: string;
@@ -133,6 +133,7 @@ export function encodeCode39(v: string): Encoded {
   if (v.length > MAX_CODE39) return failEnc("toolong39", "");
   const up = v.toUpperCase();
   if (up.indexOf("*") >= 0) return failEnc("star", "");
+  if (!/^[A-Za-z0-9 .$\/+%-]+$/.test(v)) return failEnc("c39chars", "");
   const full = "*" + up + "*";
   let widths: number[] = [];
   for (let i = 0; i < full.length; i++) {
@@ -358,7 +359,7 @@ export function toSvg(geo: Geo, text: string): string {
   if (geo.showText) {
     svg +=
       '<text x="' + geo.w / 2 + '" y="' + geo.textY + '" font-family="Arial, Helvetica, sans-serif" font-size="' +
-      geo.font + '" text-anchor="middle" fill="#000000">' + escapeXml(text) + "</text>";
+      geo.font + '" text-anchor="middle" xml:space="preserve" fill="#000000">' + escapeXml(text) + "</text>";
   }
   return svg + "</svg>";
 }
@@ -386,6 +387,7 @@ export function processLines(text: string, type: string): Batch {
   const out = emptyBatch(false);
   out.cut = text.length > MAX_TEXT_CHARS;
   const lines = text.slice(0, MAX_TEXT_CHARS).split(/\r?\n/);
+  if (out.cut) lines.pop();
   for (let i = 0; i < lines.length; i++) {
     const s = (lines[i] ?? "").trim();
     if (s.length === 0) continue;
@@ -399,7 +401,8 @@ export function processLines(text: string, type: string): Batch {
     } else {
       out.bad += 1;
     }
-    out.items.push({ line: i + 1, input: s.length > 60 ? s.slice(0, 60) + "..." : s, enc: enc });
+    const input = s.length > MAX_VALUE ? s.slice(0, MAX_VALUE) + "..." : s;
+    out.items.push({ line: i + 1, input: input, enc: enc });
   }
   return out;
 }

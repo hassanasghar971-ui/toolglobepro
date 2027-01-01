@@ -193,13 +193,15 @@ export function fileStem(title: string): string {
   return t === "" ? "chart" : t;
 }
 
-/* Reads "1200", "1,200", "1.200,50", "$5", "45%", "-3". NaN when it is not a number. */
+/* Reads "1200", "1,200", "1.200,50", "$5", "-$5", "45%", "-3". NaN when it is not a number. */
 export function parseNumber(cell: string): number {
   const t = cell.replace(/[\s\u00a0]/g, "");
-  const m = t.match(/^([-+]?)[\u0024\u20ac\u00a3\u00a5\u20b9]?([-+]?)(\.?\d[\d.,]*)%?$/);
+  const m = t.match(
+    /^([-+]?)([\u0024\u20ac\u00a3\u00a5\u20b9]?)\s*([-+]?)(\.?\d[\d.,]*)%?$/,
+  );
   if (!m) return NaN;
-  const neg = m[1] === "-" ? true : m[2] === "-";
-  let body = m[3] ?? "";
+  const neg = m[1] === "-" || m[3] === "-";
+  let body = m[4] ?? "";
   const hasC = body.indexOf(",") >= 0;
   const hasD = body.indexOf(".") >= 0;
   if (hasC && hasD) {
@@ -302,10 +304,14 @@ export function parseData(text: string, words: Words): ChartData {
   const wanted = maxCells - 1;
   const nSeries = Math.min(MAX_SERIES, wanted);
   const seriesCut = Math.max(0, wanted - MAX_SERIES);
+  const seriesBase =
+    typeof words?.series === "string" && words.series.trim() !== ""
+      ? words.series.trim()
+      : "Series";
   const series: Series[] = [];
   for (let j = 0; j < nSeries; j++) {
     const head = hasHeader ? (first[j + 1] ?? "").trim() : "";
-    const name = head !== "" ? head : nSeries > 1 ? words.series + " " + String(j + 1) : "";
+    const name = head !== "" ? head : nSeries > 1 ? seriesBase + " " + String(j + 1) : "";
     series.push({ name: name.slice(0, 40), values: [] });
   }
   const labels: string[] = [];
@@ -639,6 +645,7 @@ function pieSvg(
 ): string {
   let total = 0;
   for (const p of pieces) total += p.value;
+  if (total <= 0) return "";
   const avail = g.bottom - g.top;
   const r = Math.max(40, Math.min((g.W - 2 * g.pad) / 2, avail / 2) * 0.96);
   const cx = g.W / 2;

@@ -33,11 +33,12 @@ function getCrcTable(): Uint32Array {
 
 function crcUpdate(crc: number, data: Uint8Array): number {
   const table = getCrcTable();
-  let c = crc;
+  let c = crc >>> 0;
   for (let i = 0; i < data.length; i++) {
-    c = table[(c ^ data[i]) & 0xff] ^ (c >>> 8);
+    const byte = data[i] ?? 0;
+    c = (table[(c ^ byte) & 0xff] ?? 0) ^ (c >>> 8);
   }
-  return c;
+  return c >>> 0;
 }
 
 const CRC_CHUNK = 4 * 1024 * 1024;
@@ -80,16 +81,19 @@ function dosDateTime(ms: number): { time: number; date: number } {
   };
 }
 
-function safeName(raw: string): string {
+function safeName(raw: string, reserveSuffixLen = 0): string {
+  const maxLen = Math.max(12, 200 - reserveSuffixLen);
   let name = raw
+    .trim()
     .replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_")
     .replace(/^\.+/, "")
     .trim();
   if (!name) name = "file";
-  if (name.length > 200) {
+  if (name.length > maxLen) {
     const dot = name.lastIndexOf(".");
     const ext = dot > 0 && name.length - dot <= 10 ? name.slice(dot) : "";
-    name = name.slice(0, 200 - ext.length) + ext;
+    const stemMax = Math.max(1, maxLen - ext.length);
+    name = name.slice(0, stemMax) + ext;
   }
   return name;
 }
@@ -101,11 +105,13 @@ function uniqueNames(names: string[]): string[] {
     let candidate = base;
     let counter = 2;
     while (used.has(candidate.toLowerCase())) {
-      const dot = base.lastIndexOf(".");
+      const suffix = ` (${counter})`;
+      const trimmedBase = safeName(raw, suffix.length);
+      const dot = trimmedBase.lastIndexOf(".");
       candidate =
         dot > 0
-          ? `${base.slice(0, dot)} (${counter})${base.slice(dot)}`
-          : `${base} (${counter})`;
+          ? `${trimmedBase.slice(0, dot)}${suffix}${trimmedBase.slice(dot)}`
+          : `${trimmedBase}${suffix}`;
       counter++;
     }
     used.add(candidate.toLowerCase());
@@ -130,16 +136,25 @@ export async function createZip(
     );
   }
 
+  const encoder = new TextEncoder();
+  const names = uniqueNames(entries.map((e) => e.name));
+
   let totalBytes = 0;
-  for (const entry of entries) totalBytes += entry.blob.size;
-  if (totalBytes > MAX_ZIP_BYTES) {
+  let estimatedHeaders = 22; // End of central directory record
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
+    if (!entry) continue;
+    const nameLen = encoder.encode(names[i] ?? "file").length;
+    totalBytes += entry.blob.size;
+    estimatedHeaders += 30 + nameLen + 46 + nameLen;
+  }
+
+  if (totalBytes + estimatedHeaders > MAX_ZIP_BYTES) {
     throw new Error(
       "The combined size is above 4 GB, which is the limit for a single ZIP. Download the files individually instead.",
     );
   }
 
-  const names = uniqueNames(entries.map((e) => e.name));
-  const encoder = new TextEncoder();
   const body: BlobPart[] = [];
   const central: BlobPart[] = [];
   let offset = 0;
@@ -149,8 +164,9 @@ export async function createZip(
 
   for (let i = 0; i < entries.length; i++) {
     const entry = entries[i];
+    if (!entry) continue;
     const size = entry.blob.size;
-    const nameBytes = encoder.encode(names[i]);
+    const nameBytes = encoder.encode(names[i] ?? "file");
     const { time, date } = dosDateTime(entry.lastModified ?? Date.now());
 
     const crc = await crcOfBlob(entry.blob, (count) => {
@@ -199,7 +215,7 @@ export async function createZip(
     centralSize += header.length;
     offset += local.length + size;
 
-    if (offset > MAX_ZIP_BYTES) {
+    if (offset + centralSize + 22 > MAX_ZIP_BYTES) {
       throw new Error("The ZIP would be larger than 4 GB. Download the files individually instead.");
     }
   }

@@ -234,22 +234,30 @@ export async function readImageSize(
   }
 
   if (type === "image/webp") {
-    if (len < 30) return null;
-    const tag = String.fromCharCode(head[12], head[13], head[14], head[15]);
+    if (len < 16) return null;
+    const tag = String.fromCharCode(
+      head[12] ?? 0,
+      head[13] ?? 0,
+      head[14] ?? 0,
+      head[15] ?? 0,
+    );
     if (tag === "VP8 ") {
+      if (len < 30) return null;
       return {
         width: view.getUint16(26, true) & 0x3fff,
         height: view.getUint16(28, true) & 0x3fff,
       };
     }
     if (tag === "VP8L") {
+      if (len < 25) return null;
       const bits = view.getUint32(21, true);
       return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 };
     }
     if (tag === "VP8X") {
+      if (len < 30) return null;
       return {
-        width: 1 + (head[24] | (head[25] << 8) | (head[26] << 16)),
-        height: 1 + (head[27] | (head[28] << 8) | (head[29] << 16)),
+        width: 1 + ((head[24] ?? 0) | ((head[25] ?? 0) << 8) | ((head[26] ?? 0) << 16)),
+        height: 1 + ((head[27] ?? 0) | ((head[28] ?? 0) << 8) | ((head[29] ?? 0) << 16)),
       };
     }
     return null;
@@ -263,7 +271,7 @@ export async function readImageSize(
         i++;
         continue;
       }
-      const marker = head[i + 1];
+      const marker = head[i + 1] ?? 0;
       if (marker === 0xff) {
         i++;
         continue;
@@ -276,11 +284,11 @@ export async function readImageSize(
         marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
       if (isFrame) {
         return {
-          height: (head[i + 5] << 8) | head[i + 6],
-          width: (head[i + 7] << 8) | head[i + 8],
+          height: ((head[i + 5] ?? 0) << 8) | (head[i + 6] ?? 0),
+          width: ((head[i + 7] ?? 0) << 8) | (head[i + 8] ?? 0),
         };
       }
-      const segmentLength = (head[i + 2] << 8) | head[i + 3];
+      const segmentLength = ((head[i + 2] ?? 0) << 8) | (head[i + 3] ?? 0);
       if (segmentLength < 2) return null;
       i += 2 + segmentLength;
     }

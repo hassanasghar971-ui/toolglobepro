@@ -117,6 +117,18 @@ interface Parsed {
   note: string;
 }
 
+/* Keeps integers too large for JavaScript as exact text. */
+function parseExact(json: string): unknown {
+  const value: unknown = JSON.parse(json);
+  if (!/\d{16}/.test(json)) return value;
+  const safe = json.replace(
+    /"[^"\\]*(?:\\.[^"\\]*)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
+    (m) =>
+      m.startsWith('"') || /[.eE]/.test(m) || Number.isSafeInteger(Number(m)) ? m : '"' + m + '"',
+  );
+  return safe === json ? value : JSON.parse(safe);
+}
+
 function parseInput(text: string): Parsed {
   const clean = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
   const trimmed = clean.trim();
@@ -124,34 +136,30 @@ function parseInput(text: string): Parsed {
     return { ok: false, value: [], error: "There is no JSON to convert.", note: "" };
   }
   try {
-    return { ok: true, value: JSON.parse(trimmed), error: "", note: "" };
+    return { ok: true, value: parseExact(trimmed), error: "", note: "" };
   } catch (e) {
     const first = e instanceof Error ? e.message : "Invalid JSON.";
-    const lines = trimmed
-      .split("\n")
-      .map((l) => l.trim())
-      .filter((l) => l !== "");
-    if (lines.length > 1) {
-      const items: unknown[] = [];
-      let good = true;
-      for (let i = 0; i < lines.length; i++) {
-        try {
-          items.push(JSON.parse(lines[i] ?? ""));
-        } catch {
-          good = false;
-          break;
-        }
-      }
-      if (good) {
-        return {
-          ok: true,
-          value: items,
-          error: "",
-          note: "Read as JSON Lines (one JSON value per line).",
-        };
+    const lines = trimmed.split("\n");
+    const items: unknown[] = [];
+    let badLine = 0;
+    for (let i = 0; i < lines.length; i++) {
+      const line = (lines[i] ?? "").trim();
+      if (line === "") continue;
+      try {
+        items.push(parseExact(line));
+      } catch {
+        badLine = i + 1;
+        break;
       }
     }
-    return { ok: false, value: [], error: "This is not valid JSON: " + first, note: "" };
+    if (badLine === 0 && items.length > 1) {
+      return { ok: true, value: items, error: "", note: "Read as JSON Lines (one JSON value per line)." };
+    }
+    const error =
+      badLine > 1 && items.length > 0
+        ? "Line " + badLine + " is not valid JSON."
+        : "This is not valid JSON: " + first;
+    return { ok: false, value: [], error, note: "" };
   }
 }
 
@@ -172,7 +180,9 @@ function addValue(
       return;
     }
   }
-  out.set(name, value);
+  let key = name;
+  for (let n = 2; out.has(key); n++) key = name + "_" + n;
+  out.set(key, value);
 }
 
 function toRow(item: unknown, s: JsonCsvSettings): Map<string, unknown> {
@@ -253,13 +263,21 @@ export function convertJson(text: string, s: JsonCsvSettings): ConvertResult {
     return fail("The JSON must be an array or an object, not a single value.");
   }
   if (isPlainObject(data)) {
-    const keys = Object.keys(data);
+    const obj = data;
+    const keys = Object.keys(obj);
     const firstKey = keys[0] ?? "";
-    if (keys.length === 1) {
-      const only = data[firstKey];
-      if (Array.isArray(only)) {
-        notes.push('Used the list found inside "' + firstKey + '".');
-        data = only;
+    if (keys.length === 1 && Array.isArray(obj[firstKey])) {
+      notes.push('Used the list found inside "' + firstKey + '".');
+      data = obj[firstKey];
+    } else {
+      const listKey = keys.find((k) => {
+        const v = obj[k];
+        return Array.isArray(v) && v.length > 0 && v.every(isPlainObject);
+      });
+      if (listKey !== undefined) {
+        notes.push(
+          'Converted as one row. To get one row per item in "' + listKey + '", paste only that list.',
+        );
       }
     }
   }
@@ -299,12 +317,22 @@ export function convertJson(text: string, s: JsonCsvSettings): ConvertResult {
     );
   }
 
-  for (let r = 0; r < rows.length; r++) {
-    const row = rows[r];
-    if (row !== undefined && row.size < cols.length) ragged += 1;
+  const parents = new Set<string>();
+  if (s.flatten) {
+    for (const c of cols) {
+      for (let i = c.indexOf("."); i >= 0; i = c.indexOf(".", i + 1)) parents.add(c.slice(0, i));
+    }
+  }
+  const used = cols.filter((c) => !parents.has(c) || rows.some((row) => (row.get(c) ?? null) !== null));
+  cols.length = 0;
+  for (const c of used) cols.push(c);
+  if (cols.length === 0) return fail("No fields were found to turn into columns.");
+
+  for (const row of rows) {
+    if (cols.some((c) => !row.has(c))) ragged += 1;
   }
   if (ragged > 0) {
-    notes.push(ragged + " rows were missing some columns. Those cells are left empty.");
+    notes.push("Rows missing some columns: " + ragged + ". Those cells are left empty.");
   }
 
   const delim = delimiterChar(s.delimiter);
@@ -323,10 +351,10 @@ export function convertJson(text: string, s: JsonCsvSettings): ConvertResult {
       const key = cols[c] ?? "";
       const v = row.get(key);
       let t = v === undefined ? "" : cellText(v, s);
-      if (s.safeFormulas && typeof v === "string") t = guardFormula(t);
+      if (s.safeFormulas && (typeof v === "string" || Array.isArray(v))) t = guardFormula(t);
       cells.push(escapeField(t, delim, s.quoteAll));
     }
-    lines.push(cells.join(delim));
+    lines.push(cells.join(delim) || '""');
   }
 
   return {

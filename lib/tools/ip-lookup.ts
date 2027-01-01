@@ -22,7 +22,7 @@ export const ipLookup = {
   schemaType: "WebApplication",
   datePublished: "2025-11-01",
   dateModified: "2026-12-31",
-  related: ["ip-subnet-calculator", "browser-info", "password-generator"],
+  related: ["ip-subnet-calculator", "ip-address-converter", "dns-lookup"],
   features: [
     "Detects public IPv4 and IPv6 addresses",
     "Shows approximate geographic location (country, region, city)",
@@ -57,6 +57,13 @@ export const ipLookup = {
       paragraphs: [
         "The quickest way to test a VPN is to load this page with the VPN off, note the address and city, then turn the VPN on and reload. The IP and location should change to the VPN server's. If they still show your real provider, the VPN may not be connected or may be leaking traffic.",
         "Hosting panels, firewalls and some APIs ask for your public IP so they can add it to an allow-list. Copy it here instead of typing it by hand. Home connections often receive a new address from time to time, so an address you allow-listed last month may no longer be yours.",
+      ],
+    },
+    {
+      heading: "Looking up another IP address",
+      paragraphs: [
+        "You can also paste an IPv4 or IPv6 address from a server log, an email header or a firewall alert. The address you enter is sent to a third-party lookup service. Treat the result as a clue about the network and approximate area, not as proof of who used the address.",
+        "The page also shows details your browser reports, such as time zone, language, screen size and user agent. These are read on your device and are useful when reporting a website problem.",
       ],
     },
   ],

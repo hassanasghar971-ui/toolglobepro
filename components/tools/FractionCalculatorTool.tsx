@@ -1,4 +1,4 @@
-// File path: components/tools/FractionCalculatorTool.tsx (verify exact path in your repo)
+// File path: components/tools/FractionCalculatorTool.tsx
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -217,7 +217,7 @@ export default function FractionCalculatorTool() {
   const labelA = operandLabel(f.a);
   const labelB = operandLabel(f.b);
 
-  let headline = T.barPrompt;
+  let headline: string = T.barPrompt;
   if (ok) {
     if (f.tab === "calc") {
       headline =

@@ -59,7 +59,8 @@ function DroppedNotice({ chars }: { chars: string[] }) {
   if (chars.length === 0) return null;
   return (
     <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
-      These characters have no Latin equivalent and were removed:{" "}
+      Scripts without a mapping (such as Chinese or Hindi) are dropped in ASCII mode. These characters have no Latin
+      equivalent and were removed:{" "}
       <span className="font-mono font-semibold">{chars.join(" ")}</span>. Turn off “Transliterate to ASCII” to keep
       them.
     </p>

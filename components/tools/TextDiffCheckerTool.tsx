@@ -205,7 +205,7 @@ function SidePanel({ id, label, side, onChange, onError }: SidePanelProps) {
       }
       try {
         const text = await file.text();
-        if (text.slice(0, 2000).includes("\u0000")) {
+        if (text.startsWith("%PDF") || text.slice(0, 2000).includes("\u0000")) {
           onError(`${file.name} looks like a binary file, not plain text.`);
           return;
         }
@@ -680,24 +680,24 @@ export default function TextDiffCheckerTool() {
                           </option>
                         ))}
                       </select>
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        disabled={!canPatch}
+                        onClick={copyPatch}
+                      >
+                        {copied ? "Copied!" : "Copy diff"}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        disabled={!canPatch}
+                        onClick={downloadPatch}
+                      >
+                        Download .diff
+                      </button>
                     </>
                   )}
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    disabled={!canPatch}
-                    onClick={copyPatch}
-                  >
-                    {copied ? "Copied!" : "Copy diff"}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    disabled={!canPatch}
-                    onClick={downloadPatch}
-                  >
-                    Download .diff
-                  </button>
                 </div>
               </div>
 
@@ -797,6 +797,9 @@ export default function TextDiffCheckerTool() {
                           <span className="w-10 shrink-0 select-none px-2 text-right text-slate-400">
                             {item.left?.aNo ?? ""}
                           </span>
+                          <span className="w-4 shrink-0 select-none text-center text-slate-500">
+                            {item.left ? rowSign(item.left.type) : ""}
+                          </span>
                           <span className="min-w-0 flex-1 pr-2 whitespace-pre-wrap break-words">
                             {item.left ? <RowText row={item.left} /> : "\u00a0"}
                           </span>
@@ -808,6 +811,9 @@ export default function TextDiffCheckerTool() {
                         >
                           <span className="w-10 shrink-0 select-none px-2 text-right text-slate-400">
                             {item.right?.bNo ?? ""}
+                          </span>
+                          <span className="w-4 shrink-0 select-none text-center text-slate-500">
+                            {item.right ? rowSign(item.right.type) : ""}
                           </span>
                           <span className="min-w-0 flex-1 pr-2 whitespace-pre-wrap break-words">
                             {item.right ? <RowText row={item.right} /> : "\u00a0"}

@@ -1,3 +1,4 @@
+// File path: components/tools/FractionCalculatorTool.tsx (verify exact path in your repo)
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -33,6 +34,22 @@ const BAR: CSSProperties = {
 
 function pad2(n: number): string {
   return n < 10 ? "0" + String(n) : String(n);
+}
+
+function cloneOperand(o: Operand): Operand {
+  return { neg: o.neg, whole: o.whole, top: o.top, bottom: o.bottom };
+}
+
+function cloneForm(f: Form): Form {
+  return {
+    tab: f.tab,
+    op: f.op,
+    maxBottom: f.maxBottom,
+    a: cloneOperand(f.a),
+    b: cloneOperand(f.b),
+    s: cloneOperand(f.s),
+    dec: f.dec,
+  };
 }
 
 function OperandBox(props: { id: string; title: string; value: Operand; onChange: (v: Operand) => void }) {
@@ -131,7 +148,8 @@ export default function FractionCalculatorTool() {
   const [canUndo, setCanUndo] = useState(false);
   const undoRef = useRef(new Array<Form>());
   const armTimer = useRef(0);
-  const resultRef = useRef(null as unknown as HTMLElement);
+  const goTimer = useRef(0);
+  const resultRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     let fromLink = false;
@@ -144,7 +162,7 @@ export default function FractionCalculatorTool() {
           fromLink = true;
         }
       }
-    } catch (err) {
+    } catch {
       /* the link could not be read, so it is ignored */
     }
     if (!fromLink) {
@@ -154,7 +172,7 @@ export default function FractionCalculatorTool() {
           const s = cleanSettings(JSON.parse(raw) as Partial<Settings>);
           setF((p) => ({ ...p, tab: s.tab, op: s.op, maxBottom: s.maxBottom }));
         }
-      } catch (err) {
+      } catch {
         /* saved settings could not be read, defaults stay */
       }
     } else {
@@ -171,7 +189,7 @@ export default function FractionCalculatorTool() {
         window.localStorage.setItem(KEY, JSON.stringify({ tab: f.tab, op: f.op, maxBottom: f.maxBottom }));
         const d = new Date();
         setSavedAt(pad2(d.getHours()) + ":" + pad2(d.getMinutes()));
-      } catch (err) {
+      } catch {
         setSavedAt("");
       }
     }, 300);
@@ -181,13 +199,14 @@ export default function FractionCalculatorTool() {
   useEffect(() => {
     return () => {
       window.clearTimeout(armTimer.current);
+      window.clearTimeout(goTimer.current);
     };
   }, []);
 
   const view = useMemo(() => {
     try {
       return { failed: false, v: compute(f) };
-    } catch (err) {
+    } catch {
       return { failed: true, v: compute(emptyForm()) };
     }
   }, [f]);
@@ -229,15 +248,20 @@ export default function FractionCalculatorTool() {
 
   const copyText = async (text: string): Promise<void> => {
     try {
+      if (typeof navigator === "undefined" || typeof navigator.clipboard === "undefined") {
+        setNotice(T.copyFail);
+        return;
+      }
       await navigator.clipboard.writeText(text);
       setNotice(T.copied);
-    } catch (err) {
+    } catch {
       setNotice(T.copyFail);
     }
   };
 
   const goToResult = (): void => {
-    window.setTimeout(() => {
+    window.clearTimeout(goTimer.current);
+    goTimer.current = window.setTimeout(() => {
       const el = resultRef.current;
       if (!el) return;
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -247,7 +271,7 @@ export default function FractionCalculatorTool() {
   };
 
   const pushUndo = (): void => {
-    undoRef.current.push({ ...f });
+    undoRef.current.push(cloneForm(f));
     if (undoRef.current.length > 10) undoRef.current.shift();
     setCanUndo(true);
   };
@@ -279,7 +303,7 @@ export default function FractionCalculatorTool() {
 
   const onSwap = (): void => {
     pushUndo();
-    setF((p) => ({ ...p, a: p.b, b: p.a }));
+    setF((p) => ({ ...p, a: cloneOperand(p.b), b: cloneOperand(p.a) }));
     setNotice(T.swapDone);
   };
 
@@ -300,10 +324,14 @@ export default function FractionCalculatorTool() {
 
   const onShare = async (): Promise<void> => {
     try {
+      if (typeof navigator === "undefined" || typeof navigator.clipboard === "undefined") {
+        setNotice(T.copyFail);
+        return;
+      }
       const url = window.location.origin + window.location.pathname + "#s=" + encodeURIComponent(encodeForm(f));
       await navigator.clipboard.writeText(url);
       setNotice(T.shareDone);
-    } catch (err) {
+    } catch {
       setNotice(T.copyFail);
     }
   };

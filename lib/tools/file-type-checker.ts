@@ -1,4 +1,7 @@
-export const fileTypeCheckerTool = {
+// File path: lib/tools/file-type-checker.ts (verify exact path in your repo)
+import type { ToolDefinition } from "@/lib/types";
+
+export const fileTypeCheckerTool: ToolDefinition = {
   slug: "file-type-checker",
   name: "File Type Checker",
   h1: "Free File Type Checker: Find the Real Format of Any File",
@@ -21,11 +24,11 @@ export const fileTypeCheckerTool = {
     "check if a file was renamed",
   ],
   intro:
-    "A file name is only a label, and anyone can change it. This free file type checker looks at the first and last bytes of a file, finds the format hidden inside, and tells you whether the name matches. Choose one file or a whole batch, read the colour-coded result, and copy or download a report. Free Forever, no sign-up, and nothing leaves your phone or computer.",
+    "A file name is only a label, and anyone can change it. This free file type checker looks at the first and last bytes of a file, finds the format hidden inside, and tells you whether the name matches. Choose one file or a whole batch, read the colour-coded result, and copy or download a report. It is free with no sign-up, and nothing leaves your phone or computer.",
   howTo: [
     "Open the Check files tab and tap Choose files. Pick one file or many from your phone or computer.",
     "Read the badge on each card: OK, Note, Check or Warning. The line under the name says what the file really is.",
-    "Tap Only files that need a look to hide the files that match their names.",
+    "Tap Only files that need a look to show just the Check and Warning results.",
     "Use Copy on one card, or Copy report and Download CSV for the whole list.",
     "Have only a few bytes, not the file? Open Paste hex bytes, paste them, and add the file name to compare.",
   ],
@@ -35,6 +38,13 @@ export const fileTypeCheckerTool = {
       paragraphs: [
         "Most file formats begin with a short, fixed pattern of bytes, often called a signature or magic number. A PNG picture always starts with the same eight bytes, and a PDF starts with the text %PDF-. The checker reads the start of your file, compares it with a built-in list of well-known signatures, and names the format it finds.",
         "For container formats such as Word, Excel and PowerPoint files, it also reads the end of the file and looks at the names stored inside, because these files are ZIP containers under the hood.",
+      ],
+    },
+    {
+      heading: "Common file signatures",
+      paragraphs: [
+        "You can recognise many formats from their first bytes, written in hex. PNG starts with 89 50 4E 47 0D 0A 1A 0A, JPEG with FF D8 FF, and GIF with 47 49 46 38. A PDF normally starts with 25 50 44 46 2D, which spells %PDF-.",
+        "A ZIP archive starts with 50 4B 03 04, and so do most modern Office files. RAR starts with 52 61 72 21 1A, 7-Zip with 37 7A BC AF 27 1C, and Gzip with 1F 8B. Windows programs begin with 4D 5A, the letters MZ.",
       ],
     },
     {
@@ -125,7 +135,7 @@ export const fileTypeCheckerTool = {
     "email-header-analyzer",
   ],
   datePublished: "2026-12-23",
-  dateModified: "2026-12-23",
+  dateModified: "2027-01-02",
 };
 
 export default fileTypeCheckerTool;

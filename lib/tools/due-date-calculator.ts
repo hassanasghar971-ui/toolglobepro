@@ -1,4 +1,6 @@
-export const dueDateCalculatorTool = {
+// File path: lib/tools/due-date-calculator.ts (verify exact path in your repo)
+import type { ToolDefinition } from "@/lib/types";
+export const dueDateCalculatorTool: ToolDefinition = {
   slug: "due-date-calculator",
   name: "Pregnancy Due Date Calculator",
   h1: "Free Pregnancy Due Date Calculator: Find Your Due Date and Week",
@@ -21,10 +23,10 @@ export const dueDateCalculatorTool = {
     "trimester calculator",
   ],
   intro:
-    "This free pregnancy due date calculator works out your estimated due date from the first day of your last period, a known conception date, an IVF embryo transfer or a dating scan. It also shows how many weeks pregnant you are today, which trimester you are in, how many days are left and the dates you reach key weeks. It is free forever, needs no sign-up, and the dates you pick never leave your phone.",
+    "This free pregnancy due date calculator works out your estimated due date from the first day of your last period, a known conception date, an IVF embryo transfer or a dating scan. It also shows how many weeks pregnant you are today, which trimester you are in, how many days are left and the dates you reach key weeks. It is free, needs no sign-up, and works out the dates in your browser.",
   howTo: [
     "Choose how you want to count: last period, conception date, IVF transfer or scan.",
-    "Pick the date with the calendar, or type it as year-month-day. Tap Load example to see a finished result at once.",
+    "Pick or type the date in the date box. Tap Load example to see a finished result at once.",
     "For a last period, check the cycle length. For IVF, choose the age of the embryo. For a scan, type the weeks and days from the report.",
     "Read your estimated due date, today's week and the days left. Tap Copy next to any row, or Copy summary to keep them all.",
     "Download the calendar file to add the due date, and the key dates if you like, to your phone calendar.",
@@ -33,7 +35,7 @@ export const dueDateCalculatorTool = {
     {
       heading: "How the estimated due date is worked out",
       paragraphs: [
-        "A pregnancy is counted as 40 weeks, which is 280 days. When you start from your last period, the calculator adds 280 days to its first day. This is the same as adding seven days and nine months, a rule many clinics still use.",
+        "A pregnancy is counted as 40 weeks, which is 280 days. When you start from your last period, the calculator adds 280 days to its first day. This is close to the traditional rule of adding nine months and seven days, although the two can differ by a few days.",
         "If your cycle is longer or shorter than 28 days, the date moves by the difference. A 32-day cycle moves the date four days later. The method assumes ovulation about two weeks before the next period.",
         "From a conception date the count is 266 days. For IVF it is 266 days minus the age of the embryo on the day of transfer, so a 5-day embryo gives 261 days from transfer. For a scan, the calculator counts back from the weeks and days on the report.",
       ],
@@ -49,7 +51,7 @@ export const dueDateCalculatorTool = {
       heading: "Weeks, days and trimesters",
       paragraphs: [
         "Pregnancy is described in finished weeks and extra days. 12 weeks and 3 days means you are in your 13th week. The result shows both, so the number you see here matches what you hear at a clinic.",
-        "The first trimester runs to the end of week 13, the second from 14 weeks to the end of week 27, and the third from 28 weeks. Some clinics use slightly different cut-offs, so the key dates list is a guide.",
+        "The first trimester runs up to 13 weeks and 6 days, the second from 14 weeks to 27 weeks and 6 days, and the third from 28 weeks. Some sources use slightly different cut-offs.",
       ],
     },
     {
@@ -60,10 +62,16 @@ export const dueDateCalculatorTool = {
       ],
     },
     {
-      heading: "Privacy and honest limits",
+      heading: "Worked examples",
       paragraphs: [
-        "Pregnancy dates are personal, so this page does not save them. Only the tab you chose and a tick box are kept in this browser, and the dates are gone when you close the page.",
-        "The result is an estimate and not medical advice. It does not predict fertile days, does not change dates for twins and cannot tell you whether a pregnancy is healthy. Talk to your doctor or midwife about anything that worries you.",
+        "If the last period began on 1 January 2026 and the cycle is 28 days, the estimated due date is 8 October 2026. With a 32-day cycle it moves to 12 October 2026.",
+        "For a 5-day embryo transferred on 1 March 2026, adding 261 days gives an estimated due date of 17 November 2026.",
+      ],
+    },
+    {
+      heading: "Where the method comes from",
+      paragraphs: [
+        "The 280-day count and the IVF calculation follow standard obstetric dating, as described in the American College of Obstetricians and Gynecologists (ACOG) Committee Opinion 700, Methods for Estimating the Due Date. That guidance also explains when an ultrasound scan should change the date.",
       ],
     },
   ],
@@ -126,7 +134,6 @@ export const dueDateCalculatorTool = {
     "hijri-date-converter",
   ],
   datePublished: "2026-12-25",
-  dateModified: "2026-12-25",
+  dateModified: "2027-01-02",
 };
-
 export default dueDateCalculatorTool;

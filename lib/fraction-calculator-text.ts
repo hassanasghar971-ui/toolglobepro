@@ -16,7 +16,7 @@ export const T = {
   bottomLabel: "Bottom number",
   negLabel: "Negative (minus)",
   inputHint:
-    "For 2 3/4, type 2 in Whole number, 3 in Top number and 4 in Bottom number. For a plain fraction such as 3/4, leave Whole number empty. Up to 4 digits in each box.",
+    "For 2 3/4, type 2 in Whole number, 3 in Top number and 4 in Bottom number, or paste 2 3/4 into any of the three boxes. For 3/4, leave Whole number empty. Up to 4 digits in each box.",
   opLabel: "What to do with them",
   ops: {
     add: "Add (+)",
@@ -91,7 +91,7 @@ export const T = {
         : note === "same"
           ? "Exactly equal."
           : note === "near"
-            ? "Off by about " + err + "."
+            ? "Off by " + err + "."
             : "",
   copyBtn: "Copy",
   copyResult: "Copy result",

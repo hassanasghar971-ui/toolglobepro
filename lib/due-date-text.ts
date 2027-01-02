@@ -1,3 +1,4 @@
+// File path: lib/due-date-text.ts (verify exact path in your repo)
 export const T = {
   title: "Pregnancy due date calculator",
   tabsLabel: "How do you want to count?",
@@ -64,14 +65,15 @@ export const T = {
   } as Record<string, string>,
   problems: {
     nodate: "Pick a date to see your due date.",
-    baddate: "That date is not valid. Use the calendar, or type it as year-month-day, between 2000 and 2100.",
+    baddate: "That date is not valid. Pick a date between 2000 and 2100.",
     cycle: "Cycle length must be a whole number from 20 to 45 days.",
     ivfday: "Choose the age of the embryo: 3, 5 or 6 days.",
     scanweeks: "Weeks on the scan report must be a whole number from 4 to 42.",
     scandays: "Extra days must be a whole number from 0 to 6.",
   } as Record<string, string>,
   warns: {
-    future: "That start date is in the future, so these are planning dates only.",
+    future: "Counting has not started yet, so treat these as planning dates.",
+    ahead: "The date you entered is in the future. Please check it.",
     longago: "That start date is more than 44 weeks ago, so the due date has long passed. Check the year.",
   } as Record<string, string>,
   keyTitle: "Key dates",
@@ -130,5 +132,7 @@ export const T = {
     "Dates are shown in English day-month-year order. Week counts follow the common 40-week method.",
   ],
   privacyNote:
-    "Private by design: the dates you pick stay on this phone. Nothing is uploaded or saved, and they are gone when you close the page.",
-};
+    "Private by design: the dates you pick stay on this device. This calculator does not upload or save them.",
+  estimateNote:
+    "This is an estimate, not medical advice. Confirm your date with a doctor or midwife. If you have pain, bleeding or other worries, seek medical care promptly.",
+} as const;

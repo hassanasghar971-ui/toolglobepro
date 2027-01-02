@@ -149,7 +149,7 @@ export const T = {
         return (
           "Mode: " +
           g(0) +
-          " (each appears " +
+          (g(0).includes(",") ? " (each appears " : " (appears ") +
           g(1) +
           " times, the most of any number)"
         );
@@ -235,7 +235,7 @@ export const T = {
   copyFail: "Could not copy automatically. Select the text and copy it by hand.",
   linkCopied: "Link copied. It holds your numbers in plain text.",
   linkTooLong:
-    "Too many numbers for a link (about 1,500 characters of encoded data limit). Copy the results instead.",
+    "Too many numbers for a link (limit about 1,500 characters). Copy the results instead.",
   nothingYet: "Add some numbers first.",
   pasted: "Pasted",
   pasteFail:
@@ -740,7 +740,7 @@ export function decodeShare(raw: string): Decoded {
     form: emptyForm(),
     settings: defaultSettings(),
   };
-  if (!raw || raw.length > MAX_SHARE_CHARS * 4) return bad;
+  if (!raw || raw.length > MAX_SHARE_CHARS * 9) return bad;
   try {
     const o = JSON.parse(decodeURIComponent(raw)) as Record<string, unknown>;
     if (typeof o !== "object" || o === null) return bad;
@@ -778,7 +778,7 @@ export const averageCalculatorTool: ToolDefinition = {
     "outlier calculator",
   ],
   intro:
-    "This is a Free Forever average calculator that works out the mean, median and mode of any list of numbers, together with the range, quartiles, standard deviation, variance and a simple outlier check. Paste a column from a spreadsheet or type numbers separated by spaces or commas, and the answers appear straight away with the working written out underneath, so you can follow every step. A second tab handles a weighted average, where some values count for more than others. Everything runs online in your browser with no sign-up, and the numbers you type are never sent anywhere.",
+    "This free average calculator works out the mean, median and mode of any list of numbers, together with the range, quartiles, standard deviation, variance and a simple outlier check. Paste a column from a spreadsheet or type numbers separated by spaces or commas, and the answers appear straight away with the working written out underneath, so you can follow every step. A second tab handles a weighted average, where some values count for more than others. Everything runs online in your browser with no sign-up, and the numbers you type are never sent anywhere.",
   howTo: [
     "Choose the Mean, median, mode tab for a plain list, or Weighted average if each number has its own weight.",
     "Type or paste your numbers into the box. Separate them with spaces, commas, semicolons or new lines, and use a dot for decimals.",
@@ -816,10 +816,11 @@ export const averageCalculatorTool: ToolDefinition = {
       ],
     },
     {
-      heading: "Honest notes about limits and privacy",
+      heading: "A worked example you can check",
       paragraphs: [
-        "The calculator handles up to 5,000 numbers at a time and tells you when anything was left out. A comma separates numbers, so a value such as 1,234 is read as two numbers; write 1234 instead. Quartiles can be calculated in more than one accepted way, which is why there is a choice of method.",
-        "Your numbers stay in the browser tab. They are not uploaded and not saved between visits; only your option choices are remembered. This is a checking aid for everyday work, not a substitute for statistical software.",
+        "Take the list 2, 4, 4, 4, 5, 5, 7, 9. The eight numbers add up to 40, so the mean is 5. The two middle values are 4 and 5, which makes the median 4.5, and the mode is 4. The population standard deviation is 2, while the sample figure is about 2.138.",
+        "The same list shows why the quartile method matters. Median of halves gives an upper quartile of 6, but Excel style gives 5.5. The lower quartile is 4 either way.",
+        "For a weighted example, suppose scores of 85, 90 and 70 carry weights of 30%, 20% and 50%. The weighted average is 78.5, while the plain average is about 81.67, because the lowest score carries the most weight.",
       ],
     },
   ],
@@ -882,7 +883,7 @@ export const averageCalculatorTool: ToolDefinition = {
     "compound-interest-calculator",
   ],
   datePublished: "2026-12-26",
-  dateModified: "2026-12-26",
+  dateModified: "2027-01-02",
 };
 
 export default averageCalculatorTool;

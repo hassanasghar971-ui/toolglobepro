@@ -1,3 +1,4 @@
+// File path: lib/ip-address-converter-text.ts (verify exact path in your repo)
 /* All user-facing strings. */
 
 function plural(n: number, one: string, many: string): string {
@@ -10,7 +11,7 @@ export const T = {
   oneLabel: "IP address",
   onePlaceholder: "192.168.1.1 or 2001:db8::1",
   oneHint:
-    "Dotted IPv4, a plain number like 3232235777, hex like 0xC0A80101, 32 binary digits in four groups, or IPv6. Square brackets and a % zone name are fine.",
+    "Dotted IPv4, a plain number like 3232235777, hex like 0xC0A80101, 32 binary digits, or IPv6. Square brackets and a % zone name are fine.",
   manyLabel: "Addresses, one per line",
   manyPlaceholder: "192.168.1.1\n8.8.8.8\n2001:db8::1",
   manyHint: function (max: number): string {
@@ -147,7 +148,7 @@ export const T = {
     v6count: "An IPv6 address has eight groups, or fewer if it uses the double colon (::) once.",
     v6big: "That number is too big for an IPv6 address.",
     unknown:
-      "This does not look like an IP address. Try dotted IPv4, a plain number, 0x hex, or an IPv6 address.",
+      "This does not look like an IP address. Domain names are not looked up. Try dotted IPv4, a plain number, 0x hex, or IPv6.",
   } as Record<string, string>,
   manySummary: function (total: number, ok: number, bad: number, v4: number, v6: number, pub: number): string {
     return (
@@ -194,7 +195,7 @@ export const T = {
   pasted: "Pasted.",
   pasteEmpty: "The clipboard is empty.",
   pasteFailed: "Paste is blocked here. Long-press the box and choose Paste instead.",
-  movedToMany: "Several lines found. Moved to Many at once.",
+  movedToMany: "Several addresses found. Moved to Many at once.",
   cleared: "Cleared.",
   undone: "Undone.",
   nothingToUndo: "Nothing to undo.",
@@ -219,7 +220,7 @@ export const T = {
   } as Record<string, string>,
   dash: "-",
   savedAt: function (t: string): string {
-    return "Saved in this browser at " + t;
+    return "Options saved in this browser at " + t;
   },
   limitsTitle: "What this tool can do, and its limits",
   canDo: [
@@ -236,6 +237,7 @@ export const T = {
     "A plain number above 4294967295 is read as an IPv6 number.",
     "The reverse DNS name is only the name that would be asked for. Nothing is looked up.",
     "Binary is shown for IPv4 only. IPv6 is shown in hex and as one number.",
+    "Spreadsheets may round very long numbers. Import the number column of a CSV as text to keep every digit.",
   ],
   privacy:
     "Everything is worked out in this browser. Nothing you type is sent anywhere or saved. Only your option choices are kept on this device.",

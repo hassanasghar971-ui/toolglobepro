@@ -1,11 +1,10 @@
+// File path: lib/file-type-checker-engine.ts (verify exact path in your repo)
 /* File Type Checker engine. Pure functions, no DOM. */
-
 export const TAB_KEYS: string[] = ["files", "hex"];
 export const HEAD_BYTES = 65536;
 export const TAIL_BYTES = 65536;
 export const MAX_FILES = 300;
 export const MAX_HEX_CHARS = 200000;
-
 export interface Kind {
   id: string;
   exts: string[];
@@ -13,7 +12,6 @@ export interface Kind {
   group: string;
   risk: number;
 }
-
 export interface Analysis {
   kindId: string;
   mime: string;
@@ -25,34 +23,27 @@ export interface Analysis {
   firstHex: string;
   firstAscii: string;
 }
-
 export interface Summary {
   total: number;
   counts: number[];
 }
-
 export interface ExampleItem {
   name: string;
   size: number;
   result: Analysis;
 }
-
 interface Found {
   id: string;
   detail: string;
   junk: number;
 }
-
 function k(id: string, exts: string, mime: string, group: string, risk: number): Kind {
   return { id: id, exts: exts === "" ? [] : exts.split(" "), mime: mime, group: group, risk: risk };
 }
-
 const TEXT_EXTS =
   "txt text log md markdown rst ini cfg conf config env properties yml yaml toml js mjs cjs jsx ts tsx css scss sass less py java c h cpp hpp cs go rs rb pl lua swift kt kts dart r sql sh bash zsh tex bib nfo diff patch gitignore vue svelte";
-
 const EMPTY_KIND = k("empty", "", "application/x-empty", "other", 0);
 const UNKNOWN_KIND = k("unknown", "", "application/octet-stream", "other", 0);
-
 const KINDS: Kind[] = [
   EMPTY_KIND,
   UNKNOWN_KIND,
@@ -130,7 +121,6 @@ const KINDS: Kind[] = [
   k("otf", "otf", "font/otf", "font", 0),
   k("ttc", "ttc", "font/collection", "font", 0),
 ];
-
 const KIND_BY_ID = new Map<string, Kind>();
 const KIND_BY_EXT = new Map<string, Kind>();
 for (const kd of KINDS) {
@@ -139,22 +129,20 @@ for (const kd of KINDS) {
     if (!KIND_BY_EXT.has(e)) KIND_BY_EXT.set(e, kd);
   }
 }
-
 function kindOf(id: string): Kind {
   return KIND_BY_ID.get(id) ?? UNKNOWN_KIND;
 }
-
 export function knownKindIds(): string[] {
   return KINDS.filter((kd) => kd.id !== "empty" && kd.id !== "unknown").map((kd) => kd.id);
 }
-
 const DECOY = "pdf doc docx xls xlsx ppt pptx jpg jpeg png gif txt mp3 mp4 zip rtf csv".split(" ");
 const DANGER = "exe scr com pif msi bat cmd ps1 vbs vbe wsf jar lnk hta apk reg cpl msc jse dll".split(" ");
-
+const PLAIN_OK = "csv tsv tab bat cmd php php3 php5 phtml".split(" ");
+const ZIP_BASED = "docx xlsx pptx odf epub jar apk".split(" ");
+const SCRIPT_EXTS = "ps1 vbs vbe wsf hta jse reg".split(" ");
 function at(b: Uint8Array, i: number): number {
   return b[i] ?? 0;
 }
-
 function has(b: Uint8Array, sig: number[], off: number): boolean {
   if (off < 0) return false;
   if (off + sig.length > b.length) return false;
@@ -163,22 +151,18 @@ function has(b: Uint8Array, sig: number[], off: number): boolean {
   }
   return true;
 }
-
 function txt(b: Uint8Array, off: number, len: number): string {
   let s = "";
   const end = Math.min(b.length, off + len);
   for (let i = off; i < end; i += 1) s += String.fromCharCode(at(b, i));
   return s;
 }
-
 function u32le(b: Uint8Array, off: number): number {
   return at(b, off) + at(b, off + 1) * 256 + at(b, off + 2) * 65536 + at(b, off + 3) * 16777216;
 }
-
 function found(id: string): Found {
   return { id: id, detail: "", junk: 0 };
 }
-
 function decodeText(sample: Uint8Array, label: string): string {
   try {
     return new TextDecoder(label).decode(sample as BufferSource);
@@ -186,7 +170,6 @@ function decodeText(sample: Uint8Array, label: string): string {
     return txt(sample, 0, sample.length);
   }
 }
-
 function peKind(b: Uint8Array): string {
   const pe = u32le(b, 0x3c);
   if (pe < 64) return "";
@@ -195,31 +178,35 @@ function peKind(b: Uint8Array): string {
   const chars = at(b, pe + 22) + at(b, pe + 23) * 256;
   return (chars & 0x2000) !== 0 ? "dll" : "exe";
 }
-
-function zipKind(head: Uint8Array, tail: Uint8Array): Found {
-  const hay = txt(head, 0, head.length) + " " + txt(tail, 0, tail.length);
-  if (hay.indexOf("AndroidManifest.xml") >= 0) return found("apk");
-  if (hay.indexOf("application/epub+zip") >= 0) return found("epub");
-  if (hay.indexOf("application/vnd.oasis.opendocument") >= 0) return found("odf");
-  if (hay.indexOf("[Content_Types].xml") >= 0) {
-    let id = "";
-    if (hay.indexOf("word/") >= 0) id = "docx";
-    else if (hay.indexOf("xl/") >= 0) id = "xlsx";
-    else if (hay.indexOf("ppt/") >= 0) id = "pptx";
-    if (id !== "") {
-      const f = found(id);
-      if (hay.indexOf("vbaProject.bin") >= 0) f.detail = "macro";
-      return f;
-    }
-  }
-  if (hay.indexOf("META-INF/MANIFEST.MF") >= 0) return found("jar");
-  return found("zip");
-}
-
 function starts(s: string, p: string): boolean {
   return s.indexOf(p) === 0;
 }
-
+function zipKind(head: Uint8Array, tail: Uint8Array): Found {
+  const hay = txt(head, 0, head.length) + " " + txt(tail, 0, tail.length);
+  const inHay = (s: string) => hay.indexOf(s) >= 0;
+  const mt = txt(head, 30, 8) === "mimetype" ? txt(head, 38, 80) : "";
+  if (inHay("AndroidManifest.xml") && (inHay("classes.dex") || inHay("resources.arsc") || inHay("META-INF/com/android"))) {
+    return found("apk");
+  }
+  if (starts(mt, "application/epub+zip")) return found("epub");
+  if (starts(mt, "application/vnd.oasis.opendocument")) return found("odf");
+  if (inHay("[Content_Types].xml")) {
+    let id = "";
+    if (inHay("word/document")) id = "docx";
+    else if (inHay("xl/workbook")) id = "xlsx";
+    else if (inHay("ppt/presentation")) id = "pptx";
+    else if (inHay("word/")) id = "docx";
+    else if (inHay("xl/")) id = "xlsx";
+    else if (inHay("ppt/")) id = "pptx";
+    if (id !== "") {
+      const f = found(id);
+      if (inHay("vbaProject.bin")) f.detail = "macro";
+      return f;
+    }
+  }
+  if (inHay("META-INF/MANIFEST.MF")) return found("jar");
+  return found("zip");
+}
 function detectText(b: Uint8Array, size: number): Found {
   const sample = b.subarray(0, Math.min(b.length, 8192));
   if (sample.length === 0) return found("unknown");
@@ -251,12 +238,11 @@ function detectText(b: Uint8Array, size: number): Found {
     if (ctl > text.length * 0.02) return found("unknown");
   }
   const lead = text.replace(/^\s+/, "");
-  const low = lead.slice(0, 400).toLowerCase();
+  const low = lead.replace(/^(<!--[\s\S]*?-->\s*)+/, "").slice(0, 400).toLowerCase();
   let id = "txt";
   let detail = "";
   const first = lead.charAt(0);
   const isJsonStart = first !== "" && "{[".indexOf(first) >= 0;
-
   if (starts(low, "<svg")) {
     id = "svg";
   } else if (starts(low, "<?xml") && low.indexOf("<svg") > 0) {
@@ -299,7 +285,6 @@ function detectText(b: Uint8Array, size: number): Found {
       id = "json";
     }
   }
-
   if (id === "txt") {
     const lines = lead.split(/\r?\n/).filter((l) => l.length > 0).slice(0, 20);
     if (size > sample.length && lines.length > 2) lines.pop();
@@ -323,7 +308,6 @@ function detectText(b: Uint8Array, size: number): Found {
   if (detail === "" && utf16) detail = "utf16";
   return { id: id, detail: detail, junk: 0 };
 }
-
 function detect(head: Uint8Array, tail: Uint8Array, size: number): Found {
   const b = head;
   if (size === 0) return found("empty");
@@ -349,6 +333,7 @@ function detect(head: Uint8Array, tail: Uint8Array, size: number): Found {
   if (has(b, [0, 0, 0, 0x0c, 0x4a, 0x58, 0x4c, 0x20, 0x0d, 0x0a, 0x87, 0x0a], 0)) return found("jxl");
   if (b.length >= 12 && txt(b, 4, 4) === "ftyp") {
     const brand = txt(b, 8, 4);
+    if ((brand === "mif1" || brand === "msf1") && txt(b, 16, 24).indexOf("avif") >= 0) return found("avif");
     if (["heic", "heix", "hevc", "hevx", "heim", "heis", "mif1", "msf1"].indexOf(brand) >= 0) return found("heic");
     if (["avif", "avis"].indexOf(brand) >= 0) return found("avif");
     if (brand === "qt  ") return found("mov");
@@ -362,12 +347,7 @@ function detect(head: Uint8Array, tail: Uint8Array, size: number): Found {
   if (a4 === "OggS") return found("ogg");
   if (a4 === "fLaC") return found("flac");
   if (a4 === "MThd") return found("midi");
-  const pdfAt = txt(b, 0, 1024).indexOf("%PDF-");
-  if (pdfAt >= 0) {
-    const f = found("pdf");
-    f.junk = pdfAt;
-    return f;
-  }
+  if (txt(b, 0, 5) === "%PDF-") return found("pdf");
   if (has(b, [0x50, 0x4b, 3, 4], 0)) return zipKind(head, tail);
   if (has(b, [0x50, 0x4b, 5, 6], 0)) return found("zip");
   if (a4 === "Rar!" && at(b, 4) === 0x1a) return found("rar");
@@ -391,7 +371,7 @@ function detect(head: Uint8Array, tail: Uint8Array, size: number): Found {
   if (has(b, [0xca, 0xfe, 0xba, 0xbe], 0)) {
     const major = at(b, 6) * 256 + at(b, 7);
     if (major >= 45 && major <= 90) return found("class");
-    const n = u32le(b, 4);
+    const n = at(b, 4) * 16777216 + at(b, 5) * 65536 + at(b, 6) * 256 + at(b, 7);
     if (n >= 1 && n < 20) return found("macho");
   }
   if (a4 === "dex\n") return found("dex");
@@ -411,29 +391,36 @@ function detect(head: Uint8Array, tail: Uint8Array, size: number): Found {
   if (at(b, 0) === 0xff && at(b, 1) === 0xf1) return found("aac");
   if (at(b, 0) === 0xff && at(b, 1) === 0xf9) return found("aac");
   if (a4.indexOf("ID3") === 0) return found("mp3");
-  if (at(b, 0) === 0xff && (at(b, 1) & 0xe0) === 0xe0) {
+  if (at(b, 0) === 0xff && at(b, 1) !== 0xfe && (at(b, 1) & 0xe0) === 0xe0) {
     const layer = (at(b, 1) >> 1) & 3;
     const ver = (at(b, 1) >> 3) & 3;
     const br = at(b, 2) >> 4;
     const sr = (at(b, 2) >> 2) & 3;
     if (layer !== 0 && ver !== 1 && br !== 15 && sr !== 3) return found("mp3");
   }
+  const pdfAt = txt(b, 0, 1024).indexOf("%PDF-");
+  const end = tail.length > 0 ? tail : head;
+  if (pdfAt > 0 && txt(end, 0, end.length).indexOf("%%EOF") >= 0) {
+    const f = found("pdf");
+    f.junk = pdfAt;
+    return f;
+  }
   return detectText(b, size);
 }
-
-function judge(kind: Kind, ext: string): { status: string; level: number } {
+function judge(kind: Kind, ext: string, partial: boolean): { status: string; level: number } {
   if (kind.id === "empty") return { status: "empty", level: 2 };
   if (kind.id === "unknown") return { status: "unknown", level: 1 };
   if (ext === "") return { status: "noext", level: 1 };
   if (kind.exts.indexOf(ext) >= 0) return { status: "match", level: 0 };
+  if (kind.id === "txt" && PLAIN_OK.indexOf(ext) >= 0) return { status: "match", level: 0 };
   const ek = KIND_BY_EXT.get(ext);
   if (ek === undefined) return { status: "otherext", level: 1 };
   if (ek.id === "txt" && kind.group === "text") return { status: "match", level: 0 };
+  if (partial && kind.id === "zip" && ZIP_BASED.indexOf(ek.id) >= 0) return { status: "partialzip", level: 1 };
   if (ek.group === kind.group) return { status: "samegroup", level: 1 };
-  if (kind.risk === 2) return { status: "disguised", level: 3 };
+  if (kind.risk === 2 || kind.id === "lnk") return { status: "disguised", level: 3 };
   return { status: "different", level: 2 };
 }
-
 function noteLevel(code: string): number {
   if (code === "double") return 3;
   if (code === "bidi") return 3;
@@ -443,24 +430,21 @@ function noteLevel(code: string): number {
   if (code === "program") return 1;
   return 0;
 }
-
 export function extOf(name: string): string {
   const i = name.lastIndexOf(".");
   if (i < 0) return "";
   const e = name.slice(i + 1).trim().toLowerCase();
-  if (e.length > 10) return "";
+  if (e.length > 12) return "";
   if (e.indexOf(" ") >= 0) return "";
   return e;
 }
-
 function isDouble(name: string): boolean {
-  const parts = name.toLowerCase().split(".");
+  const parts = name.toLowerCase().split(".").map((p) => p.trim());
   if (parts.length < 3) return false;
   const last = parts[parts.length - 1] ?? "";
   const prev = parts[parts.length - 2] ?? "";
   return DANGER.indexOf(last) >= 0 && DECOY.indexOf(prev) >= 0;
 }
-
 function hasBidi(name: string): boolean {
   for (let i = 0; i < name.length; i += 1) {
     const c = name.charCodeAt(i);
@@ -469,16 +453,26 @@ function hasBidi(name: string): boolean {
   }
   return false;
 }
-
-export function analyze(head: Uint8Array, tail: Uint8Array, size: number, name: string): Analysis {
+export function analyze(head: Uint8Array, tail: Uint8Array, size: number, name: string, partial = false): Analysis {
   const ext = extOf(name);
   const f = detect(head, tail, size);
-  const kind = kindOf(f.id);
-  const j = judge(kind, ext);
+  const kind = kindOf(f.id === "mp4" && ["m4a", "m4b", "m4r"].indexOf(ext) >= 0 ? "m4a" : f.id);
+  const j = judge(kind, ext, partial);
+  let mime = kind.mime;
+  if (kind.id === "odf") {
+    const m = txt(head, 38, 80).match(/^application\/vnd\.oasis\.opendocument\.[a-z-]+/);
+    if (m) mime = m[0];
+  }
   const notes: string[] = [];
   if (f.detail !== "") notes.push(f.detail);
   if (f.junk > 0) notes.push("junk");
-  if (kind.risk === 2 && j.status === "match") notes.push("program");
+  if (
+    (kind.risk === 2 && j.status !== "disguised") ||
+    SCRIPT_EXTS.indexOf(ext) >= 0 ||
+    (kind.id === "ole" && ext === "msi")
+  ) {
+    notes.push("program");
+  }
   if (isDouble(name)) notes.push("double");
   if (hasBidi(name)) notes.push("bidi");
   let level = j.level;
@@ -496,7 +490,7 @@ export function analyze(head: Uint8Array, tail: Uint8Array, size: number, name: 
   }
   return {
     kindId: kind.id,
-    mime: kind.mime,
+    mime: mime,
     group: kind.group,
     ext: ext,
     status: j.status,
@@ -506,7 +500,6 @@ export function analyze(head: Uint8Array, tail: Uint8Array, size: number, name: 
     firstAscii: asc,
   };
 }
-
 export function failedAnalysis(name: string): Analysis {
   return {
     kindId: "unknown",
@@ -520,7 +513,6 @@ export function failedAnalysis(name: string): Analysis {
     firstAscii: "",
   };
 }
-
 export function summarize(list: Analysis[]): Summary {
   const counts = [0, 0, 0, 0];
   for (const a of list) {
@@ -529,7 +521,6 @@ export function summarize(list: Analysis[]): Summary {
   }
   return { total: list.length, counts: counts };
 }
-
 export function hexToBytes(text: string): { bytes: Uint8Array; odd: boolean; cut: boolean } {
   const clean = text.replace(/0x/gi, "").replace(/[^0-9a-fA-F]/g, "");
   const odd = clean.length % 2 === 1;
@@ -542,7 +533,6 @@ export function hexToBytes(text: string): { bytes: Uint8Array; odd: boolean; cut
   }
   return { bytes: out, odd: odd, cut: cut };
 }
-
 export function fmtSize(n: number): string {
   if (n < 1024) return String(n) + " B";
   const units = ["KB", "MB", "GB", "TB"];
@@ -554,23 +544,20 @@ export function fmtSize(n: number): string {
   }
   return (v >= 100 ? v.toFixed(0) : v.toFixed(1)) + " " + (units[i] ?? "KB");
 }
-
 export function csvCell(v: string): string {
   let s = v;
   const c = s.charAt(0);
-  if (c === "=" || c === "+" || c === "-" || c === "@") s = "'" + s;
+  if (c !== "" && "=+-@\t\r".indexOf(c) >= 0) s = "'" + s;
   if (s.indexOf(",") >= 0 || s.indexOf('"') >= 0 || s.indexOf("\n") >= 0 || s.indexOf("\r") >= 0) {
     s = '"' + s.split('"').join('""') + '"';
   }
   return s;
 }
-
 function codes(s: string): number[] {
   const out: number[] = [];
   for (let i = 0; i < s.length; i += 1) out.push(s.charCodeAt(i) % 256);
   return out;
 }
-
 function fakeExe(): number[] {
   const out: number[] = [];
   for (let i = 0; i < 96; i += 1) out.push(0);
@@ -583,14 +570,11 @@ function fakeExe(): number[] {
   out[0x40 + 23] = 0x01;
   return out;
 }
-
 const PNG_BYTES = [
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 1, 0, 0, 0, 1,
 ];
-
 export const HEX_EXAMPLE = "89 50 4E 47 0D 0A 1A 0A 00 00 00 0D 49 48 44 52";
 export const HEX_EXAMPLE_NAME = "holiday.jpg";
-
 const EXAMPLE_FILES: { name: string; bytes: number[] }[] = [
   { name: "holiday.jpg", bytes: PNG_BYTES },
   { name: "invoice.pdf.exe", bytes: fakeExe() },
@@ -607,7 +591,6 @@ const EXAMPLE_FILES: { name: string; bytes: number[] }[] = [
   { name: "song.mp3", bytes: codes("%PDF-1.7\n%test\n") },
   { name: "data.csv", bytes: codes("name,age\nAnna,30\nBen,41\n") },
 ];
-
 export function exampleItems(): ExampleItem[] {
   return EXAMPLE_FILES.map((ex) => ({
     name: ex.name,

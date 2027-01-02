@@ -1,4 +1,6 @@
-export const emailHeaderAnalyzerTool = {
+import type { ToolDefinition } from "@/lib/types";
+
+export const emailHeaderAnalyzerTool: ToolDefinition = {
   slug: "email-header-analyzer",
   name: "Email Header Analyzer",
   h1: "Free Email Header Analyzer: Trace the Route and Check SPF, DKIM and DMARC",
@@ -21,7 +23,7 @@ export const emailHeaderAnalyzerTool = {
     "received headers explained",
   ],
   intro:
-    "This free email header analyzer turns the long block of technical lines at the top of an email into something you can read. Paste the headers and you get a checks list, the route the message took from server to server, the time each step took, and the main details such as From, Reply-To and Subject. It is Free Forever, needs no sign-up and runs on your own device, so your headers are never uploaded. It also points out common tricks, such as a display name that shows a different address from the real one, and a Reply-To on another domain.",
+    "This free email header analyzer turns the long block of technical lines at the top of an email into something you can read. Paste the headers and you get a checks list, the route the message took from server to server, the time each step took, and the main details such as From, Reply-To and Subject. It is free, needs no sign-up and runs on your own device, so your headers are never uploaded. It also points out common tricks, such as a display name that shows a different address from the real one, and a Reply-To on another domain.",
   howTo: [
     "Open the email in your mail app and find the option that shows the full source or headers, such as Show original in Gmail.",
     "Copy the header lines from the top, and paste them into the box on this page. You can also open a saved .eml or .txt file.",
@@ -42,6 +44,13 @@ export const emailHeaderAnalyzerTool = {
       paragraphs: [
         "Every server that handles a message adds a Received line at the top. That means the newest hop is first and the oldest is last. The Route tab turns them around so you can read the journey from the start, and you can switch back to newest first.",
         "The times come from each server's own clock. If one clock is wrong, a delay can look odd or even negative, and the page says so instead of hiding it.",
+      ],
+    },
+    {
+      heading: "A worked example",
+      paragraphs: [
+        "Tap Load example to see a short journey with three hops. The message leaves an internal application server, reaches the sender's outgoing mail server, moves to the receiver's server three seconds later, and is delivered two seconds after that. The whole trip takes about five seconds.",
+        "Two servers wrote their times in different time zones, -0800 and +0000. The page converts both before comparing them, so the eight hour difference in the written clock time is not counted as a delay.",
       ],
     },
     {
@@ -125,7 +134,6 @@ export const emailHeaderAnalyzerTool = {
     "password-strength-checker",
   ],
   datePublished: "2026-12-23",
-  dateModified: "2026-12-23",
+  dateModified: "2027-01-02",
 };
-
 export default emailHeaderAnalyzerTool;

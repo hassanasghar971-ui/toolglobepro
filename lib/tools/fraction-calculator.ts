@@ -1,6 +1,5 @@
 // File path: lib/tools/fraction-calculator.ts (verify exact path in your repo)
 import type { ToolDefinition } from "@/lib/types";
-
 export const fractionCalculatorTool: ToolDefinition = {
   slug: "fraction-calculator",
   name: "Fraction Calculator",
@@ -24,7 +23,7 @@ export const fractionCalculatorTool: ToolDefinition = {
     "fraction calculator with steps",
   ],
   intro:
-    "This free fraction calculator adds, subtracts, multiplies, divides and compares two fractions or mixed numbers, and shows each step of the working. It can also simplify one fraction, turn it into a mixed number, a decimal and a percent, and turn a decimal such as 0.375 into an exact fraction. It is free forever, needs no sign-up, and your numbers never leave your phone.",
+    "This free fraction calculator adds, subtracts, multiplies, divides and compares two fractions or mixed numbers, and shows each step of the working. It can also simplify one fraction, turn it into a mixed number, a decimal and a percent, and turn a decimal such as 0.375 into an exact fraction. It is free, needs no sign-up, and works everything out in your browser.",
   howTo: [
     "Choose a tab: Calculate, Simplify or Decimal to fraction.",
     "Type each fraction in three boxes: whole number, top number and bottom number. For 3/4, leave the whole number empty. Tap Load example to see a finished answer at once.",
@@ -62,10 +61,11 @@ export const fractionCalculatorTool: ToolDefinition = {
       ],
     },
     {
-      heading: "Honest limits",
+      heading: "Worked examples and repeating decimals",
       paragraphs: [
-        "Each box takes up to four digits, and the page says so if a result would be too large to be exact. It works on two fractions at a time and does not do powers, roots or word problems.",
-        "Nothing is uploaded. Your numbers are not saved, only the tab and options. Use it to check your own working, not to skip learning the method.",
+        "To subtract 1 5/6 from 2 3/4, first write both as single fractions: 11/4 and 11/6. With a shared bottom number of 12 they become 33/12 and 22/12, so the answer is 11/12.",
+        "To multiply 1 1/2 by 2 2/3, write them as 3/2 and 8/3. Multiplying across gives 24/6, which simplifies to 4.",
+        "A fraction in simplest form has a decimal that ends only when its bottom number has no prime factors other than 2 and 5. So 3/8 is exactly 0.375, while 5/6 is 0.8333 and continues forever.",
       ],
     },
   ],
@@ -128,7 +128,6 @@ export const fractionCalculatorTool: ToolDefinition = {
     "aspect-ratio-calculator",
   ],
   datePublished: "2026-12-25",
-  dateModified: "2026-12-25",
+  dateModified: "2027-01-02",
 };
-
 export default fractionCalculatorTool;

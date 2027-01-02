@@ -1,5 +1,5 @@
+// File path: components/tools/PhotoCollageMakerTool.tsx (verify exact path in your repo)
 "use client";
-
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, CSSProperties, MouseEvent as ReactMouseEvent } from "react";
 import { T } from "../../lib/photo-collage-text";
@@ -21,7 +21,6 @@ import {
   suggestLayout,
 } from "../../lib/photo-collage-engine";
 import type { Look, Photo } from "../../lib/photo-collage-engine";
-
 const KEY = "tgp-photo-collage-settings";
 const BTN =
   "inline-flex min-h-11 items-center justify-center gap-2 shrink-0 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50";
@@ -43,30 +42,25 @@ const BAR: CSSProperties = {
   backdropFilter: "blur(10px)",
   borderColor: "rgba(128,128,128,0.35)",
 };
-
 interface Loaded {
   src: CanvasImageSource;
   w: number;
   h: number;
 }
-
 interface Snap {
   photos: Photo[];
   look: Look;
   sel: number;
 }
-
 function clock(): string {
   const d = new Date();
   return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
 }
-
 function wait(ms: number): Promise<void> {
   return new Promise<void>((resolve) => {
     window.setTimeout(resolve, ms);
   });
 }
-
 async function readOnce(file: File): Promise<ArrayBuffer> {
   try {
     if (typeof file.arrayBuffer === "function") {
@@ -86,7 +80,6 @@ async function readOnce(file: File): Promise<ArrayBuffer> {
     reader.readAsArrayBuffer(file);
   });
 }
-
 async function readBytes(file: File): Promise<ArrayBuffer> {
   const delays = [0, 300, 900];
   let last: unknown = null;
@@ -100,7 +93,6 @@ async function readBytes(file: File): Promise<ArrayBuffer> {
   }
   throw last instanceof Error ? last : new Error("read");
 }
-
 async function decodeBytes(bytes: ArrayBuffer, type: string): Promise<Loaded> {
   const blob = new Blob([bytes as BlobPart], { type: type.length > 0 ? type : "image/jpeg" });
   let source = null as unknown as CanvasImageSource;
@@ -161,7 +153,6 @@ async function decodeBytes(bytes: ArrayBuffer, type: string): Promise<Loaded> {
   for (const b of toClose) b.close();
   return { src: canvas, w: cw, h: ch };
 }
-
 function makeExample(index: number): Loaded {
   const sizes = [
     [800, 600],
@@ -196,7 +187,6 @@ function makeExample(index: number): Loaded {
   }
   return { src: canvas, w, h };
 }
-
 function roundedPath(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -222,7 +212,6 @@ function roundedPath(
   ctx.arcTo(x, y, x + rr, y, rr);
   ctx.closePath();
 }
-
 function drawCollage(
   canvas: HTMLCanvasElement,
   look: Look,
@@ -285,7 +274,6 @@ function drawCollage(
   }
   return true;
 }
-
 function canvasBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promise<Blob> {
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
@@ -298,7 +286,6 @@ function canvasBlob(canvas: HTMLCanvasElement, type: string, quality: number): P
     );
   });
 }
-
 function LayoutIcon(props: { cells: number[][] }) {
   return (
     <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
@@ -317,7 +304,6 @@ function LayoutIcon(props: { cells: number[][] }) {
     </svg>
   );
 }
-
 function Slider(props: {
   id: string;
   label: string;
@@ -352,7 +338,6 @@ function Slider(props: {
     </div>
   );
 }
-
 export default function PhotoCollageMakerTool() {
   const [photos, setPhotos] = useState([] as Photo[]);
   const [look, setLook] = useState(DEFAULT_LOOK);
@@ -368,7 +353,6 @@ export default function PhotoCollageMakerTool() {
   const [inputKey, setInputKey] = useState(0);
   const [ver, setVer] = useState(0);
   const [showRefresh, setShowRefresh] = useState(false);
-
   const images = useRef(new Map<number, Loaded>());
   const nextId = useRef(1);
   const lastKey = useRef("");
@@ -378,47 +362,36 @@ export default function PhotoCollageMakerTool() {
   const resultRef = useRef(null as unknown as HTMLElement);
   const fileRef = useRef(null as unknown as HTMLInputElement);
   const camRef = useRef(null as unknown as HTMLInputElement);
-
   const layout = layoutById(look.layout);
   const slots = layout.count;
   const size = outputSize(look.aspect, look.big);
   const used = Math.min(photos.length, slots);
   const fmtName = look.fmt === "jpg" ? "JPG" : "PNG";
-
   function say(kind: string, text: string): void {
     setNoticeKind(kind);
     setNotice(text);
   }
-
   function snap(): Snap {
     return { photos: photos.map((p) => ({ ...p })), look: { ...look }, sel };
   }
-
   function record(key: string): void {
     const now = Date.now();
-    if (key === lastKey.current && now - lastAt.current < 1500) {
-      lastAt.current = now;
-      return;
-    }
+    const continuous = /^(zoom|movex|movey|gap|pad|radius|bgown)/.test(key);
+    const merge = continuous && key === lastKey.current && now - lastAt.current < 1500;
     lastKey.current = key;
     lastAt.current = now;
+    if (merge) return;
     const s = snap();
-    setUndo((prev) => {
-      const next = prev.concat([s]);
-      return next.length > 10 ? next.slice(next.length - 10) : next;
-    });
+    setUndo((prev) => prev.concat([s]).slice(-10));
   }
-
   function updateLook(patch: Partial<Look>, key: string): void {
     record(key);
     setLook({ ...look, ...patch });
   }
-
   function updatePhoto(index: number, patch: Partial<Photo>, key: string): void {
     record(key + index);
     setPhotos(photos.map((p, i) => (i === index ? { ...p, ...patch } : p)));
   }
-
   function focusResult(): void {
     window.setTimeout(() => {
       const el = resultRef.current;
@@ -428,14 +401,13 @@ export default function PhotoCollageMakerTool() {
       el.focus({ preventScroll: true });
     }, 120);
   }
-
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as Partial<Look>;
+        const parsed = JSON.parse(raw) as Partial<Look> & { picked?: boolean };
         setLook(cleanLook(parsed));
-        layoutTouched.current = true;
+        layoutTouched.current = parsed.picked === true;
       }
     } catch {
       /* ignore broken saved data */
@@ -444,12 +416,11 @@ export default function PhotoCollageMakerTool() {
     setLoaded(true);
     return undefined;
   }, []);
-
   useEffect(() => {
     if (!loaded) return undefined;
     const t = window.setTimeout(() => {
       try {
-        window.localStorage.setItem(KEY, JSON.stringify(look));
+        window.localStorage.setItem(KEY, JSON.stringify({ ...look, picked: layoutTouched.current }));
         setSavedAt(clock());
       } catch {
         setSavedAt("");
@@ -459,7 +430,6 @@ export default function PhotoCollageMakerTool() {
       window.clearTimeout(t);
     };
   }, [look, loaded]);
-
   useEffect(() => {
     if (!armed) return undefined;
     const t = window.setTimeout(() => {
@@ -469,7 +439,6 @@ export default function PhotoCollageMakerTool() {
       window.clearTimeout(t);
     };
   }, [armed]);
-
   useEffect(() => {
     const keep = new Set<number>();
     photos.forEach((p) => {
@@ -485,7 +454,6 @@ export default function PhotoCollageMakerTool() {
     });
     return undefined;
   }, [undo, photos]);
-
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
@@ -504,7 +472,6 @@ export default function PhotoCollageMakerTool() {
       window.clearTimeout(t);
     };
   }, [look, photos, sel, ver]);
-
   async function addFiles(files: File[]): Promise<void> {
     if (files.length === 0) return;
     setBusy(true);
@@ -548,13 +515,11 @@ export default function PhotoCollageMakerTool() {
     say(full + big + bad > 0 ? "warn" : "info", note);
     setBusy(false);
   }
-
   function onPick(e: ChangeEvent<HTMLInputElement>): void {
     const list = e.target.files ? Array.from(e.target.files) : [];
     setInputKey((k) => k + 1);
     void addFiles(list);
   }
-
   function loadExample(): void {
     record("example");
     const list: Photo[] = [];
@@ -571,13 +536,11 @@ export default function PhotoCollageMakerTool() {
     say("info", T.exampleLoaded);
     focusResult();
   }
-
   function removePhoto(i: number): void {
     record("remove");
     setPhotos(photos.filter((_p, idx) => idx !== i));
     setSel(Math.max(0, Math.min(i, photos.length - 2)));
   }
-
   function movePhoto(i: number, dir: number): void {
     const j = i + dir;
     if (j < 0 || j >= photos.length) return;
@@ -585,7 +548,6 @@ export default function PhotoCollageMakerTool() {
     setPhotos(moveItem(photos, i, j));
     setSel(j);
   }
-
   function doUndo(): void {
     const last = undo[undo.length - 1];
     if (!last) {
@@ -599,7 +561,6 @@ export default function PhotoCollageMakerTool() {
     lastKey.current = "";
     say("info", T.undone);
   }
-
   function doReset(): void {
     if (!armed) {
       setArmed(true);
@@ -613,11 +574,9 @@ export default function PhotoCollageMakerTool() {
     setArmed(false);
     say("info", T.resetDone);
   }
-
   function fileName(): string {
     return look.fmt === "jpg" ? "collage.jpg" : "collage.png";
   }
-
   async function makeBlob(): Promise<Blob> {
     const c = document.createElement("canvas");
     const ok = drawCollage(c, look, photos, images.current, 1, false, -1);
@@ -625,7 +584,6 @@ export default function PhotoCollageMakerTool() {
     const jpg = look.fmt === "jpg";
     return await canvasBlob(c, jpg ? "image/jpeg" : "image/png", 0.92);
   }
-
   async function download(): Promise<void> {
     if (photos.length === 0) {
       say("warn", T.needPhoto);
@@ -651,7 +609,6 @@ export default function PhotoCollageMakerTool() {
       setBusy(false);
     }
   }
-
   async function share(): Promise<void> {
     if (photos.length === 0) {
       say("warn", T.needPhoto);
@@ -670,12 +627,11 @@ export default function PhotoCollageMakerTool() {
       }
     } catch (err) {
       const aborted = err instanceof Error && err.name === "AbortError";
-      if (!aborted) say("error", T.exportFail);
+      if (!aborted) say("error", T.shareNo);
     } finally {
       setBusy(false);
     }
   }
-
   function onCanvasClick(e: ReactMouseEvent<HTMLCanvasElement>): void {
     const box = e.currentTarget.getBoundingClientRect();
     if (box.width <= 0 || box.height <= 0) return;
@@ -690,7 +646,6 @@ export default function PhotoCollageMakerTool() {
       }
     }
   }
-
   const cur = photos[sel];
   const names = T.layoutNames as Record<string, string>;
   const aspectNames = T.aspectNames as Record<string, string>;
@@ -698,9 +653,8 @@ export default function PhotoCollageMakerTool() {
     photos.length === 0 ? T.headEmpty : T.headline(photos.length, used, size.w, size.h, fmtName);
   const unusedCount = Math.max(0, photos.length - slots);
   const emptyCount = photos.length > 0 ? Math.max(0, slots - photos.length) : 0;
-
   return (
-    <div className="flex flex-col gap-4 pb-4">
+    <fieldset disabled={busy} aria-busy={busy} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0 pb-4">
       <section className="card flex flex-col gap-3 p-4" aria-labelledby="pc-photos">
         <div className="flex items-center justify-between gap-2">
           <h2 id="pc-photos" className="text-base font-semibold">
@@ -772,7 +726,6 @@ export default function PhotoCollageMakerTool() {
           </div>
         )}
       </section>
-
       <section
         ref={resultRef}
         tabIndex={-1}
@@ -799,18 +752,20 @@ export default function PhotoCollageMakerTool() {
         {emptyCount > 0 ? (
           <div className="flex flex-col gap-2 rounded-lg border p-3 text-sm" style={AMBER}>
             <span>{T.emptyWarn(emptyCount)}</span>
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              <button
-                type="button"
-                className={"btn-secondary " + BTN}
-                onClick={() => {
-                  layoutTouched.current = true;
-                  updateLook({ layout: suggestLayout(photos.length) }, "layout");
-                }}
-              >
-                {T.bestLayout}
-              </button>
-            </div>
+            {suggestLayout(photos.length) !== look.layout ? (
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                <button
+                  type="button"
+                  className={"btn-secondary " + BTN}
+                  onClick={() => {
+                    layoutTouched.current = true;
+                    updateLook({ layout: suggestLayout(photos.length) }, "layout");
+                  }}
+                >
+                  {T.bestLayout}
+                </button>
+              </div>
+            ) : null}
           </div>
         ) : null}
         {notice.length > 0 && noticeKind !== "info" ? (
@@ -859,7 +814,6 @@ export default function PhotoCollageMakerTool() {
           ) : null}
         </div>
       </section>
-
       <section className="card flex flex-col gap-3 p-4" aria-labelledby="pc-adjust">
         <h2 id="pc-adjust" className="text-base font-semibold">
           {T.adjustTitle(sel + 1)}
@@ -962,7 +916,6 @@ export default function PhotoCollageMakerTool() {
           <p className="text-sm opacity-80">{photos.length === 0 ? T.noPhotos : T.emptySpace(sel + 1)}</p>
         )}
       </section>
-
       <section className="card flex flex-col gap-3 p-4" aria-labelledby="pc-layout">
         <h2 id="pc-layout" className="text-base font-semibold">
           {T.layoutTitle}
@@ -990,7 +943,6 @@ export default function PhotoCollageMakerTool() {
         </div>
         <p className="text-sm font-medium">{names[look.layout] ?? look.layout}</p>
       </section>
-
       <section className="card flex flex-col gap-4 p-4" aria-labelledby="pc-style">
         <h2 id="pc-style" className="text-base font-semibold">
           {T.styleTitle}
@@ -1143,7 +1095,6 @@ export default function PhotoCollageMakerTool() {
         </div>
         <p className="text-sm opacity-80">{savedAt.length > 0 ? T.savedAt(savedAt) : T.savedNone}</p>
       </section>
-
       <section className="card flex flex-col gap-2 p-4" aria-labelledby="pc-limits">
         <h2 id="pc-limits" className="text-base font-semibold">
           {T.limitsTitle}
@@ -1157,10 +1108,9 @@ export default function PhotoCollageMakerTool() {
         </ul>
         <p className="text-sm font-medium">{T.privacy}</p>
       </section>
-
       <div className="sticky bottom-0 z-10 flex flex-col gap-1 rounded-xl border p-2" style={BAR}>
-        <p className="truncate text-sm font-medium">{headline}</p>
-        <p className="min-h-5 truncate text-xs opacity-90" role="status" aria-live="polite">
+        <p className="break-words text-sm font-medium">{headline}</p>
+        <p className="min-h-5 break-words text-xs opacity-90" role="status" aria-live="polite">
           {notice}
         </p>
         <div className="flex gap-2 overflow-x-auto pb-1">
@@ -1195,6 +1145,6 @@ export default function PhotoCollageMakerTool() {
           </button>
         </div>
       </div>
-    </div>
+    </fieldset>
   );
 }

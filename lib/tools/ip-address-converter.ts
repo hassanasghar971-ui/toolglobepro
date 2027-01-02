@@ -1,4 +1,6 @@
-export const ipAddressConverterTool = {
+// File path: lib/tools/ip-address-converter.ts (verify exact path in your repo)
+import type { ToolDefinition } from "@/lib/types";
+export const ipAddressConverterTool: ToolDefinition = {
   slug: "ip-address-converter",
   name: "IP Address Converter",
   h1: "Free IP Address Converter: Decimal, Hex, Binary and IPv6",
@@ -21,7 +23,7 @@ export const ipAddressConverterTool = {
     "ipv4 mapped ipv6",
   ],
   intro:
-    "This free IP address converter shows one address in every common writing: dotted numbers, one big decimal number, hex, binary, shortest and full IPv6, and the reverse DNS name. It also tells you whether the address is private, loopback, link-local or an ordinary public one. It is Free Forever, needs no sign-up, and everything happens in your browser, so the addresses you type never leave your phone.",
+    "This free IP address converter shows one address in every common writing: dotted numbers, one big decimal number, hex, binary, shortest and full IPv6, and the reverse DNS name. It also tells you whether the address is private, loopback, link-local or an ordinary public one. It is free and needs no sign-up. The conversion happens in your browser, so the addresses you type are not uploaded.",
   howTo: [
     "Open the One address tab and type or paste an address, or tap Load example.",
     "Read the kind line first. It says whether the address is private, special or public.",
@@ -58,9 +60,11 @@ export const ipAddressConverterTool = {
       ],
     },
     {
-      heading: "What this page does not do",
+      heading: "Converting an address by hand",
       paragraphs: [
-        "It does not look up who owns an address, where it is, or whether it answers. It does not read ports or ranges with a slash, and it is not a security or reputation check. It only rewrites the address you give it and compares it with a built-in list of reserved blocks.",
+        "Take 192.168.1.1. Multiply the four parts by 16,777,216, 65,536, 256 and 1, then add them. The result is 3,232,235,777. For hex, convert each part to two digits: C0, A8, 01 and 01, giving 0xC0A80101.",
+        "The reverse DNS name lists the parts backwards and adds a fixed ending: 1.1.168.192.in-addr.arpa.",
+        "To shorten 2001:0db8:0000:0000:0000:ff00:0042:8329, remove the leading zeros in each group, then replace the run of three zero groups with a double colon. The result is 2001:db8::ff00:42:8329.",
       ],
     },
   ],
@@ -123,7 +127,6 @@ export const ipAddressConverterTool = {
     "internet-speed-needs-calculator",
   ],
   datePublished: "2026-12-24",
-  dateModified: "2026-12-24",
+  dateModified: "2027-01-02",
 };
-
 export default ipAddressConverterTool;

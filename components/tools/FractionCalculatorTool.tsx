@@ -1,8 +1,7 @@
-// File path: components/tools/FractionCalculatorTool.tsx
+// File path: components/tools/FractionCalculatorTool.tsx (verify exact path in your repo)
 "use client";
-
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { CSSProperties } from "react";
+import type { ClipboardEvent, CSSProperties } from "react";
 import {
   DEN_LIMITS,
   OP_IDS,
@@ -18,7 +17,6 @@ import {
 } from "../../lib/fraction-calculator-engine";
 import type { Form, Operand, Settings } from "../../lib/fraction-calculator-engine";
 import { T } from "../../lib/fraction-calculator-text";
-
 const KEY = "tgp-fraction-calculator-settings";
 const BTN =
   "inline-flex min-h-11 items-center justify-center gap-2 shrink-0 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50";
@@ -31,15 +29,13 @@ const BAR: CSSProperties = {
   backdropFilter: "blur(10px)",
   borderColor: "rgba(128,128,128,0.35)",
 };
-
+const PASTE_RE = /^\s*([-\u2212])?\s*(?:(\d{1,4})\s+)?(\d{1,4})\s*\/\s*(\d{1,4})\s*$/;
 function pad2(n: number): string {
   return n < 10 ? "0" + String(n) : String(n);
 }
-
 function cloneOperand(o: Operand): Operand {
   return { neg: o.neg, whole: o.whole, top: o.top, bottom: o.bottom };
 }
-
 function cloneForm(f: Form): Form {
   return {
     tab: f.tab,
@@ -51,13 +47,23 @@ function cloneForm(f: Form): Form {
     dec: f.dec,
   };
 }
-
 function OperandBox(props: { id: string; title: string; value: Operand; onChange: (v: Operand) => void }) {
   const v = props.value;
+  const onPaste = (e: ClipboardEvent<HTMLDivElement>): void => {
+    const m = PASTE_RE.exec(e.clipboardData.getData("text"));
+    if (!m) return;
+    e.preventDefault();
+    props.onChange({
+      neg: Boolean(m[1]),
+      whole: m[2] ?? "",
+      top: m[3] ?? "",
+      bottom: m[4] ?? "",
+    });
+  };
   return (
     <fieldset className="min-w-0 space-y-2 border-0 p-0">
       <legend className="mb-1 text-sm font-medium">{props.title}</legend>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 items-end gap-2" onPaste={onPaste}>
         <div>
           <label htmlFor={props.id + "-w"} className="mb-1 block text-xs">
             {T.wholeLabel}
@@ -68,7 +74,7 @@ function OperandBox(props: { id: string; title: string; value: Operand; onChange
             inputMode="numeric"
             dir="ltr"
             maxLength={4}
-            className="input min-h-11 w-full"
+            className="input min-h-11 w-full text-base"
             value={v.whole}
             onChange={(e) => props.onChange({ ...v, whole: digitsOnly(e.target.value) })}
           />
@@ -83,7 +89,7 @@ function OperandBox(props: { id: string; title: string; value: Operand; onChange
             inputMode="numeric"
             dir="ltr"
             maxLength={4}
-            className="input min-h-11 w-full"
+            className="input min-h-11 w-full text-base"
             value={v.top}
             onChange={(e) => props.onChange({ ...v, top: digitsOnly(e.target.value) })}
           />
@@ -98,7 +104,7 @@ function OperandBox(props: { id: string; title: string; value: Operand; onChange
             inputMode="numeric"
             dir="ltr"
             maxLength={4}
-            className="input min-h-11 w-full"
+            className="input min-h-11 w-full text-base"
             value={v.bottom}
             onChange={(e) => props.onChange({ ...v, bottom: digitsOnly(e.target.value) })}
           />
@@ -116,7 +122,6 @@ function OperandBox(props: { id: string; title: string; value: Operand; onChange
     </fieldset>
   );
 }
-
 function InfoRow(props: { label: string; value: string; note: string; onCopy: (text: string) => void }) {
   return (
     <div className="flex items-center justify-between gap-2 border-b py-2" style={BORDER}>
@@ -138,7 +143,6 @@ function InfoRow(props: { label: string; value: string; note: string; onCopy: (t
     </div>
   );
 }
-
 export default function FractionCalculatorTool() {
   const [f, setF] = useState(emptyForm());
   const [loaded, setLoaded] = useState(false);
@@ -150,7 +154,6 @@ export default function FractionCalculatorTool() {
   const armTimer = useRef(0);
   const goTimer = useRef(0);
   const resultRef = useRef<HTMLElement | null>(null);
-
   useEffect(() => {
     let fromLink = false;
     try {
@@ -181,7 +184,6 @@ export default function FractionCalculatorTool() {
     setLoaded(true);
     return undefined;
   }, []);
-
   useEffect(() => {
     if (!loaded) return undefined;
     const id = window.setTimeout(() => {
@@ -195,14 +197,17 @@ export default function FractionCalculatorTool() {
     }, 300);
     return () => window.clearTimeout(id);
   }, [loaded, f.tab, f.op, f.maxBottom]);
-
+  useEffect(() => {
+    if (notice === "") return undefined;
+    const id = window.setTimeout(() => setNotice(""), 6000);
+    return () => window.clearTimeout(id);
+  }, [notice]);
   useEffect(() => {
     return () => {
       window.clearTimeout(armTimer.current);
       window.clearTimeout(goTimer.current);
     };
   }, []);
-
   const view = useMemo(() => {
     try {
       return { failed: false, v: compute(f) };
@@ -210,13 +215,11 @@ export default function FractionCalculatorTool() {
       return { failed: true, v: compute(emptyForm()) };
     }
   }, [f]);
-
   const v = view.v;
   const ok = !view.failed && v.problem === "";
   const isEmpty = !view.failed && v.problem === "empty";
   const labelA = operandLabel(f.a);
   const labelB = operandLabel(f.b);
-
   let headline: string = T.barPrompt;
   if (ok) {
     if (f.tab === "calc") {
@@ -230,22 +233,18 @@ export default function FractionCalculatorTool() {
       headline = f.dec.trim() + " = " + v.answer;
     }
   }
-
   const summary = ok
     ? headline +
       "\n" +
       v.rows.map((r) => (T.rowLabels[r.id] ?? r.id) + ": " + r.value).join("\n")
     : "";
-
   const problemText =
     v.problem === "" || isEmpty
       ? ""
       : (v.which !== "" ? (T.which[v.which] ?? "") + ": " : "") + (T.problems[v.problem] ?? "");
-
   const upd = (patch: Partial<Form>): void => {
     setF((p) => ({ ...p, ...patch }));
   };
-
   const copyText = async (text: string): Promise<void> => {
     try {
       if (typeof navigator === "undefined" || typeof navigator.clipboard === "undefined") {
@@ -258,7 +257,6 @@ export default function FractionCalculatorTool() {
       setNotice(T.copyFail);
     }
   };
-
   const goToResult = (): void => {
     window.clearTimeout(goTimer.current);
     goTimer.current = window.setTimeout(() => {
@@ -269,13 +267,11 @@ export default function FractionCalculatorTool() {
       el.focus({ preventScroll: true });
     }, 50);
   };
-
   const pushUndo = (): void => {
     undoRef.current.push(cloneForm(f));
     if (undoRef.current.length > 10) undoRef.current.shift();
     setCanUndo(true);
   };
-
   const onUndo = (): void => {
     const s = undoRef.current.pop();
     if (s) {
@@ -284,7 +280,6 @@ export default function FractionCalculatorTool() {
     }
     setCanUndo(undoRef.current.length > 0);
   };
-
   const onExample = (): void => {
     pushUndo();
     setF((p) => {
@@ -300,13 +295,11 @@ export default function FractionCalculatorTool() {
     setNotice(T.exampleDone);
     goToResult();
   };
-
   const onSwap = (): void => {
     pushUndo();
     setF((p) => ({ ...p, a: cloneOperand(p.b), b: cloneOperand(p.a) }));
     setNotice(T.swapDone);
   };
-
   const onReset = (): void => {
     if (!armed) {
       setArmed(true);
@@ -321,7 +314,6 @@ export default function FractionCalculatorTool() {
     setF((p) => ({ ...emptyForm(), tab: p.tab, op: p.op, maxBottom: p.maxBottom }));
     setNotice(T.resetDone);
   };
-
   const onShare = async (): Promise<void> => {
     try {
       if (typeof navigator === "undefined" || typeof navigator.clipboard === "undefined") {
@@ -335,16 +327,14 @@ export default function FractionCalculatorTool() {
       setNotice(T.copyFail);
     }
   };
-
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4 pb-4">
-      <div role="tablist" aria-label={T.tabsLabel} className="flex gap-2 overflow-x-auto pb-1">
+      <div role="group" aria-label={T.tabsLabel} className="flex gap-2 overflow-x-auto pb-1">
         {TAB_IDS.map((id) => (
           <button
             key={id}
             type="button"
-            role="tab"
-            aria-selected={f.tab === id}
+            aria-pressed={f.tab === id}
             className={BTN + " chip border px-3"}
             style={f.tab === id ? ACTIVE : BORDER}
             onClick={() => {
@@ -356,7 +346,6 @@ export default function FractionCalculatorTool() {
           </button>
         ))}
       </div>
-
       <div className="card space-y-3 p-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-base font-semibold">{T.inputTitle}</h2>
@@ -364,7 +353,6 @@ export default function FractionCalculatorTool() {
             {T.exampleBtn}
           </button>
         </div>
-
         {f.tab === "calc" && (
           <div className="space-y-3">
             <OperandBox id="fc-a" title={T.firstTitle} value={f.a} onChange={(x) => upd({ a: x })} />
@@ -392,14 +380,12 @@ export default function FractionCalculatorTool() {
             <p className="text-xs opacity-80">{T.inputHint}</p>
           </div>
         )}
-
         {f.tab === "simplify" && (
           <div className="space-y-3">
             <OperandBox id="fc-s" title={T.oneTitle} value={f.s} onChange={(x) => upd({ s: x })} />
             <p className="text-xs opacity-80">{T.inputHint}</p>
           </div>
         )}
-
         {f.tab === "decimal" && (
           <div className="space-y-3">
             <div>
@@ -411,7 +397,7 @@ export default function FractionCalculatorTool() {
                 type="text"
                 inputMode="decimal"
                 dir="ltr"
-                className="input min-h-11 w-full"
+                className="input min-h-11 w-full text-base"
                 value={f.dec}
                 onChange={(e) => upd({ dec: cleanDecimalText(e.target.value) })}
               />
@@ -437,10 +423,8 @@ export default function FractionCalculatorTool() {
           </div>
         )}
       </div>
-
       <section ref={resultRef} tabIndex={-1} aria-label={T.resultTitle} className="card space-y-3 p-4 outline-none">
         <h2 className="text-base font-semibold">{T.resultTitle}</h2>
-
         {view.failed && (
           <div className="rounded-xl border p-3 text-sm" style={RED}>
             <p>
@@ -451,19 +435,16 @@ export default function FractionCalculatorTool() {
             </button>
           </div>
         )}
-
         {isEmpty && (
           <div className="rounded-xl border p-3 text-sm" style={BORDER}>
             {T.emptyPrompt[f.tab] ?? ""}
           </div>
         )}
-
         {!view.failed && !isEmpty && !ok && (
           <div className="rounded-xl border p-3 text-sm" style={AMBER}>
             <strong>{T.checkWord}</strong> {problemText}
           </div>
         )}
-
         {ok && (
           <div className="space-y-3">
             <div className="rounded-xl border p-3" style={ACTIVE}>
@@ -497,7 +478,6 @@ export default function FractionCalculatorTool() {
           </div>
         )}
       </section>
-
       {ok && v.steps.length > 0 && (
         <div className="card space-y-2 p-4">
           <h2 className="text-base font-semibold">{T.workTitle}</h2>
@@ -508,7 +488,6 @@ export default function FractionCalculatorTool() {
           </ol>
         </div>
       )}
-
       <div className="card space-y-2 p-4">
         <h2 className="text-base font-semibold">{T.limitsTitle}</h2>
         <ul className="list-disc space-y-1 ps-5 text-start text-sm">
@@ -518,13 +497,11 @@ export default function FractionCalculatorTool() {
         </ul>
         <p className="text-sm">{T.privacyNote}</p>
       </div>
-
       <p className="text-xs opacity-80">
         {(savedAt === "" ? T.savedNone : T.savedAt + savedAt + ".") + " " + T.savedNote}
       </p>
-
       <div className="sticky bottom-0 z-10 flex flex-col gap-1 rounded-xl border p-2" style={BAR}>
-        <p className="truncate text-sm font-semibold" dir="ltr">
+        <p className="line-clamp-2 break-words text-sm font-semibold" dir="ltr">
           {headline}
         </p>
         <p className="min-h-5 text-xs" role="status" aria-live="polite">

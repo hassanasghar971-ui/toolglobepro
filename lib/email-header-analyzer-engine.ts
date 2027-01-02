@@ -1,5 +1,4 @@
 /* Email header analyzer engine: pure text work, no DOM. */
-
 export const TAB_KEYS = ["checks", "route", "headers"];
 export const ORDER_KEYS = ["old", "new"];
 export const ZONE_KEYS = ["utc", "local"];
@@ -8,7 +7,6 @@ export const MAX_FILE_BYTES = 400000;
 export const MAX_HEADERS = 600;
 export const MAX_HOPS = 60;
 export const SLOW_HOP_SECONDS = 3600;
-
 export const EXAMPLE_HEADERS = [
   "Delivered-To: sam@example.net",
   "Received: by 2002:a05:6000:1 with SMTP id x1csp1;",
@@ -33,19 +31,16 @@ export const EXAMPLE_HEADERS = [
   "Date: Tue, 3 Nov 2026 18:12:03 +0000",
   "Message-ID: <20261103181203.1234@example.org>",
 ].join("\n");
-
 export interface HeaderLine {
   name: string;
   label: string;
   value: string;
 }
-
 export interface Address {
   name: string;
   addr: string;
   domain: string;
 }
-
 export interface Hop {
   fromHost: string;
   byHost: string;
@@ -58,13 +53,11 @@ export interface Hop {
   delay: number;
   hasDelay: boolean;
 }
-
 export interface Finding {
   level: string;
   code: string;
   arg: string;
 }
-
 export interface Analysis {
   code: string;
   headers: HeaderLine[];
@@ -86,9 +79,7 @@ export interface Analysis {
   totalSeconds: number;
   hasTotal: boolean;
 }
-
 export const EMPTY_ADDRESS: Address = { name: "", addr: "", domain: "" };
-
 function blank(code: string): Analysis {
   return {
     code,
@@ -112,7 +103,6 @@ function blank(code: string): Analysis {
     hasTotal: false,
   };
 }
-
 /* Decode =?UTF-8?B?...?= and =?UTF-8?Q?...?= words found in subjects and names. */
 export function decodeWords(input: string): string {
   const s = input.replace(/\?=\s+=\?/g, "?==?");
@@ -148,57 +138,66 @@ export function decodeWords(input: string): string {
     }
   });
 }
-
-export function parseAddress(raw: string): Address {
-  const value = decodeWords(raw).trim();
-  let addr = "";
-  let name = "";
-  const angle = /<([^<>\s]+@[^<>\s]+)>/.exec(value);
-  if (angle) {
-    addr = angle[1] ?? "";
-    name = (value.slice(0, angle.index) + value.slice(angle.index + angle[0].length)).trim();
-  } else {
-    const bare = /([^\s<>",;()]+@[^\s<>",;()]+)/.exec(value);
-    if (bare) {
-      addr = bare[1] ?? "";
-      name = (value.slice(0, bare.index) + value.slice(bare.index + bare[0].length)).trim();
-    } else {
-      name = value;
-    }
+// Blanks out (comments) but keeps the length, so positions still line up
+function maskComments(s: string): string {
+  let depth = 0;
+  let out = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charAt(i);
+    if (c === "(") depth++;
+    out += depth > 0 ? " " : c;
+    if (c === ")" && depth > 0) depth--;
   }
-  name = name.replace(/^"+/, "").replace(/"+$/, "").trim();
-  addr = addr.trim();
+  return out;
+}
+function cleanAuth(v: string): string {
+  return maskComments(v.replace(/"[^"]*"/g, '""'));
+}
+function servId(v: string): string {
+  const first = (cleanAuth(v).split(";")[0] ?? "").trim();
+  return first.indexOf("=") >= 0 ? "" : (first.split(/\s+/)[0] ?? "").toLowerCase();
+}
+function baseDomain(d: string): string {
+  const p = d.replace(/\.$/, "").split(".");
+  const tld = p[p.length - 1] ?? "";
+  const sld = p[p.length - 2] ?? "";
+  const n = tld.length === 2 && /^(co|com|net|org|gov|edu|ac)$/.test(sld) ? 3 : 2;
+  return p.slice(-n).join(".");
+}
+export function related(a: string, b: string): boolean {
+  return a !== "" && b !== "" && baseDomain(a) === baseDomain(b);
+}
+export function parseAddress(raw: string): Address {
+  const value = raw.trim(); // parse first, decode only the name
+  let addr = "";
+  let name = value;
+  const angles = Array.from(value.matchAll(/<([^<>\s]+@[^<>\s]+)>/g));
+  const found = angles[angles.length - 1] ?? /([^\s<>",;()]+@[^\s<>",;()]+)/.exec(value);
+  if (found) {
+    const start = found.index ?? 0;
+    addr = (found[1] ?? "").trim();
+    name = value.slice(0, start) + value.slice(start + found[0].length);
+  }
+  name = decodeWords(name.trim().replace(/^"+|"+$/g, "")).trim();
   const at = addr.lastIndexOf("@");
   const domain = at >= 0 ? addr.slice(at + 1).toLowerCase() : "";
   return { name, addr, domain };
 }
-
 function firstHeader(headers: HeaderLine[], name: string): string {
   for (const h of headers) {
     if (h.name === name) return h.value;
   }
   return "";
 }
-
-export function related(a: string, b: string): boolean {
-  if (a === "") return false;
-  if (b === "") return false;
-  if (a === b) return true;
-  if (a.endsWith("." + b)) return true;
-  if (b.endsWith("." + a)) return true;
-  return false;
-}
-
 export function parseTime(text: string): number {
   const s = text.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
   if (s === "") return -1;
   const v = Date.parse(s);
   return isNaN(v) ? -1 : v;
 }
-
 function isPrivateIp(ip: string): boolean {
   const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(ip);
-  if (!m) return ip === "::1";
+  if (!m) return ip === "::1" || /^(f[cd][0-9a-f]{2}|fe[89ab][0-9a-f]):/i.test(ip);
   const a = Number(m[1]);
   const b = Number(m[2]);
   if (a === 10) return true;
@@ -208,16 +207,19 @@ function isPrivateIp(ip: string): boolean {
   if (a === 169 && b === 254) return true;
   return false;
 }
-
 function parseHop(value: string): Hop {
   const semi = value.lastIndexOf(";");
   const dateText = semi >= 0 ? value.slice(semi + 1).trim() : "";
   const head = semi >= 0 ? value.slice(0, semi) : value;
-  const fromPart = head.split(/\s+by\s+/i)[0] ?? "";
-  const fromM = /^\s*from\s+(\S+)/i.exec(head);
-  const byM = /\bby\s+(\S+)/i.exec(head);
-  const withM = /\bwith\s+(\S+)/i.exec(head);
-  const ipM = /\[(?:IPv6:)?([0-9a-fA-F:.]{3,45})\]/.exec(fromPart);
+  const open = maskComments(head);
+  const fromM = /^\s*from\s+(\S+)/i.exec(open);
+  const byM = /\bby\s+(\S+)/i.exec(open);
+  const withM = /\bwith\s+(\S+)/i.exec(open);
+  const fromPart = byM ? head.slice(0, byM.index) : head;
+  const ipM =
+    /\([^()]*\[(?:IPv6:)?([0-9a-fA-F:.]{3,45})\]/.exec(fromPart) ??
+    /\[(?:IPv6:)?([0-9a-fA-F:.]{3,45})\]/.exec(fromPart) ??
+    /\((\d{1,3}(?:\.\d{1,3}){3}|[0-9a-fA-F]{0,4}(?::[0-9a-fA-F]{0,4}){2,7})\)/.exec(fromPart);
   const ip = ipM ? (ipM[1] ?? "") : "";
   const ts = parseTime(dateText);
   return {
@@ -233,22 +235,32 @@ function parseHop(value: string): Hop {
     hasDelay: false,
   };
 }
-
 function authResult(headers: HeaderLine[], mech: string): string {
-  const re = new RegExp("\\b" + mech + "\\s*=\\s*([a-z]+)", "i");
-  for (const h of headers) {
-    if (h.name !== "authentication-results") continue;
-    const m = re.exec(h.value);
-    if (m) return (m[1] ?? "").toLowerCase();
+  const all = headers.filter((h) => h.name === "authentication-results");
+  const top = all[0];
+  let trusted: HeaderLine[] = [];
+  if (top) {
+    const id = servId(top.value);
+    trusted = id === "" ? [top] : all.filter((h) => servId(h.value) === id);
   }
+  const results: string[] = [];
+  for (const h of trusted) {
+    const re = new RegExp("(?:^|;)\\s*" + mech + "\\s*=\\s*([a-z]+)", "gi");
+    const clean = cleanAuth(h.value);
+    let m = re.exec(clean);
+    while (m) {
+      results.push((m[1] ?? "").toLowerCase());
+      m = re.exec(clean);
+    }
+  }
+  if (mech === "dkim" && results.includes("pass")) return "pass";
+  if (results.length > 0) return results[0] ?? "";
   if (mech === "spf") {
-    const rs = firstHeader(headers, "received-spf");
-    const w = /^\s*([a-z]+)/i.exec(rs);
+    const w = /^\s*([a-z]+)/i.exec(firstHeader(headers, "received-spf"));
     if (w) return (w[1] ?? "").toLowerCase();
   }
   return "";
 }
-
 function levelFor(r: string): string {
   if (r === "") return "note";
   if (r === "pass") return "ok";
@@ -257,7 +269,6 @@ function levelFor(r: string): string {
   if (r === "permerror") return "bad";
   return "warn";
 }
-
 export function fmtSeconds(n: number): string {
   const s = Math.max(0, Math.round(n));
   if (s < 60) return s + " s";
@@ -265,7 +276,6 @@ export function fmtSeconds(n: number): string {
   const h = Math.floor(s / 3600);
   return h + " h " + Math.floor((s % 3600) / 60) + " min";
 }
-
 const TIME_OPTS = {
   hourCycle: "h23",
   year: "numeric",
@@ -275,23 +285,20 @@ const TIME_OPTS = {
   minute: "2-digit",
   second: "2-digit",
 } as const;
-
 export function fmtTime(ts: number, zone: string): string {
   try {
     const d = new Date(ts);
     if (zone === "utc") return d.toLocaleString("en-GB", { ...TIME_OPTS, timeZone: "UTC" }) + " UTC";
-    return d.toLocaleString("en-GB", TIME_OPTS);
+    return d.toLocaleString("en-GB", { ...TIME_OPTS, timeZoneName: "short" });
   } catch (e) {
     return new Date(ts).toISOString();
   }
 }
-
 export function countLevels(list: Finding[]): Record<string, number> {
   const out: Record<string, number> = { ok: 0, note: 0, warn: 0, bad: 0 };
   for (const f of list) out[f.level] = (out[f.level] ?? 0) + 1;
   return out;
 }
-
 export function analyze(input: string): Analysis {
   const text = input.length > MAX_CHARS ? input.slice(0, MAX_CHARS) : input;
   const norm = text.replace(/\r\n?/g, "\n").replace(/^(?:[ \t]*\n)+/, "");
@@ -315,7 +322,6 @@ export function analyze(input: string): Analysis {
     }
   }
   if (headers.length === 0) return blank("nohead");
-
   const from = parseAddress(firstHeader(headers, "from"));
   const replyTo = parseAddress(firstHeader(headers, "reply-to"));
   const returnPath = parseAddress(firstHeader(headers, "return-path"));
@@ -323,7 +329,6 @@ export function analyze(input: string): Analysis {
   const subject = decodeWords(firstHeader(headers, "subject"));
   const date = firstHeader(headers, "date");
   const messageId = firstHeader(headers, "message-id");
-
   const hops = headers
     .filter((h) => h.name === "received")
     .slice(0, MAX_HOPS)
@@ -346,7 +351,6 @@ export function analyze(input: string): Analysis {
     totalSeconds = Math.round((lastStamp.ts - firstStamp.ts) / 1000);
     hasTotal = totalSeconds >= 0;
   }
-
   const dkimDomains: string[] = [];
   for (const h of headers) {
     if (h.name !== "dkim-signature") continue;
@@ -358,19 +362,21 @@ export function analyze(input: string): Analysis {
       }
     }
   }
-
   const spf = authResult(headers, "spf");
   const dkim = authResult(headers, "dkim");
   const dmarc = authResult(headers, "dmarc");
-
   const findings: Finding[] = [];
   findings.push({ level: levelFor(spf), code: "spf", arg: spf });
   findings.push({ level: levelFor(dkim), code: "dkim", arg: dkim });
   findings.push({ level: levelFor(dmarc), code: "dmarc", arg: dmarc });
+  const shown = /[^\s<>"'()]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/i.exec(from.name);
   if (from.addr === "") {
     findings.push({ level: "warn", code: "noFrom", arg: "" });
-  } else if (from.name.indexOf("@") >= 0 && from.name.toLowerCase().indexOf(from.addr.toLowerCase()) < 0) {
+  } else if (shown && shown[0].toLowerCase() !== from.addr.toLowerCase()) {
     findings.push({ level: "warn", code: "nameAddr", arg: from.addr });
+  }
+  if (headers.filter((h) => h.name === "from").length > 1) {
+    findings.push({ level: "warn", code: "multiFrom", arg: "" });
   }
   if (dkimDomains.length > 0 && from.domain !== "") {
     let any = false;
@@ -396,7 +402,6 @@ export function analyze(input: string): Analysis {
   }
   if (negative) findings.push({ level: "note", code: "clock", arg: "" });
   if (maxDelay > SLOW_HOP_SECONDS) findings.push({ level: "note", code: "slow", arg: fmtSeconds(maxDelay) });
-
   return {
     code: "",
     headers,

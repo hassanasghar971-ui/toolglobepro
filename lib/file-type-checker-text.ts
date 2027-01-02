@@ -1,3 +1,4 @@
+// File path: lib/file-type-checker-text.ts (verify exact path in your repo)
 /* All user-facing strings for the File Type Checker. */
 
 function plural(n: number, one: string, many: string): string {
@@ -14,7 +15,7 @@ export const T = {
   loadExample: "Load example",
   pickFiles: "Choose files",
   pickHint:
-    "Pick one file or many. Only the first and last 64 KB of each file are read, in this browser. Nothing is uploaded.",
+    "Pick one file or many, or drop them here. Only the first and last 64 KB of each file are read, in this browser. Nothing is uploaded.",
   hexHint:
     "Paste the first bytes of a file as hex, for example 89 50 4E 47. Paste only the bytes, without an offset column.",
   hexLabel: "Hex bytes",
@@ -47,7 +48,7 @@ export const T = {
   reset: "Reset",
   tapAgain: "Tap again to clear",
   resetDone: "Cleared.",
-  undone: "Brought the last list back.",
+  undone: "Undone.",
   refresh: "Refresh page",
   copied: "Copied.",
   copyFailed: "Copy failed. Select the text and copy it by hand.",
@@ -92,6 +93,8 @@ export const T = {
   reportTitle: "File type report",
   reportNotes: "Notes:",
   statusText: (status: string, label: string, ext: string): string => {
+    if (status === "partialzip")
+      return "These bytes are a ZIP header, which is how ." + ext + " files begin. Check the whole file to confirm the exact format.";
     if (status === "match") return "The name ends in ." + ext + " and the content really is " + label + ".";
     if (status === "noext") return "The name has no ending, so there is nothing to compare. The content looks like " + label + ".";
     if (status === "otherext")
@@ -141,6 +144,7 @@ export const T = {
     "Some formats look alike inside. Word, Excel and PowerPoint files, Android apps and Java files are all ZIP containers, so the tool looks at the names inside to tell them apart. Unusual files can be named wrongly.",
     "Plain text is recognised by its look (JSON, CSV, HTML and so on). A short text file can be read as a different kind than you meant.",
     "Formats this tool does not list show as Unknown format. That does not mean the file is bad.",
+    "M4A audio and MP4 video share one container, so an .m4a name is accepted for a general MP4 header.",
     "Your files stay in this browser. Only the page settings are saved, never file names or content.",
   ],
   knownTitle: "Formats it knows",

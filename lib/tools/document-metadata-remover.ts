@@ -1,4 +1,7 @@
-export const documentMetadataRemoverTool = {
+// File path: lib/tools/document-metadata-remover.ts (verify exact path in your repo)
+import type { ToolDefinition } from "@/lib/types";
+
+export const documentMetadataRemoverTool: ToolDefinition = {
   slug: "document-metadata-remover",
   name: "Document Metadata Remover",
   h1: "Free Document Metadata Remover for Word, Excel and PowerPoint",
@@ -20,7 +23,7 @@ export const documentMetadataRemoverTool = {
     "remove last modified by from docx",
   ],
   intro:
-    "Every Word, Excel and PowerPoint file carries a small label of its own: who wrote it, who saved it last, which company it belongs to, when it was made and how many minutes someone spent editing it. Most people send these files without knowing. This free document metadata remover shows you exactly what is stored inside, then makes a clean copy without it. Everything runs on your phone or computer, nothing is uploaded, and it is Free Forever with no sign-up.",
+    "Every Word, Excel and PowerPoint file carries a small label of its own: who wrote it, who saved it last, which company it belongs to, when it was made and how many minutes someone spent editing it. Most people send these files without knowing. This free document metadata remover shows you exactly what is stored inside, then makes a clean copy without it. Everything runs in your browser, nothing is uploaded, and no sign-up is needed.",
   howTo: [
     "Tap Choose files and pick one or more .docx, .xlsx, .pptx or OpenDocument files, or tap Load example.",
     "Read the Found list on each card. It shows the names, dates, company, program and other details stored in the file.",
@@ -51,6 +54,13 @@ export const documentMetadataRemoverTool = {
       heading: "What stays in the file",
       paragraphs: [
         "This tool cleans properties, not content. Your text, comments, tracked changes, hidden text, headers and pictures are not touched. The card warns you when comments or tracked changes are present so you can deal with them in the program itself.",
+      ],
+    },
+    {
+      heading: "Removing comments and tracked changes in Word",
+      paragraphs: [
+        "Open the Review tab. Choose Accept All or Reject All for tracked changes, then delete all comments. Save the file before adding it here.",
+        "Word for Windows also has Document Inspector under File, Info, Check for Issues. It can find comments, revisions and hidden text. Run it on a copy, because some removals cannot be undone.",
       ],
     },
     {
@@ -119,7 +129,7 @@ export const documentMetadataRemoverTool = {
     "zip-creator-extractor",
   ],
   datePublished: "2026-12-24",
-  dateModified: "2026-12-24",
+  dateModified: "2027-01-02",
 };
 
 export default documentMetadataRemoverTool;

@@ -128,8 +128,9 @@ function downloadText(name: string, text: string): void {
 }
 
 function safeCsvCell(s: string): string {
-  const neutralized = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
-  return csvCell(neutralized);
+  const isNumber = /^-?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(s);
+  const risky = !isNumber && /^[=+\-@\t\r]/.test(s);
+  return csvCell(risky ? "'" + s : s);
 }
 
 function buildCsv(rows: Row[]): string {
@@ -448,7 +449,7 @@ export default function AverageCalculatorTool() {
         </p>
         <textarea
           id="avg-input"
-          className="input min-h-40 w-full resize-y font-mono text-sm"
+          className="input min-h-40 w-full resize-y font-mono text-base sm:text-sm"
           dir="ltr"
           value={value}
           onChange={(e) => onText(e.target.value)}
@@ -613,7 +614,7 @@ export default function AverageCalculatorTool() {
         className="sticky bottom-0 z-10 flex flex-col gap-1 rounded-xl border p-2"
         style={BAR}
       >
-        <p className="break-words text-sm font-semibold">{headline}</p>
+        <p className="line-clamp-2 break-words text-sm font-semibold">{headline}</p>
         <p className="min-h-5 text-xs" role="status" aria-live="polite">
           {notice}
         </p>

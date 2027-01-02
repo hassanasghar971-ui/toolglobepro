@@ -5,19 +5,16 @@ export const MAX_FRAC_DIGITS = 9;
 export const OP_IDS: string[] = ["add", "sub", "mul", "div", "cmp"];
 export const TAB_IDS: string[] = ["calc", "simplify", "decimal"];
 export const DEN_LIMITS: number[] = [10, 16, 100, 1000];
-
 export interface Frac {
   n: number;
   d: number;
 }
-
 export interface Operand {
   neg: boolean;
   whole: string;
   top: string;
   bottom: string;
 }
-
 export interface Form {
   tab: string;
   op: string;
@@ -27,24 +24,20 @@ export interface Form {
   s: Operand;
   dec: string;
 }
-
 export interface Settings {
   tab: string;
   op: string;
   maxBottom: string;
 }
-
 export interface Step {
   id: string;
   v: number[];
 }
-
 export interface Row {
   id: string;
   value: string;
   note: string;
 }
-
 export interface View {
   problem: string;
   which: string;
@@ -54,14 +47,12 @@ export interface View {
   rows: Row[];
   errText: string;
 }
-
 export interface Mixed {
   neg: boolean;
   whole: number;
   top: number;
   bottom: number;
 }
-
 export function gcd(a: number, b: number): number {
   let x = Math.abs(a);
   let y = Math.abs(b);
@@ -72,59 +63,48 @@ export function gcd(a: number, b: number): number {
   }
   return x;
 }
-
 export function reduce(n: number, d: number): Frac {
   if (n === 0) return { n: 0, d: 1 };
   const g = gcd(n, d);
   const s = d < 0 ? -1 : 1;
   return { n: (s * n) / g, d: (s * d) / g };
 }
-
 function bigBad(vals: number[]): boolean {
   return vals.some((x) => !Number.isSafeInteger(x));
 }
-
 export function digitsOnly(s: string): string {
   return s.replace(/[^0-9]/g, "").slice(0, MAX_DIGITS);
 }
-
 export function cleanDecimalText(s: string): string {
   return s.replace(/[^0-9.,-]/g, "").slice(0, 20);
 }
-
 export function fmtFrac(f: Frac): string {
   return f.d === 1 ? String(f.n) : String(f.n) + "/" + String(f.d);
 }
-
 export function toMixed(f: Frac): Mixed {
   const a = Math.abs(f.n);
   const whole = Math.floor(a / f.d);
   return { neg: f.n < 0, whole, top: a - whole * f.d, bottom: f.d };
 }
-
 export function fmtMixed(m: Mixed): string {
   const sign = m.neg ? "-" : "";
   if (m.top === 0) return sign + String(m.whole);
   if (m.whole === 0) return sign + String(m.top) + "/" + String(m.bottom);
   return sign + String(m.whole) + " " + String(m.top) + "/" + String(m.bottom);
 }
-
 function trimZeros(s: string): string {
   if (s.indexOf(".") < 0) return s;
   const t = s.replace(/0+$/, "").replace(/\.$/, "");
   return t === "-0" ? "0" : t;
 }
-
 function clampPlaces(places: number): number {
   if (!Number.isFinite(places)) return 8;
   return Math.min(100, Math.max(0, Math.round(places)));
 }
-
 export interface DecOut {
   text: string;
   kind: string;
 }
-
 export function decimalOf(f: Frac, places: number): DecOut {
   const safePlaces = clampPlaces(places);
   let rest = f.d;
@@ -146,22 +126,18 @@ export function decimalOf(f: Frac, places: number): DecOut {
   const kind = rest === 1 ? "rounded" : "repeats";
   return { text: trimZeros(v.toFixed(safePlaces)), kind };
 }
-
-function percentOf(f: Frac): string {
+function percentRow(f: Frac): Row | null {
   const p = f.n * 100;
-  if (!Number.isSafeInteger(p)) return "";
-  const r = reduce(p, f.d);
-  return decimalOf(r, 4).text + "%";
+  if (!Number.isSafeInteger(p)) return null;
+  const d = decimalOf(reduce(p, f.d), 4);
+  return { id: "percent", value: d.text + "%", note: d.kind === "exact" ? "" : d.kind };
 }
-
 export function errText(e: number): string {
   const safe = Number.isFinite(e) ? Math.max(0, e) : 0;
   const t = trimZeros(safe.toFixed(8));
-  return t === "0" ? "0.00000001" : t;
+  return t === "0" ? "less than 0.00000001" : "about " + t;
 }
-
 export const EMPTY_OPERAND: Operand = { neg: false, whole: "", top: "", bottom: "" };
-
 export function emptyForm(): Form {
   return {
     tab: "calc",
@@ -173,7 +149,6 @@ export function emptyForm(): Form {
     dec: "",
   };
 }
-
 export function cleanSettings(raw: Partial<Settings>): Settings {
   const tabRaw = String(raw.tab ?? "");
   const opRaw = String(raw.op ?? "");
@@ -184,7 +159,6 @@ export function cleanSettings(raw: Partial<Settings>): Settings {
     maxBottom: DEN_LIMITS.map((k) => String(k)).indexOf(maxRaw) >= 0 ? maxRaw : "100",
   };
 }
-
 export function operandLabel(o: Operand): string {
   const w = o.whole.trim();
   const t = o.top.trim();
@@ -193,18 +167,15 @@ export function operandLabel(o: Operand): string {
   const body = w !== "" && frac !== "" ? w + " " + frac : w !== "" ? w : frac;
   return (o.neg && body !== "" ? "-" : "") + body;
 }
-
 export interface Parsed {
   problem: string;
   frac: Frac;
   rawN: number;
   rawD: number;
 }
-
 function badParsed(problem: string): Parsed {
   return { problem, frac: { n: 0, d: 1 }, rawN: 0, rawD: 1 };
 }
-
 export function parseOperand(o: Operand): Parsed {
   const w = o.whole.trim();
   const t = o.top.trim();
@@ -228,25 +199,21 @@ export function parseOperand(o: Operand): Parsed {
   const rawN = o.neg ? 0 - total : total;
   return { problem: "", frac: reduce(rawN, bottom), rawN, rawD: bottom };
 }
-
 export interface CalcResult {
   problem: string;
   frac: Frac;
   steps: Step[];
   cmp: number;
 }
-
 function failCalc(code: string): CalcResult {
   return { problem: code, frac: { n: 0, d: 1 }, steps: [], cmp: 0 };
 }
-
 function pushSimplify(steps: Step[], n: number, d: number): Frac {
   const r = reduce(n, d);
   const g = gcd(n, d);
   if (g > 1) steps.push({ id: "simplify", v: [n, d, g, r.n, r.d] });
   return r;
 }
-
 export function calcTwo(a: Frac, b: Frac, op: string): CalcResult {
   const steps: Step[] = [{ id: "improper", v: [a.n, a.d, b.n, b.d] }];
   if (op === "cmp") {
@@ -287,26 +254,22 @@ export function calcTwo(a: Frac, b: Frac, op: string): CalcResult {
   const frac = pushSimplify(steps, pn, pd);
   return { problem: "", frac, steps, cmp: 0 };
 }
-
 function emptyView(problem: string, which: string): View {
   return { problem, which, answer: "", cmp: 0, steps: [], rows: [], errText: "" };
 }
-
 function decRow(id: string, f: Frac): Row {
   const d = decimalOf(f, 8);
   return { id, value: d.text, note: d.kind === "exact" ? "" : d.kind };
 }
-
 function fracRows(f: Frac): Row[] {
   const rows: Row[] = [{ id: "simple", value: fmtFrac(f), note: "" }];
   const m = toMixed(f);
   if (m.whole > 0 && m.top > 0) rows.push({ id: "mixed", value: fmtMixed(m), note: "" });
   rows.push(decRow("decimal", f));
-  const pct = percentOf(f);
-  if (pct !== "") rows.push({ id: "percent", value: pct, note: "" });
+  const pct = percentRow(f);
+  if (pct) rows.push(pct);
   return rows;
 }
-
 function computeCalc(f: Form): View {
   const pa = parseOperand(f.a);
   if (pa.problem !== "") return emptyView(pa.problem, "a");
@@ -314,20 +277,26 @@ function computeCalc(f: Form): View {
   if (pb.problem !== "") return emptyView(pb.problem, "b");
   const r = calcTwo(pa.frac, pb.frac, f.op);
   if (r.problem !== "") return emptyView(r.problem, r.problem === "divzero" ? "b" : "");
+  const steps: Step[] = [];
+  for (const [o, p] of [[f.a, pa], [f.b, pb]] as const) {
+    if (o.whole.trim() !== "" && o.top.trim() !== "") {
+      steps.push({ id: "single", v: [p.rawN, p.rawD] });
+    }
+  }
+  steps.push(...r.steps);
   if (f.op === "cmp") {
     return {
       problem: "",
       which: "",
       answer: "",
       cmp: r.cmp,
-      steps: r.steps,
+      steps,
       rows: [decRow("decA", pa.frac), decRow("decB", pb.frac)],
       errText: "",
     };
   }
-  return { problem: "", which: "", answer: fmtFrac(r.frac), cmp: 0, steps: r.steps, rows: fracRows(r.frac), errText: "" };
+  return { problem: "", which: "", answer: fmtFrac(r.frac), cmp: 0, steps, rows: fracRows(r.frac), errText: "" };
 }
-
 function computeSimplify(f: Form): View {
   const p = parseOperand(f.s);
   if (p.problem !== "") return emptyView(p.problem, "s");
@@ -338,7 +307,6 @@ function computeSimplify(f: Form): View {
   else steps.push({ id: "already", v: [] });
   return { problem: "", which: "", answer: fmtFrac(p.frac), cmp: 0, steps, rows: fracRows(p.frac), errText: "" };
 }
-
 function computeDecimal(f: Form): View {
   const s = f.dec.trim().replace(",", ".");
   if (s === "") return emptyView("empty", "dec");
@@ -378,26 +346,23 @@ function computeDecimal(f: Form): View {
   const rows: Row[] = [{ id: "exact", value: fmtFrac(exact), note: "" }];
   const mx = toMixed(exact);
   if (mx.whole > 0 && mx.top > 0) rows.push({ id: "mixed", value: fmtMixed(mx), note: "" });
-  rows.push({ id: "closest", value: fmtFrac(near), note: bestErr < 1e-9 ? "same" : "near" });
+  const same = near.n === exact.n && near.d === exact.d;
+  rows.push({ id: "closest", value: fmtFrac(near), note: same ? "same" : "near" });
   return { problem: "", which: "", answer: fmtFrac(exact), cmp: 0, steps, rows, errText: errText(bestErr) };
 }
-
 export function compute(f: Form): View {
   if (f.tab === "decimal") return computeDecimal(f);
   if (f.tab === "simplify") return computeSimplify(f);
   return computeCalc(f);
 }
-
 export function encodeForm(f: Form): string {
   const op = (o: Operand): string[] => [o.neg ? "1" : "0", o.whole, o.top, o.bottom];
   return [f.tab, f.op, f.maxBottom].concat(op(f.a), op(f.b), op(f.s), [f.dec]).join("~");
 }
-
 export interface Decoded {
   ok: boolean;
   form: Form;
 }
-
 export function decodeForm(raw: string): Decoded {
   const base = emptyForm();
   if (!raw || raw.length > 2000) return { ok: false, form: base };

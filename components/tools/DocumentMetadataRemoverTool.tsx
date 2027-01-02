@@ -1,3 +1,4 @@
+// File path: components/tools/DocumentMetadataRemoverTool.tsx (verify exact path in your repo)
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -177,7 +178,13 @@ function propLines(list: Prop[]): string[] {
   return list.map((p) => labelOf(p.id) + ": " + (p.value === "" ? T.present : p.value));
 }
 
-function FileCard(props: { item: Item; opts: Options; onRemove: () => void; onDownload: () => void }) {
+function FileCard(props: {
+  item: Item;
+  opts: Options;
+  busy: boolean;
+  onRemove: () => void;
+  onDownload: () => void;
+}) {
   const it = props.item;
   const failed = it.status === "failed";
   const done = it.status === "done";
@@ -193,7 +200,13 @@ function FileCard(props: { item: Item; opts: Options; onRemove: () => void; onDo
             {(it.kind !== "" ? (T.kinds[it.kind] ?? it.kind) + " - " : "") + fmtSize(it.size) + " - " + statusText}
           </p>
         </div>
-        <button type="button" className={"btn-ghost " + BTN} aria-label={T.removeFile(it.name)} onClick={props.onRemove}>
+        <button
+          type="button"
+          className={"btn-ghost " + BTN}
+          aria-label={T.removeFile(it.name)}
+          disabled={props.busy}
+          onClick={props.onRemove}
+        >
           {T.remove}
         </button>
       </div>
@@ -336,12 +349,14 @@ export default function DocumentMetadataRemoverTool() {
   };
 
   const changeOpts = (next: Options) => {
+    if (busy || GROUP_IDS.every((g) => next[g] === opts[g])) return;
     setOpts(next);
+    const stale = (i: Item): Item =>
+      i.status === "done" ? { ...i, status: "ready", after: [], removed: 0, dropped: 0, outName: "", outSize: 0 } : i;
+    undoStack.current = undoStack.current.map((e) => ({ ...e, item: stale(e.item), out: new Uint8Array(0) }));
     if (itemsRef.current.some((i) => i.status === "done")) {
       outputs.current.clear();
-      setItems((prev) =>
-        prev.map((i) => (i.status === "done" ? { ...i, status: "ready", after: [], removed: 0, dropped: 0, outName: "", outSize: 0 } : i))
-      );
+      setItems((prev) => prev.map(stale));
       flash(T.optionsChanged);
     }
   };
@@ -558,6 +573,7 @@ export default function DocumentMetadataRemoverTool() {
   };
 
   const removeItem = (id: number) => {
+    if (busy) return;
     const list = itemsRef.current;
     const index = list.findIndex((x) => x.id === id);
     const item = list[index];
@@ -576,6 +592,7 @@ export default function DocumentMetadataRemoverTool() {
   };
 
   const undo = () => {
+    if (busy) return;
     const e = undoStack.current.pop();
     if (e === undefined) return;
     if (e.bytes.length > 0) originals.current.set(e.item.id, e.bytes);
@@ -590,6 +607,7 @@ export default function DocumentMetadataRemoverTool() {
   };
 
   const reset = () => {
+    if (busy) return;
     if (!armed) {
       setArmed(true);
       return;
@@ -650,10 +668,20 @@ export default function DocumentMetadataRemoverTool() {
         <h2 className="text-base font-semibold">{T.optionsTitle}</h2>
         <p className="text-sm opacity-80">{T.optionsHint}</p>
         <div className="flex gap-2 overflow-x-auto pb-1">
-          <button type="button" className={"chip " + BTN} onClick={() => changeOpts({ ...DEFAULT_OPTIONS })}>
+          <button
+            type="button"
+            className={"chip " + BTN}
+            disabled={busy}
+            onClick={() => changeOpts({ ...DEFAULT_OPTIONS })}
+          >
             {T.tickAll}
           </button>
-          <button type="button" className={"chip " + BTN} onClick={() => changeOpts({ ...NAMES_ONLY })}>
+          <button
+            type="button"
+            className={"chip " + BTN}
+            disabled={busy}
+            onClick={() => changeOpts({ ...NAMES_ONLY })}
+          >
             {T.namesOnly}
           </button>
         </div>
@@ -661,7 +689,13 @@ export default function DocumentMetadataRemoverTool() {
           {GROUP_IDS.map((g) => (
             <li key={g}>
               <label className="flex min-h-11 items-start gap-3 rounded-lg border p-2" style={opts[g] === true ? ACTIVE : BORDER}>
-                <input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={opts[g] === true} onChange={() => toggle(g)} />
+                <input
+                  type="checkbox"
+                  className="mt-1 h-5 w-5 shrink-0"
+                  disabled={busy}
+                  checked={opts[g] === true}
+                  onChange={() => toggle(g)}
+                />
                 <span className="flex flex-col">
                   <span className="text-sm font-medium">{(T.groups[g] ?? { title: g, hint: "" }).title}</span>
                   <span className="text-xs opacity-80">{(T.groups[g] ?? { title: g, hint: "" }).hint}</span>
@@ -677,7 +711,14 @@ export default function DocumentMetadataRemoverTool() {
         {total === 0 ? <p className="text-sm opacity-80">{T.noFiles}</p> : null}
         <ul className="flex flex-col gap-3 ps-0">
           {items.map((it) => (
-            <FileCard key={it.id} item={it} opts={opts} onRemove={() => removeItem(it.id)} onDownload={() => downloadOne(it)} />
+            <FileCard
+              key={it.id}
+              item={it}
+              opts={opts}
+              busy={busy}
+              onRemove={() => removeItem(it.id)}
+              onDownload={() => downloadOne(it)}
+            />
           ))}
         </ul>
       </section>
@@ -725,10 +766,10 @@ export default function DocumentMetadataRemoverTool() {
           <button type="button" className={"btn-secondary " + BTN} onClick={copyReport} disabled={total === 0}>
             {T.copyReport}
           </button>
-          <button type="button" className={"btn-ghost " + BTN} onClick={undo} disabled={undoCount === 0}>
+          <button type="button" className={"btn-ghost " + BTN} onClick={undo} disabled={busy || undoCount === 0}>
             {T.undo}
           </button>
-          <button type="button" className={"btn-ghost " + BTN} onClick={reset} disabled={total === 0}>
+          <button type="button" className={"btn-ghost " + BTN} onClick={reset} disabled={busy || total === 0}>
             {armed ? T.resetArmed : T.reset}
           </button>
         </div>

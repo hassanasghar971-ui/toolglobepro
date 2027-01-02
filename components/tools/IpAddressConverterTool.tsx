@@ -1,5 +1,5 @@
+// File path: components/tools/IpAddressConverterTool.tsx (verify exact path in your repo)
 "use client";
-
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import {
@@ -16,16 +16,15 @@ import {
   csvFor,
   emptyMany,
   isPublicKind,
+  tokenise,
 } from "../../lib/ip-address-converter-engine";
 import type { Result } from "../../lib/ip-address-converter-engine";
 import { T } from "../../lib/ip-address-converter-text";
-
 const KEY = "tgp-ip-converter-settings";
 const TAB_IDS = ["one", "many", "ranges"];
 const COL_IDS = ["standard", "number", "hex", "binary", "full", "reverse", "kind"];
 const FILTER_IDS = ["all", "problems", "public", "notpublic"];
 const SHOW_CAP = 300;
-
 const BTN =
   "inline-flex min-h-11 items-center justify-center gap-2 shrink-0 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50";
 const BORDER: CSSProperties = { borderColor: "rgba(128,128,128,0.35)" };
@@ -37,19 +36,16 @@ const BAR: CSSProperties = {
   backdropFilter: "blur(10px)",
   borderColor: "rgba(128,128,128,0.35)",
 };
-
 interface Snap {
   one: string;
   many: string;
 }
-
 interface Settings {
   tab: string;
   upper: boolean;
   col: string;
   filter: string;
 }
-
 function kindLabel(id: string): string {
   return T.kinds[id] ?? id;
 }
@@ -65,7 +61,6 @@ function problemText(code: string): string {
 function cellValue(r: Result, col: string): string {
   return col === "kind" ? (r.ok ? kindLabel(r.kind) : "") : columnValue(r, col);
 }
-
 async function copyText(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -90,7 +85,6 @@ async function copyText(text: string): Promise<boolean> {
     return false;
   }
 }
-
 function downloadCsv(name: string, text: string): void {
   const blob = new Blob([String.fromCharCode(0xfeff) + text], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -99,12 +93,11 @@ function downloadCsv(name: string, text: string): void {
   a.download = name;
   document.body.appendChild(a);
   a.click();
-  document.body.removeChild(a);
+  a.remove();
   window.setTimeout(function () {
     URL.revokeObjectURL(url);
   }, 4000);
 }
-
 function OneResult(props: { res: Result; copiedRow: string; onCopy: (id: string, text: string) => void }) {
   const r = props.res;
   const pub = isPublicKind(r.kind);
@@ -145,7 +138,6 @@ function OneResult(props: { res: Result; copiedRow: string; onCopy: (id: string,
     </div>
   );
 }
-
 export default function IpAddressConverterTool() {
   const [tab, setTab] = useState("one");
   const [one, setOne] = useState("");
@@ -164,7 +156,6 @@ export default function IpAddressConverterTool() {
   const armTimer = useRef(0);
   const copyTimer = useRef(0);
   const deferredMany = useDeferredValue(many);
-
   useEffect(function () {
     try {
       const raw = window.localStorage.getItem(KEY);
@@ -181,7 +172,6 @@ export default function IpAddressConverterTool() {
     setLoaded(true);
     return undefined;
   }, []);
-
   useEffect(
     function () {
       if (!loaded) return undefined;
@@ -199,7 +189,6 @@ export default function IpAddressConverterTool() {
     },
     [loaded, tab, upper, col, filter]
   );
-
   useEffect(function () {
     return function () {
       window.clearTimeout(noticeTimer.current);
@@ -207,7 +196,6 @@ export default function IpAddressConverterTool() {
       window.clearTimeout(copyTimer.current);
     };
   }, []);
-
   const oneOut = useMemo(
     function () {
       try {
@@ -218,7 +206,6 @@ export default function IpAddressConverterTool() {
     },
     [one, upper]
   );
-
   const manyOut = useMemo(
     function () {
       try {
@@ -229,7 +216,6 @@ export default function IpAddressConverterTool() {
     },
     [deferredMany, upper]
   );
-
   const shown = useMemo(
     function () {
       return manyOut.data.items.filter(function (r) {
@@ -241,7 +227,6 @@ export default function IpAddressConverterTool() {
     },
     [manyOut, filter]
   );
-
   function showNotice(msg: string) {
     setNotice(msg);
     window.clearTimeout(noticeTimer.current);
@@ -249,7 +234,6 @@ export default function IpAddressConverterTool() {
       setNotice("");
     }, 4000);
   }
-
   function focusResult() {
     window.setTimeout(function () {
       const el = resultRef.current;
@@ -259,13 +243,17 @@ export default function IpAddressConverterTool() {
       el.focus({ preventScroll: true });
     }, 60);
   }
-
   function pushUndo() {
     setUndoStack(function (prev) {
       return prev.concat([{ one: one, many: many }]).slice(-10);
     });
   }
-
+  function moveToMany(text: string) {
+    pushUndo();
+    setTab("many");
+    setMany(text.slice(0, MAX_TOTAL_CHARS));
+    showNotice(text.length > MAX_TOTAL_CHARS ? T.tooLong(MAX_TOTAL_CHARS) : T.movedToMany);
+  }
   function loadExample() {
     pushUndo();
     if (tab === "many") setMany(EXAMPLE_MANY);
@@ -276,7 +264,6 @@ export default function IpAddressConverterTool() {
     showNotice(T.exampleLoaded);
     focusResult();
   }
-
   async function doPaste() {
     try {
       const text = await navigator.clipboard.readText();
@@ -284,17 +271,16 @@ export default function IpAddressConverterTool() {
         showNotice(T.pasteEmpty);
         return;
       }
-      pushUndo();
-      if (tab === "many") {
+      const tokens = tokenise(text);
+      if (tab !== "many" && tokens.length > 1) {
+        moveToMany(text);
+      } else if (tab === "many") {
+        pushUndo();
         setMany(text.slice(0, MAX_TOTAL_CHARS));
-        if (text.length > MAX_TOTAL_CHARS) showNotice(T.tooLong(MAX_TOTAL_CHARS));
-        else showNotice(T.pasted);
-      } else if (/\n/.test(text.trim())) {
-        setTab("many");
-        setMany(text.slice(0, MAX_TOTAL_CHARS));
-        showNotice(T.movedToMany);
+        showNotice(text.length > MAX_TOTAL_CHARS ? T.tooLong(MAX_TOTAL_CHARS) : T.pasted);
       } else {
-        setOne(text.trim());
+        pushUndo();
+        setOne(tokens[0] ?? text.trim());
         showNotice(T.pasted);
       }
       focusResult();
@@ -302,14 +288,13 @@ export default function IpAddressConverterTool() {
       showNotice(T.pasteFailed);
     }
   }
-
   function clearActive() {
+    if ((tab === "many" ? many : one) === "") return;
     pushUndo();
     if (tab === "many") setMany("");
     else setOne("");
     showNotice(T.cleared);
   }
-
   function doUndo() {
     if (undoStack.length === 0) {
       showNotice(T.nothingToUndo);
@@ -323,7 +308,6 @@ export default function IpAddressConverterTool() {
     }
     showNotice(T.undone);
   }
-
   function doReset() {
     if (!armed) {
       setArmed(true);
@@ -343,7 +327,6 @@ export default function IpAddressConverterTool() {
     setArmed(false);
     showNotice(T.resetDone);
   }
-
   async function copyRow(id: string, text: string) {
     const ok = await copyText(text);
     if (ok) {
@@ -355,7 +338,6 @@ export default function IpAddressConverterTool() {
     }
     showNotice(ok ? T.copied : T.copyFailed);
   }
-
   function rangesText(): string {
     const lines: string[] = [T.rangesTextTitle, "", T.v4Title];
     for (const r of RANGE_V4) lines.push(r.value + "  " + kindLabel(r.id));
@@ -364,7 +346,6 @@ export default function IpAddressConverterTool() {
     for (const r of RANGE_V6) lines.push(r.value + "  " + kindLabel(r.id));
     return lines.join("\n");
   }
-
   async function copyActive() {
     let text = "";
     if (tab === "one") {
@@ -391,7 +372,6 @@ export default function IpAddressConverterTool() {
     const ok = await copyText(text);
     showNotice(ok ? T.copied : T.copyFailed);
   }
-
   function doCsv() {
     try {
       const csv = csvFor(shown, T.csvHeads, kindLabel, problemText);
@@ -401,7 +381,6 @@ export default function IpAddressConverterTool() {
       showNotice(T.calcError);
     }
   }
-
   let headline = T.headRanges;
   if (tab === "one") {
     headline =
@@ -416,21 +395,18 @@ export default function IpAddressConverterTool() {
         ? T.headEmpty
         : T.headMany(manyOut.data.total, manyOut.data.ok, manyOut.data.bad);
   }
-
   const barNotice = notice !== "" ? notice : savedAt !== "" ? T.savedAt(savedAt) : "";
   const canCopy =
     tab === "one" ? oneOut.res.ok : tab === "many" ? shown.some(function (r) { return r.ok; }) : true;
-
   return (
     <div className="flex flex-col gap-3">
-      <div role="tablist" aria-label={T.tabsLabel} className="flex gap-2 overflow-x-auto pb-1">
+      <div role="group" aria-label={T.tabsLabel} className="flex gap-2 overflow-x-auto pb-1">
         {TAB_IDS.map(function (id) {
           return (
             <button
               key={id}
               type="button"
-              role="tab"
-              aria-selected={tab === id}
+              aria-pressed={tab === id}
               className={"chip " + BTN}
               style={tab === id ? ACTIVE : BORDER}
               onClick={function () {
@@ -442,7 +418,6 @@ export default function IpAddressConverterTool() {
           );
         })}
       </div>
-
       {tab !== "ranges" ? (
         <div className="card flex flex-col gap-2 p-3" style={BORDER}>
           <div className="flex items-center justify-between gap-2">
@@ -458,7 +433,7 @@ export default function IpAddressConverterTool() {
               id="ipc-input"
               dir="ltr"
               rows={8}
-              className="input font-mono text-sm"
+              className="input font-mono text-base sm:text-sm"
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
@@ -475,7 +450,7 @@ export default function IpAddressConverterTool() {
               id="ipc-input"
               type="text"
               dir="ltr"
-              className="input font-mono"
+              className="input font-mono text-base"
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
@@ -484,6 +459,13 @@ export default function IpAddressConverterTool() {
               value={one}
               onChange={function (e) {
                 setOne(e.target.value);
+              }}
+              onPaste={function (e) {
+                const text = e.clipboardData.getData("text");
+                if (tokenise(text).length <= 1) return;
+                e.preventDefault();
+                moveToMany(text);
+                focusResult();
               }}
             />
           )}
@@ -498,7 +480,6 @@ export default function IpAddressConverterTool() {
           </div>
         </div>
       ) : null}
-
       <section ref={resultRef} tabIndex={-1} aria-label={T.resultTitle} className="flex flex-col gap-3 outline-none">
         {tab === "one" ? (
           one.trim() === "" ? (
@@ -517,7 +498,6 @@ export default function IpAddressConverterTool() {
             <OneResult res={oneOut.res} copiedRow={copiedRow} onCopy={function (id, text) { void copyRow(id, text); }} />
           )
         ) : null}
-
         {tab === "many" ? (
           manyOut.failed ? (
             <div className="card p-3 text-sm" style={RED} role="alert">
@@ -596,7 +576,6 @@ export default function IpAddressConverterTool() {
             </div>
           )
         ) : null}
-
         {tab === "ranges" ? (
           <div className="flex flex-col gap-3">
             <p className="text-sm">{T.rangesIntro}</p>
@@ -631,7 +610,6 @@ export default function IpAddressConverterTool() {
           </div>
         ) : null}
       </section>
-
       {tab !== "ranges" ? (
         <div className="card flex flex-col gap-3 p-3" style={BORDER}>
           <h3 className="text-sm font-semibold">{T.optionsTitle}</h3>
@@ -690,7 +668,6 @@ export default function IpAddressConverterTool() {
           ) : null}
         </div>
       ) : null}
-
       <div className="card flex flex-col gap-2 p-3" style={BORDER}>
         <h3 className="text-sm font-semibold">{T.limitsTitle}</h3>
         <ul className="m-0 list-disc ps-5 text-sm">
@@ -713,9 +690,8 @@ export default function IpAddressConverterTool() {
         </ul>
         <p className="text-xs opacity-70">{T.privacy}</p>
       </div>
-
       <div className="sticky bottom-0 z-10 flex flex-col gap-1 rounded-xl border p-2" style={BAR}>
-        <p className="text-sm font-semibold">{headline}</p>
+        <p className="break-words text-sm font-semibold">{headline}</p>
         <p className="min-h-5 text-xs opacity-80" role="status" aria-live="polite">
           {barNotice}
         </p>

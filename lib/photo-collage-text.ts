@@ -1,3 +1,4 @@
+// File path: lib/photo-collage-text.ts (verify exact path in your repo)
 export const T = {
   photosTitle: "Your photos",
   loadExample: "Load example",
@@ -36,7 +37,7 @@ export const T = {
   zoom: "Zoom",
   moveX: "Move left or right",
   moveY: "Move up or down",
-  moveHint: "At 100% zoom a photo can only slide along its longer side. Zoom in to slide it both ways.",
+  moveHint: "At 100% zoom a photo can only slide where part of it is cut off. Zoom in to slide it both ways.",
   turn: "Turn 90 degrees",
   earlier: "Move earlier",
   later: "Move later",
@@ -99,7 +100,7 @@ export const T = {
     "Very large pictures need a lot of memory. If saving fails, choose the Standard size or use fewer photos.",
     "Nothing is uploaded and nothing is stamped on your picture. Your style choices are saved in this browser, your photos are not.",
   ],
-  privacy: "Your photos stay on this phone. Nothing is uploaded.",
+  privacy: "Your photos stay on your device. Nothing is uploaded.",
   undo: "Undo",
   reset: "Reset",
   tapAgain: "Tap again to clear all",

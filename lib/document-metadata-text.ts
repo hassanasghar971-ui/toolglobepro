@@ -1,3 +1,4 @@
+// File path: lib/document-metadata-text.ts (verify exact path in your repo)
 /* All user-facing text for the Document Metadata Remover. */
 
 function plural(n: number, one: string, many: string): string {
@@ -7,7 +8,7 @@ function plural(n: number, one: string, many: string): string {
 export const T = {
   inputTitle: "Your files",
   choose: "Choose files",
-  chooseHint: "Word, Excel, PowerPoint and OpenDocument files. Up to 25 files, 50 MB each. Nothing leaves your phone.",
+  chooseHint: "Word, Excel, PowerPoint and OpenDocument files. Up to 25 files, 50 MB each. Nothing leaves your device.",
   loadExample: "Load example",
   optionsTitle: "What to remove",
   optionsHint: "Tick what you want gone from the cleaned copy. Your original file is never changed.",
@@ -72,10 +73,10 @@ export const T = {
     badzip: "The file looks damaged or cut short. Try copying it again from where it came from, or open it in its program and save a new copy.",
     zip64: "This file uses a very large ZIP layout that this tool does not support. Save a smaller copy from the program and try again.",
     encrypted: "This file is protected with a password. Remove the password in its program first, then add it again.",
-    notoffice: "This is a ZIP file, but not a Word, Excel, PowerPoint or OpenDocument document.",
+    notoffice: "This ZIP file, but not a Word, Excel, PowerPoint or OpenDocument document.",
     toobig: "This file is bigger than 50 MB. Save a smaller copy and try again.",
     inflate: "A part inside the file could not be unpacked. The file may be damaged, or this browser cannot unpack it. Try again in a current Chrome.",
-    read: "Your phone did not let the page read this file. Tap Refresh page and pick the file again.",
+    read: "Your browser did not let the page read this file. Tap Refresh page and pick the file again.",
     failed: "Something unexpected went wrong with this file. Try it once more. If it keeps failing, open it in its program and save a new copy.",
   } as Record<string, string>,
   present: "(present)",
@@ -86,7 +87,8 @@ export const T = {
   alsoInside: "Also inside, not cleaned by this tool",
   signedWarn: "This file has a digital signature. Cleaning it will break the signature.",
   extraText: (code: string, n: number): string => {
-    if (code === "comments") return "Comments (" + n + plural(n, " part", " parts") + "). They carry the names of the people who wrote them.";
+    if (code === "comments") return "Comments are present. They carry the names of the people who wrote them.";
+    if (code === "revisions") return "Change history from a shared workbook, which can name the people who edited it.";
     if (code === "people") return "A list of people who worked on the file.";
     if (code === "externalLinks") return "Links to other files, which can show folder names and paths.";
     if (code === "embedded") return n + plural(n, " embedded object", " embedded objects") + " (a file stored inside the file).";
@@ -131,15 +133,15 @@ export const T = {
   lostBytes: "The page lost this file from memory. Remove it and add it again.",
   cleanFailed: "Cleaning stopped with an error. Try again. If it repeats, remove the file and add it again.",
   zipSaved: (n: number) => "ZIP with " + n + plural(n, " file", " files") + " saved.",
-  saveFailed: "Your phone did not allow the download. Try again, or tap Refresh page.",
+  saveFailed: "Your browser did not allow the download. Try again, or tap Refresh page.",
   nothingDone: "Clean the files first, then download.",
   copied: "Report copied.",
-  copyFailed: "Copy did not work on this phone. Select the text on the cards instead.",
+  copyFailed: "Copy did not work in your browser. Select the text on the cards instead.",
   removedNotice: (name: string) => name + " removed. Tap Undo to bring it back.",
   undone: "File restored.",
   resetDone: "All files cleared from this page.",
   savedAt: (t: string) => "Settings saved in this browser at " + t,
-  readFailedHelp: "Some files could not be read from your phone.",
+  readFailedHelp: "Some files could not be read from your device.",
   can: [
     "Shows the author, last editor, company, dates, editing time, program and custom fields stored in the file.",
     "Removes the ones you tick and gives you a cleaned copy to download.",

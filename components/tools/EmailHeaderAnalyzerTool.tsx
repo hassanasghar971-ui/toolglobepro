@@ -1,5 +1,4 @@
 "use client";
-
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import {
@@ -16,7 +15,6 @@ import {
 } from "../../lib/email-header-analyzer-engine";
 import type { Address, Analysis, Hop } from "../../lib/email-header-analyzer-engine";
 import { T } from "../../lib/email-header-analyzer-text";
-
 const BTN =
   "inline-flex min-h-11 items-center justify-center gap-2 shrink-0 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50";
 const BORDER = { borderColor: "rgba(128,128,128,0.35)" };
@@ -26,24 +24,20 @@ const RED = { borderColor: "rgba(239,68,68,0.7)", background: "rgba(239,68,68,0.
 const NEUTRAL = { ...BORDER, background: "transparent" };
 const SETTINGS_KEY = "tgp-email-header-settings";
 const MAX_SHOWN_HEADERS = 300;
-
 interface FieldRow {
   key: string;
   label: string;
   value: string;
 }
-
 interface HopItem {
   h: Hop;
   n: number;
 }
-
 function addrText(x: Address): string {
   if (x.addr !== "" && x.name !== "") return x.name + " <" + x.addr + ">";
   if (x.addr !== "") return x.addr;
   return x.name;
 }
-
 function fieldRows(a: Analysis): FieldRow[] {
   const raw = [
     { key: "from", value: addrText(a.from) },
@@ -60,7 +54,6 @@ function fieldRows(a: Analysis): FieldRow[] {
   }
   return out;
 }
-
 function hopLines(h: Hop, n: number, zone: string): string[] {
   const lines: string[] = [];
   lines.push(T.hopTitle(n, h.fromHost, h.byHost));
@@ -73,7 +66,6 @@ function hopLines(h: Hop, n: number, zone: string): string[] {
   }
   return lines;
 }
-
 function buildReport(a: Analysis, zone: string): string {
   const out: string[] = [];
   out.push(T.reportTitle);
@@ -92,14 +84,12 @@ function buildReport(a: Analysis, zone: string): string {
   });
   return out.join("\n");
 }
-
 function levelStyle(level: string) {
   if (level === "ok") return ACTIVE;
   if (level === "warn") return AMBER;
   if (level === "bad") return RED;
   return NEUTRAL;
 }
-
 async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
@@ -122,7 +112,6 @@ async function copyText(text: string): Promise<boolean> {
     return false;
   }
 }
-
 async function readFileText(file: File): Promise<string> {
   const part = file.slice(0, MAX_FILE_BYTES);
   const waits = [0, 300, 900];
@@ -148,12 +137,10 @@ async function readFileText(file: File): Promise<string> {
   }
   throw lastErr ?? new Error("read");
 }
-
 function nowHm(): string {
   const d = new Date();
   return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
 }
-
 export default function EmailHeaderAnalyzerTool() {
   const [text, setText] = useState("");
   const [tab, setTab] = useState("checks");
@@ -172,13 +159,11 @@ export default function EmailHeaderAnalyzerTool() {
   const armTimer = useRef(0);
   const noticeTimer = useRef(0);
   const deferred = useDeferredValue(text);
-
   function say(msg: string) {
     setNotice(msg);
     window.clearTimeout(noticeTimer.current);
     noticeTimer.current = window.setTimeout(() => setNotice(""), 4000);
   }
-
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(SETTINGS_KEY);
@@ -197,7 +182,6 @@ export default function EmailHeaderAnalyzerTool() {
     setLoaded(true);
     return undefined;
   }, []);
-
   useEffect(() => {
     if (!loaded) return undefined;
     const id = window.setTimeout(() => {
@@ -210,7 +194,6 @@ export default function EmailHeaderAnalyzerTool() {
     }, 300);
     return () => window.clearTimeout(id);
   }, [tab, order, zone, loaded]);
-
   useEffect(() => {
     if (focusTick === 0) return undefined;
     const el = resultRef.current;
@@ -221,14 +204,12 @@ export default function EmailHeaderAnalyzerTool() {
     }
     return undefined;
   }, [focusTick]);
-
   useEffect(() => {
     return () => {
       window.clearTimeout(armTimer.current);
       window.clearTimeout(noticeTimer.current);
     };
   }, []);
-
   const analysis = useMemo(() => {
     try {
       return analyze(deferred);
@@ -236,15 +217,13 @@ export default function EmailHeaderAnalyzerTool() {
       return null;
     }
   }, [deferred]);
-
   const ready = analysis !== null && analysis.code === "" ? analysis : null;
-
   function replaceText(next: string) {
+    if (next === text) return;
     setUndoText(text);
     setHasUndo(true);
     setText(next);
   }
-
   function onText(v: string) {
     if (v.length > MAX_CHARS) {
       setText(v.slice(0, MAX_CHARS));
@@ -253,14 +232,12 @@ export default function EmailHeaderAnalyzerTool() {
       setText(v);
     }
   }
-
   function loadExample() {
     replaceText(EXAMPLE_HEADERS);
     setTab("checks");
     setFocusTick((t) => t + 1);
     say(T.exampleLoaded);
   }
-
   async function doPaste() {
     try {
       const clip = await navigator.clipboard.readText();
@@ -276,10 +253,7 @@ export default function EmailHeaderAnalyzerTool() {
       say(T.pasteFailed);
     }
   }
-
-  async function onFile(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files && e.target.files.length > 0 ? e.target.files.item(0) : null;
-    if (!file) return;
+  async function loadFile(file: File) {
     const pending = readFileText(file);
     setFileKey((k) => k + 1);
     setReadFail(false);
@@ -292,8 +266,15 @@ export default function EmailHeaderAnalyzerTool() {
       setReadFail(true);
     }
   }
-
+  function onFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.item(0);
+    if (file) void loadFile(file);
+  }
   function doReset() {
+    if (text === "") {
+      setReadFail(false);
+      return;
+    }
     if (!armed) {
       setArmed(true);
       say(T.tapAgain);
@@ -307,19 +288,16 @@ export default function EmailHeaderAnalyzerTool() {
     setReadFail(false);
     say(T.resetDone);
   }
-
   function doUndo() {
     if (!hasUndo) return;
     setText(undoText);
     setHasUndo(false);
     say(T.undone);
   }
-
   async function copyOne(value: string) {
     const ok = await copyText(value);
     say(ok ? T.copied : T.copyFailed);
   }
-
   async function copyReport() {
     if (!ready) {
       say(T.nothingToCopy);
@@ -328,7 +306,6 @@ export default function EmailHeaderAnalyzerTool() {
     const ok = await copyText(buildReport(ready, zone));
     say(ok ? T.copied : T.copyFailed);
   }
-
   function downloadReport() {
     if (!ready) {
       say(T.nothingToCopy);
@@ -349,7 +326,6 @@ export default function EmailHeaderAnalyzerTool() {
       say(T.downloadFailed);
     }
   }
-
   const levels = ready ? countLevels(ready.findings) : { ok: 0, note: 0, warn: 0, bad: 0 };
   const noAuth = ready ? ready.spf === "" && ready.dkim === "" && ready.dmarc === "" : false;
   let verdictText = T.verdictOk;
@@ -364,7 +340,6 @@ export default function EmailHeaderAnalyzerTool() {
     verdictText = T.verdictNoAuth;
     verdictStyle = NEUTRAL;
   }
-
   const hopList: HopItem[] = ready ? ready.hops.map((h, i) => ({ h, n: i + 1 })) : [];
   const shownHops: HopItem[] = order === "new" ? hopList.slice().reverse() : hopList;
   const fields: FieldRow[] = ready ? fieldRows(ready) : [];
@@ -372,11 +347,9 @@ export default function EmailHeaderAnalyzerTool() {
     ? T.barHeadline(T.authWord(ready.spf), T.authWord(ready.dkim), T.authWord(ready.dmarc), ready.hops.length)
     : T.emptyHeadline;
   const barLine = notice === "" ? (savedAt === "" ? "" : T.savedAt(savedAt)) : notice;
-
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm opacity-80">{T.intro}</p>
-
       <div className="card flex flex-col gap-3 p-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-base font-semibold">{T.inputCard}</h2>
@@ -389,15 +362,25 @@ export default function EmailHeaderAnalyzerTool() {
         </label>
         <textarea
           id="eh-text"
-          className="input w-full text-sm"
+          className="input w-full text-base sm:text-sm"
           rows={8}
           dir="ltr"
           spellCheck={false}
           autoCapitalize="off"
           autoCorrect="off"
+          autoComplete="off"
           value={text}
           placeholder={T.inputPlaceholder}
           onChange={(e) => onText(e.target.value)}
+          onDragOver={(e) => {
+            if (e.dataTransfer.types.includes("Files")) e.preventDefault();
+          }}
+          onDrop={(e) => {
+            const file = e.dataTransfer.files.item(0);
+            if (!file) return;
+            e.preventDefault();
+            void loadFile(file);
+          }}
         />
         <p className="text-sm opacity-80">{T.charCount(text.length)}</p>
         <div className="flex gap-2 overflow-x-auto pb-1">
@@ -413,7 +396,7 @@ export default function EmailHeaderAnalyzerTool() {
           </button>
         </div>
         {readFail ? (
-          <div className="flex flex-col gap-2 rounded-xl border p-3 text-sm" style={RED}>
+          <div className="flex flex-col gap-2 rounded-xl border p-3 text-sm" style={RED} role="alert">
             <p>{T.readFailed}</p>
             <button type="button" className={"btn-secondary px-3 " + BTN} onClick={() => window.location.reload()}>
               {T.refresh}
@@ -423,14 +406,12 @@ export default function EmailHeaderAnalyzerTool() {
         <p className="text-sm opacity-80">{T.where}</p>
         <p className="text-sm opacity-80">{T.privacyNote}</p>
       </div>
-
-      <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label={T.tabsLabel}>
+      <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label={T.tabsLabel}>
         {TAB_KEYS.map((k) => (
           <button
             key={k}
             type="button"
-            role="tab"
-            aria-selected={tab === k}
+            aria-pressed={tab === k}
             className={"chip px-4 " + BTN}
             style={tab === k ? ACTIVE : BORDER}
             onClick={() => setTab(k)}
@@ -439,10 +420,8 @@ export default function EmailHeaderAnalyzerTool() {
           </button>
         ))}
       </div>
-
       <section ref={resultRef} tabIndex={-1} aria-label={T.resultTitle} className="card flex flex-col gap-3 p-4 outline-none">
         <h2 className="text-base font-semibold">{T.resultTitle}</h2>
-
         {analysis === null ? (
           <div className="rounded-xl border p-3 text-sm" style={RED}>
             {T.crash}
@@ -456,12 +435,10 @@ export default function EmailHeaderAnalyzerTool() {
             {T.noHeadMsg}
           </div>
         ) : null}
-
         {ready ? (
           <>
             {ready.bodyIgnored ? <p className="text-sm opacity-80">{T.bodyNote}</p> : null}
             {ready.badLines > 0 ? <p className="text-sm opacity-80">{T.badLinesNote(ready.badLines)}</p> : null}
-
             {tab === "checks" ? (
               <>
                 <div className="rounded-xl border p-3" style={verdictStyle}>
@@ -496,7 +473,6 @@ export default function EmailHeaderAnalyzerTool() {
                 </ul>
               </>
             ) : null}
-
             {tab === "route" ? (
               <>
                 <p className="font-semibold">{T.routeHead(ready.hops.length, ready.hasTotal ? fmtSeconds(ready.totalSeconds) : "")}</p>
@@ -552,7 +528,6 @@ export default function EmailHeaderAnalyzerTool() {
                 )}
               </>
             ) : null}
-
             {tab === "headers" ? (
               <>
                 <p className="font-semibold">{T.headersHead(ready.headers.length)}</p>
@@ -579,7 +554,6 @@ export default function EmailHeaderAnalyzerTool() {
           </>
         ) : null}
       </section>
-
       <div className="card flex flex-col gap-2 p-4">
         <h2 className="text-base font-semibold">{T.limitsTitle}</h2>
         <ul className="list-disc ps-5 text-sm">
@@ -590,12 +564,11 @@ export default function EmailHeaderAnalyzerTool() {
           ))}
         </ul>
       </div>
-
       <div
         className="sticky bottom-0 z-10 flex flex-col gap-1 rounded-xl border p-2"
         style={{ background: "rgba(128,128,128,0.2)", backdropFilter: "blur(10px)", borderColor: "rgba(128,128,128,0.35)" }}
       >
-        <p className="text-sm font-semibold" dir="auto">
+        <p className="break-words text-sm font-semibold" dir="auto">
           {headline}
         </p>
         <p className="min-h-5 text-sm" role="status" aria-live="polite">

@@ -1,14 +1,12 @@
+// File path: lib/ip-address-converter-engine.ts (verify exact path in your repo)
 /* Pure logic, no DOM. */
-
 export const MAX_LINES = 2000;
 export const MAX_LINE_CHARS = 200;
 export const MAX_TOTAL_CHARS = 200000;
-
 export interface Row {
   id: string;
   value: string;
 }
-
 export interface Parsed {
   ok: boolean;
   code: string;
@@ -18,7 +16,6 @@ export interface Parsed {
   zone: string;
   form: string;
 }
-
 export interface Result {
   ok: boolean;
   code: string;
@@ -30,7 +27,6 @@ export interface Result {
   main: string;
   rows: Row[];
 }
-
 export interface Many {
   items: Result[];
   total: number;
@@ -41,7 +37,6 @@ export interface Many {
   publicCount: number;
   cut: boolean;
 }
-
 export const EXAMPLE_ONE = "192.168.1.1";
 export const EXAMPLE_MANY = [
   "192.168.1.1",
@@ -53,29 +48,22 @@ export const EXAMPLE_MANY = [
   "0x7F000001",
   "not-an-ip",
 ].join("\n");
-
 const BIN_SPACED = /^[01]{8}([. ][01]{8}){3}$/;
-
 function fail(code: string): Parsed {
   return { ok: false, code: code, family: "", v4: 0, g: [], zone: "", form: "" };
 }
-
 function okV4(n: number, form: string): Parsed {
   return { ok: true, code: "", family: "v4", v4: n, g: [], zone: "", form: form };
 }
-
 function okV6(g: number[], form: string, zone: string): Parsed {
   return { ok: true, code: "", family: "v6", v4: 0, g: g, zone: zone, form: form };
 }
-
 export function blankResult(): Result {
   return { ok: false, code: "failed", input: "", family: "", form: "", zone: "", kind: "", main: "", rows: [] };
 }
-
 export function emptyMany(): Many {
   return { items: [], total: 0, ok: 0, bad: 0, v4: 0, v6: 0, publicCount: 0, cut: false };
 }
-
 export function toDotted(n: number): string {
   return (
     String(n >>> 24) +
@@ -87,7 +75,6 @@ export function toDotted(n: number): string {
     String(n & 255)
   );
 }
-
 function parseDotted(s: string): Parsed {
   const parts = s.split(".");
   if (parts.length !== 4) return fail("v4parts");
@@ -104,7 +91,6 @@ function parseDotted(s: string): Parsed {
   }
   return okV4(n, "dotted");
 }
-
 function decToGroups(s: string): number[] {
   let digits: number[] = s.split("").map(function (c) {
     return c.charCodeAt(0) - 48;
@@ -124,7 +110,6 @@ function decToGroups(s: string): number[] {
   }
   return digits.length === 0 ? g : [];
 }
-
 function parseInteger(s: string): Parsed {
   const t = s.replace(/^0+/, "");
   if (t.length <= 10) {
@@ -136,7 +121,6 @@ function parseInteger(s: string): Parsed {
   if (g.length === 0) return fail("v6big");
   return okV6(g, "ipv6int", "");
 }
-
 function parseHex(s: string): Parsed {
   const h = s.slice(2).replace(/^0+/, "");
   if (h.length <= 8) return okV4(h === "" ? 0 : parseInt(h, 16), "hex");
@@ -148,13 +132,11 @@ function parseHex(s: string): Parsed {
   }
   return okV6(g, "ipv6hex", "");
 }
-
 function hexNums(a: string[]): number[] {
   return a.map(function (h) {
     return parseInt(h, 16);
   });
 }
-
 function parseV6(input: string): Parsed {
   let s = input;
   if (s.startsWith("[") && s.endsWith("]")) s = s.slice(1, s.length - 1);
@@ -193,12 +175,11 @@ function parseV6(input: string): Parsed {
   if (all.length !== 8) return fail("v6count");
   return okV6(hexNums(all), "ipv6", zone);
 }
-
 export function parseAddress(raw: string): Parsed {
   const s = raw.trim();
   if (s === "") return fail("empty");
   if (s.length > MAX_LINE_CHARS) return fail("long");
-  if (BIN_SPACED.test(s)) {
+  if (BIN_SPACED.test(s) || /^[01]{32}$/.test(s)) {
     const bits = s.replace(/[. ]/g, "");
     return okV4(parseInt(bits, 2), "binary");
   }
@@ -209,16 +190,14 @@ export function parseAddress(raw: string): Parsed {
   if (/^0[xX][0-9a-fA-F]+$/.test(s)) return parseHex(s);
   if (/^[0-9]+$/.test(s)) return parseInteger(s);
   if (s.indexOf(".") >= 0) {
-    if (!/^[0-9.]+$/.test(s)) return fail("v4chars");
+    if (!/^[0-9.]+$/.test(s)) return fail(/[g-wyz]/i.test(s) ? "unknown" : "v4chars");
     return parseDotted(s);
   }
   return fail("unknown");
 }
-
 function mk(a: number, b: number, c: number, d: number): number {
   return ((a * 256 + b) * 256 + c) * 256 + d;
 }
-
 const V4_RANGES: [number, number, string][] = [
   [mk(255, 255, 255, 255), 32, "broadcast"],
   [mk(0, 0, 0, 0), 32, "unspecified"],
@@ -237,11 +216,11 @@ const V4_RANGES: [number, number, string][] = [
   [mk(224, 0, 0, 0), 4, "multicast"],
   [mk(240, 0, 0, 0), 4, "reserved"],
 ];
-
-export const RANGE_V4: Row[] = V4_RANGES.map(function (r) {
-  return { id: r[2], value: toDotted(r[0]) + "/" + String(r[1]) };
-});
-
+export const RANGE_V4: Row[] = V4_RANGES.slice()
+  .sort(function (x, y) { return x[0] - y[0] || y[1] - x[1]; })
+  .map(function (r) {
+    return { id: r[2], value: toDotted(r[0]) + "/" + String(r[1]) };
+  });
 export const RANGE_V6: Row[] = [
   { id: "unspecified", value: "::/128" },
   { id: "loopback", value: "::1/128" },
@@ -249,41 +228,36 @@ export const RANGE_V6: Row[] = [
   { id: "nat64", value: "64:ff9b::/96" },
   { id: "discard", value: "100::/64" },
   { id: "teredo", value: "2001::/32" },
+  { id: "benchmarking", value: "2001:2::/48" },
   { id: "documentation", value: "2001:db8::/32" },
   { id: "sixToFour", value: "2002::/16" },
+  { id: "documentation", value: "3fff::/20" },
   { id: "ula", value: "fc00::/7" },
   { id: "linkLocal", value: "fe80::/10" },
   { id: "multicast", value: "ff00::/8" },
-  { id: "public", value: "2000::/3" },
 ];
-
 function inRange(n: number, base: number, bits: number): boolean {
   const size = Math.pow(2, 32 - bits);
   return n >= base && n < base + size;
 }
-
 export function classifyV4(n: number): string {
   for (const r of V4_RANGES) {
     if (inRange(n, r[0], r[1])) return r[2];
   }
   return "public";
 }
-
 function zeroRun(g: number[], from: number, to: number): boolean {
   for (let i = from; i < to; i++) {
     if ((g[i] ?? 0) !== 0) return false;
   }
   return true;
 }
-
 function isMapped(g: number[]): boolean {
   return zeroRun(g, 0, 5) && (g[5] ?? 0) === 0xffff;
 }
-
 function isNat64(g: number[]): boolean {
   return (g[0] ?? 0) === 0x64 && (g[1] ?? 0) === 0xff9b && zeroRun(g, 2, 6);
 }
-
 export function classifyV6(g: number[]): string {
   const a = g[0] ?? 0;
   const b = g[1] ?? 0;
@@ -292,6 +266,8 @@ export function classifyV6(g: number[]): string {
   if (isMapped(g)) return "mapped";
   if (isNat64(g)) return "nat64";
   if (a === 0x100 && zeroRun(g, 1, 4)) return "discard";
+  if (a === 0x2001 && b === 0x0002 && (g[2] ?? 0) === 0) return "benchmarking";
+  if (a === 0x3fff && (b & 0xf000) === 0) return "documentation";
   if (a === 0x2001 && b === 0x0db8) return "documentation";
   if (a === 0x2001 && b === 0) return "teredo";
   if (a === 0x2002) return "sixToFour";
@@ -301,15 +277,12 @@ export function classifyV6(g: number[]): string {
   if ((a & 0xe000) === 0x2000) return "public";
   return "reserved";
 }
-
 export function isPublicKind(id: string): boolean {
   return id === "public";
 }
-
 function hex4(n: number): string {
   return n.toString(16).padStart(4, "0");
 }
-
 export function v6Full(g: number[]): string {
   return g
     .map(function (x) {
@@ -317,7 +290,6 @@ export function v6Full(g: number[]): string {
     })
     .join(":");
 }
-
 export function v6Short(g: number[]): string {
   let bestStart = -1;
   let bestLen = 0;
@@ -349,7 +321,6 @@ export function v6Short(g: number[]): string {
   if (bestLen < 2) return part(g);
   return part(g.slice(0, bestStart)) + "::" + part(g.slice(bestStart + bestLen));
 }
-
 function groupsToDecimal(g: number[]): string {
   const digits: number[] = [0];
   for (const part of g) {
@@ -366,13 +337,11 @@ function groupsToDecimal(g: number[]): string {
   }
   return digits.slice().reverse().join("");
 }
-
 function caser(upper: boolean) {
   return function (s: string): string {
     return upper ? s.toUpperCase() : s.toLowerCase();
   };
 }
-
 function binaryDotted(n: number): string {
   return [24, 16, 8, 0]
     .map(function (sh) {
@@ -380,16 +349,13 @@ function binaryDotted(n: number): string {
     })
     .join(".");
 }
-
 function reverseV4(n: number): string {
   return String(n & 255) + "." + String((n >>> 8) & 255) + "." + String((n >>> 16) & 255) + "." + String(n >>> 24) + ".in-addr.arpa";
 }
-
 function classLetter(n: number): string {
   const first = n >>> 24;
   return first < 128 ? "A" : first < 192 ? "B" : first < 224 ? "C" : first < 240 ? "D" : "E";
 }
-
 function buildV4(p: Parsed, input: string, upper: boolean): Result {
   const n = p.v4;
   const c = caser(upper);
@@ -406,7 +372,6 @@ function buildV4(p: Parsed, input: string, upper: boolean): Result {
   ];
   return { ok: true, code: "", input: input, family: "v4", form: p.form, zone: "", kind: classifyV4(n), main: dotted, rows: rows };
 }
-
 function buildV6(p: Parsed, input: string, upper: boolean): Result {
   const g = p.g;
   const c = caser(upper);
@@ -418,7 +383,7 @@ function buildV6(p: Parsed, input: string, upper: boolean): Result {
     { id: "full", value: c(full) },
     { id: "number", value: groupsToDecimal(g) },
     { id: "hex", value: "0x" + c(flat) },
-    { id: "reverse", value: c(flat.split("").reverse().join(".") + ".ip6.arpa") },
+    { id: "reverse", value: c(flat.split("").reverse().join(".")) + ".ip6.arpa" },
   ];
   let kind = classifyV6(g);
   const mapped = isMapped(g);
@@ -431,7 +396,6 @@ function buildV6(p: Parsed, input: string, upper: boolean): Result {
   }
   return { ok: true, code: "", input: input, family: "v6", form: p.form, zone: p.zone, kind: kind, main: c(short), rows: rows };
 }
-
 export function convert(raw: string, upper: boolean): Result {
   const input = raw.trim();
   const p = parseAddress(raw);
@@ -440,7 +404,6 @@ export function convert(raw: string, upper: boolean): Result {
   }
   return p.family === "v4" ? buildV4(p, input, upper) : buildV6(p, input, upper);
 }
-
 export function tokenise(text: string): string[] {
   const out: string[] = [];
   const lines = text.split(/\r?\n/);
@@ -461,7 +424,6 @@ export function tokenise(text: string): string[] {
   }
   return out;
 }
-
 export function convertMany(text: string, upper: boolean): Many {
   const toks = tokenise(text);
   const cut = toks.length > MAX_LINES;
@@ -486,7 +448,6 @@ export function convertMany(text: string, upper: boolean): Many {
   }
   return { items: items, total: use.length, ok: ok, bad: bad, v4: v4, v6: v6, publicCount: publicCount, cut: cut };
 }
-
 export function columnValue(r: Result, id: string): string {
   if (!r.ok) return "";
   if (id === "standard") return r.main;
@@ -496,14 +457,12 @@ export function columnValue(r: Result, id: string): string {
   }
   return "";
 }
-
 function csvCell(s: string): string {
   let v = s;
   if (/^[=+\-@]/.test(v)) v = "'" + v;
   if (/[",\r\n]/.test(v)) v = '"' + v.split('"').join('""') + '"';
   return v;
 }
-
 export function csvFor(
   items: Result[],
   heads: Record<string, string>,

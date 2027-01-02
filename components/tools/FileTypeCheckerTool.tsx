@@ -1,5 +1,5 @@
+// File path: components/tools/FileTypeCheckerTool.tsx (verify exact path in your repo)
 "use client";
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, CSSProperties } from "react";
 import { T } from "../../lib/file-type-checker-text";
@@ -21,7 +21,6 @@ import {
   HEX_EXAMPLE_NAME,
 } from "../../lib/file-type-checker-engine";
 import type { Analysis } from "../../lib/file-type-checker-engine";
-
 const KEY = "tgp-file-type-settings";
 const BTN =
   "inline-flex min-h-11 items-center justify-center gap-2 shrink-0 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50";
@@ -30,24 +29,21 @@ const ACTIVE: CSSProperties = { borderColor: "rgba(34,197,94,0.8)", background: 
 const AMBER: CSSProperties = { borderColor: "rgba(245,158,11,0.7)", background: "rgba(245,158,11,0.12)" };
 const RED: CSSProperties = { borderColor: "rgba(239,68,68,0.7)", background: "rgba(239,68,68,0.1)" };
 const LEVEL_STYLES: CSSProperties[] = [ACTIVE, BORDER, AMBER, RED];
-
 interface Item {
   id: number;
   name: string;
   size: number;
   result: Analysis;
+  example?: boolean;
 }
-
 interface Entry {
   name: string;
   size: number;
   a: Analysis;
 }
-
 function two(n: number): string {
   return (n < 10 ? "0" : "") + n;
 }
-
 async function copyText(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard && window.isSecureContext) {
@@ -72,7 +68,6 @@ async function copyText(text: string): Promise<boolean> {
     return false;
   }
 }
-
 function readViaReader(blob: Blob): Promise<ArrayBuffer> {
   return new Promise<ArrayBuffer>((resolve, reject) => {
     const fr = new FileReader();
@@ -85,7 +80,6 @@ function readViaReader(blob: Blob): Promise<ArrayBuffer> {
     fr.readAsArrayBuffer(blob);
   });
 }
-
 async function readPart(blob: Blob): Promise<Uint8Array> {
   const waits = [0, 300, 900];
   let lastErr: unknown = null;
@@ -111,7 +105,6 @@ async function readPart(blob: Blob): Promise<Uint8Array> {
   }
   throw lastErr ?? new Error("read");
 }
-
 async function readParts(f: File): Promise<{ head: Uint8Array; tail: Uint8Array }> {
   const head = await readPart(f.slice(0, HEAD_BYTES));
   let tail: Uint8Array = new Uint8Array(0);
@@ -121,11 +114,9 @@ async function readParts(f: File): Promise<{ head: Uint8Array; tail: Uint8Array 
   }
   return { head: head, tail: tail };
 }
-
 function labelOf(a: Analysis): string {
   return T.kinds[a.kindId] ?? a.kindId;
 }
-
 function describe(e: Entry): string {
   const a = e.a;
   const label = labelOf(a);
@@ -139,7 +130,6 @@ function describe(e: Entry): string {
   }
   return lines.join("\n");
 }
-
 function reportFor(list: Entry[]): string {
   const parts: string[] = [T.reportTitle, ""];
   for (const e of list) {
@@ -148,7 +138,6 @@ function reportFor(list: Entry[]): string {
   }
   return parts.join("\n");
 }
-
 function csvFor(list: Entry[]): string {
   const rows: string[] = [T.csvHead.map((h) => csvCell(h)).join(",")];
   for (const e of list) {
@@ -169,7 +158,6 @@ function csvFor(list: Entry[]): string {
   }
   return rows.join("\r\n");
 }
-
 function downloadCsv(filename: string, text: string): void {
   const bom = String.fromCharCode(0xfeff);
   const blob = new Blob([bom + text], { type: "text/csv;charset=utf-8" });
@@ -182,7 +170,6 @@ function downloadCsv(filename: string, text: string): void {
   document.body.removeChild(a);
   window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
-
 function FileCard(props: { entry: Entry; onCopy: () => void }) {
   const a = props.entry.a;
   const label = labelOf(a);
@@ -229,13 +216,11 @@ function FileCard(props: { entry: Entry; onCopy: () => void }) {
     </li>
   );
 }
-
 export default function FileTypeCheckerTool() {
   const [tab, setTab] = useState("files");
   const [onlyIssues, setOnlyIssues] = useState(false);
   const [items, setItems] = useState([] as Item[]);
-  const [prevItems, setPrevItems] = useState([] as Item[]);
-  const [canUndo, setCanUndo] = useState(false);
+  const [prev, setPrev] = useState(null as null | { items: Item[]; hex: null | { text: string; name: string } });
   const [hexText, setHexText] = useState("");
   const [hexName, setHexName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -250,7 +235,6 @@ export default function FileTypeCheckerTool() {
   const resultRef = useRef(null as unknown as HTMLElement);
   const armTimer = useRef(0);
   const noticeTimer = useRef(0);
-
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(KEY);
@@ -265,7 +249,6 @@ export default function FileTypeCheckerTool() {
     setLoaded(true);
     return undefined;
   }, []);
-
   useEffect(() => {
     if (!loaded) return undefined;
     const id = window.setTimeout(() => {
@@ -279,38 +262,33 @@ export default function FileTypeCheckerTool() {
     }, 300);
     return () => window.clearTimeout(id);
   }, [loaded, tab, onlyIssues]);
-
   useEffect(() => {
     return () => {
       window.clearTimeout(armTimer.current);
       window.clearTimeout(noticeTimer.current);
     };
   }, []);
-
   const hexResult = useMemo(() => {
     const parsed = hexToBytes(hexText);
     const has = parsed.bytes.length > 0;
     let a: Analysis = failedAnalysis(hexName);
     try {
-      a = analyze(parsed.bytes, new Uint8Array(0), parsed.bytes.length, hexName);
+      a = analyze(parsed.bytes, new Uint8Array(0), parsed.bytes.length, hexName, true);
     } catch {
       a = failedAnalysis(hexName);
     }
     return { has: has, a: a, size: parsed.bytes.length, odd: parsed.odd, cut: parsed.cut };
   }, [hexText, hexName]);
-
   function say(msg: string) {
     setNotice(msg);
     window.clearTimeout(noticeTimer.current);
     noticeTimer.current = window.setTimeout(() => setNotice(""), 6000);
   }
-
   function takeId(): number {
     const v = nextId.current;
     nextId.current = v + 1;
     return v;
   }
-
   function focusResult() {
     window.setTimeout(() => {
       const el = resultRef.current;
@@ -320,7 +298,6 @@ export default function FileTypeCheckerTool() {
       el.focus({ preventScroll: true });
     }, 60);
   }
-
   function entries(): Entry[] {
     if (tab === "files") {
       return items.map((it) => ({ name: it.name, size: it.size, a: it.result }));
@@ -328,10 +305,9 @@ export default function FileTypeCheckerTool() {
     if (!hexResult.has) return [];
     return [{ name: hexName, size: hexResult.size, a: hexResult.a }];
   }
-
   async function processFiles(files: File[]) {
-    if (files.length === 0) return;
-    const base = items;
+    if (busy || files.length === 0) return;
+    const base = items.filter((it) => !it.example);
     const room = Math.max(0, MAX_FILES - base.length);
     const use = files.slice(0, room);
     setBusy(true);
@@ -355,8 +331,7 @@ export default function FileTypeCheckerTool() {
         made.push({ id: takeId(), name: f.name, size: f.size, result: failedAnalysis(f.name) });
       }
     }
-    setPrevItems(base);
-    setCanUndo(true);
+    setPrev({ items: items, hex: null });
     setItems(base.concat(made));
     setBusy(false);
     setProgress("");
@@ -367,7 +342,6 @@ export default function FileTypeCheckerTool() {
     if (failed > 0) setReadError(T.failedMsg(failed));
     focusResult();
   }
-
   function onPick(e: ChangeEvent<HTMLInputElement>) {
     const list = e.target.files;
     if (list === null) return;
@@ -378,9 +352,10 @@ export default function FileTypeCheckerTool() {
     }
     void processFiles(files);
   }
-
   function loadExample() {
+    if (busy) return;
     if (tab === "hex") {
+      setPrev({ items: items, hex: { text: hexText, name: hexName } });
       setHexText(HEX_EXAMPLE);
       setHexName(HEX_EXAMPLE_NAME);
       say(T.exampleLoaded);
@@ -389,23 +364,26 @@ export default function FileTypeCheckerTool() {
     }
     const made: Item[] = [];
     for (const ex of exampleItems()) {
-      made.push({ id: takeId(), name: ex.name, size: ex.size, result: ex.result });
+      made.push({ id: takeId(), name: ex.name, size: ex.size, result: ex.result, example: true });
     }
-    setPrevItems(items);
-    setCanUndo(true);
+    setPrev({ items: items, hex: null });
     setItems(made);
     setReadError("");
     say(T.exampleLoaded);
     focusResult();
   }
-
   function onUndo() {
-    setItems(prevItems);
-    setCanUndo(false);
+    if (busy || prev === null) return;
+    setItems(prev.items);
+    if (prev.hex !== null) {
+      setHexText(prev.hex.text);
+      setHexName(prev.hex.name);
+    }
+    setPrev(null);
     say(T.undone);
   }
-
   function onReset() {
+    if (busy) return;
     if (!armed) {
       setArmed(true);
       window.clearTimeout(armTimer.current);
@@ -414,15 +392,14 @@ export default function FileTypeCheckerTool() {
     }
     window.clearTimeout(armTimer.current);
     setArmed(false);
-    setPrevItems(items);
-    setCanUndo(items.length > 0);
+    const had = items.length > 0 || hexText !== "" || hexName !== "";
+    setPrev(had ? { items: items, hex: { text: hexText, name: hexName } } : null);
     setItems([]);
     setHexText("");
     setHexName("");
     setReadError("");
     say(T.resetDone);
   }
-
   async function onPasteHex() {
     try {
       const t = await navigator.clipboard.readText();
@@ -432,7 +409,6 @@ export default function FileTypeCheckerTool() {
       say(T.pasteFailed);
     }
   }
-
   function onHexChange(value: string) {
     if (value.length > MAX_HEX_CHARS) {
       setHexText(value.slice(0, MAX_HEX_CHARS));
@@ -441,7 +417,6 @@ export default function FileTypeCheckerTool() {
       setHexText(value);
     }
   }
-
   async function doCopy(text: string, msg: string) {
     if (text === "") {
       say(T.nothingToCopy);
@@ -450,12 +425,10 @@ export default function FileTypeCheckerTool() {
     const ok = await copyText(text);
     say(ok ? msg : T.copyFailed);
   }
-
   function onCopyReport() {
     const list = entries();
     void doCopy(list.length === 0 ? "" : reportFor(list), T.reportCopied);
   }
-
   function onDownload() {
     const list = entries();
     if (list.length === 0) {
@@ -469,7 +442,6 @@ export default function FileTypeCheckerTool() {
       say(T.copyFailed);
     }
   }
-
   const summary = summarize(items.map((it) => it.result));
   const c0 = summary.counts[0] ?? 0;
   const c1 = summary.counts[1] ?? 0;
@@ -477,7 +449,6 @@ export default function FileTypeCheckerTool() {
   const c3 = summary.counts[3] ?? 0;
   const needLook = c2 + c3;
   const shown = onlyIssues ? items.filter((it) => it.result.level >= 2) : items;
-
   let headline = T.barEmpty;
   if (tab === "files") {
     if (items.length > 0) headline = T.barSummary(summary.total, c0, c1, c2, c3);
@@ -486,16 +457,14 @@ export default function FileTypeCheckerTool() {
   } else {
     headline = T.barEmptyHex;
   }
-
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label={T.tabsLabel}>
+      <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label={T.tabsLabel}>
         {TAB_KEYS.map((key) => (
           <button
             key={key}
             type="button"
-            role="tab"
-            aria-selected={tab === key}
+            aria-pressed={tab === key}
             className={"chip " + BTN}
             style={tab === key ? ACTIVE : BORDER}
             onClick={() => setTab(key)}
@@ -504,12 +473,18 @@ export default function FileTypeCheckerTool() {
           </button>
         ))}
       </div>
-
       {tab === "files" ? (
-        <section className="card flex flex-col gap-3 p-4">
+        <section
+          className="card flex flex-col gap-3 p-4"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            void processFiles(Array.from(e.dataTransfer.files));
+          }}
+        >
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">{T.filesTitle}</h2>
-            <button type="button" className={"btn-ghost " + BTN} onClick={loadExample}>
+            <button type="button" className={"btn-ghost " + BTN} onClick={loadExample} disabled={busy}>
               {T.loadExample}
             </button>
           </div>
@@ -540,7 +515,7 @@ export default function FileTypeCheckerTool() {
         <section className="card flex flex-col gap-3 p-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">{T.hexTitle}</h2>
-            <button type="button" className={"btn-ghost " + BTN} onClick={loadExample}>
+            <button type="button" className={"btn-ghost " + BTN} onClick={loadExample} disabled={busy}>
               {T.loadExample}
             </button>
           </div>
@@ -548,7 +523,7 @@ export default function FileTypeCheckerTool() {
           <label className="flex flex-col gap-1 text-sm font-medium">
             {T.hexLabel}
             <textarea
-              className="input font-mono"
+              className="input font-mono text-base sm:text-sm"
               dir="ltr"
               rows={5}
               value={hexText}
@@ -559,7 +534,7 @@ export default function FileTypeCheckerTool() {
           <label className="flex flex-col gap-1 text-sm font-medium">
             {T.nameLabel}
             <input
-              className="input"
+              className="input text-base sm:text-sm"
               dir="ltr"
               type="text"
               value={hexName}
@@ -590,7 +565,6 @@ export default function FileTypeCheckerTool() {
           ) : null}
         </section>
       )}
-
       <section ref={resultRef} tabIndex={-1} className="flex flex-col gap-3 outline-none" aria-label={T.resultsTitle}>
         <h2 className="text-lg font-semibold">{T.resultsTitle}</h2>
         {tab === "files" ? (
@@ -641,7 +615,6 @@ export default function FileTypeCheckerTool() {
           <p className="card p-4 text-start text-sm">{T.noHex}</p>
         )}
       </section>
-
       <section className="card flex flex-col gap-2 p-4">
         <h2 className="text-lg font-semibold">{T.limitsTitle}</h2>
         <ul className="ps-5 text-sm list-disc">
@@ -664,7 +637,6 @@ export default function FileTypeCheckerTool() {
           </ul>
         </details>
       </section>
-
       <div
         className="sticky bottom-0 z-10 flex flex-col gap-1 rounded-xl border p-2"
         style={{
@@ -673,12 +645,12 @@ export default function FileTypeCheckerTool() {
           borderColor: "rgba(128,128,128,0.35)",
         }}
       >
-        <div className="text-sm font-semibold">{headline}</div>
+        <div className="break-words text-sm font-semibold">{headline}</div>
         <div className="min-h-5 text-xs" role="status" aria-live="polite">
           {notice !== "" ? notice : saved}
         </div>
         <div className="flex gap-2 overflow-x-auto pb-1">
-          <button type="button" className={"btn-secondary " + BTN} onClick={loadExample}>
+          <button type="button" className={"btn-secondary " + BTN} onClick={loadExample} disabled={busy}>
             {T.loadExample}
           </button>
           <button type="button" className={"btn-primary " + BTN} onClick={onCopyReport}>
@@ -687,12 +659,16 @@ export default function FileTypeCheckerTool() {
           <button type="button" className={"btn-secondary " + BTN} onClick={onDownload}>
             {T.downloadCsv}
           </button>
-          {tab === "files" ? (
-            <button type="button" className={"btn-ghost " + BTN} onClick={onUndo} disabled={!canUndo}>
-              {T.undo}
-            </button>
-          ) : null}
-          <button type="button" className={"btn-ghost " + BTN} onClick={onReset} style={armed ? RED : BORDER}>
+          <button type="button" className={"btn-ghost " + BTN} onClick={onUndo} disabled={busy || prev === null}>
+            {T.undo}
+          </button>
+          <button
+            type="button"
+            className={"btn-ghost " + BTN}
+            onClick={onReset}
+            disabled={busy}
+            style={armed ? RED : BORDER}
+          >
             {armed ? T.tapAgain : T.reset}
           </button>
         </div>

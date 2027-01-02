@@ -53,6 +53,7 @@ export const T = {
     }
     if (code === "noFrom") return "No readable From address was found.";
     if (code === "nameAddr") return "The sender's display name looks like an email address, and it is not the real one (" + arg + "). Scammers use this trick to look like a trusted sender.";
+    if (code === "multiFrom") return "There is more than one From line. Normal mail has only one, so check who really sent this.";
     if (code === "dkimDomain") return "The DKIM signing domain (" + arg + ") is not related to the From domain. This can be normal for mailing services, but look closer.";
     if (code === "returnPath") return "The Return-Path domain (" + arg + ") differs from the From domain. This is normal for mailing services and bulk senders.";
     if (code === "replyTo") return "Reply-To points to a different domain (" + arg + ") than From. Your reply would not go to the sender's own domain.";
@@ -97,7 +98,7 @@ export const T = {
   undo: "Undo",
   reset: "Reset",
   resetArmed: "Tap again to reset",
-  tapAgain: "Tap Reset again within 5 seconds to clear the headers.",
+  tapAgain: "Tap the same button again within 5 seconds to clear the headers.",
   exampleLoaded: "Example loaded. Undo brings your text back.",
   resetDone: "Cleared. Undo brings your text back.",
   undone: "Previous text is back.",
@@ -129,5 +130,7 @@ export const T = {
     "IP addresses are shown as written. No owner or location lookup is done, because that would mean sending them elsewhere.",
     "Only the first 200,000 characters and only the header part (up to the first empty line) are read.",
     "Nothing is uploaded. Only the tab, order and time zone choice are saved in this browser, never your headers.",
+    "Only results from the server named in the top Authentication-Results line are used.",
+    "Related domains are judged by their last two or three parts, which can be wrong for shared hosting domains.",
   ],
 };

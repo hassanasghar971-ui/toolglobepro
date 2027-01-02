@@ -467,6 +467,7 @@ export function decodeShare(raw: string): Decoded {
     form: emptyForm(),
     settings: defaultSettings(),
   };
+  if (!raw || raw.length > MAX_SHARE_CHARS * 9) return bad;
   try {
     const o = JSON.parse(decodeURIComponent(raw)) as Record<string, unknown>;
     if (typeof o !== "object") return bad;

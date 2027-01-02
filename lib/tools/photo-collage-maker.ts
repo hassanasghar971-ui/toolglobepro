@@ -1,4 +1,6 @@
-export const photoCollageMakerTool = {
+// File path: lib/tools/photo-collage-maker.ts (verify exact path in your repo)
+import type { ToolDefinition } from "@/lib/types";
+export const photoCollageMakerTool: ToolDefinition = {
   slug: "photo-collage-maker",
   name: "Photo Collage Maker",
   h1: "Free Photo Collage Maker: Put Several Photos in One Picture",
@@ -21,7 +23,7 @@ export const photoCollageMakerTool = {
     "photo collage on phone",
   ],
   intro:
-    "This free photo collage maker puts several photos into one picture. Add your photos from the gallery, choose a grid layout, and the collage appears at once. Slide and zoom each photo inside its space, set the gap, border, rounded corners and background colour, then save the result as a PNG or JPG. It is Free Forever, needs no sign-up, and your photos never leave your phone, because everything is drawn right here in your browser.",
+    "This free photo collage maker puts several photos into one picture. Add your photos from the gallery, choose a grid layout, and the collage appears at once. Slide and zoom each photo inside its space, set the gap, border, rounded corners and background colour, then save the result as a PNG or JPG. It is free, needs no sign-up, and your photos are not uploaded, because everything is drawn in your browser.",
   howTo: [
     "Tap Add photos and pick up to 12 pictures from your gallery, or tap Load example to see how it works.",
     "Choose a layout. The number on each small icon is how many photos it holds, and photo 1 goes in the first space.",
@@ -33,7 +35,7 @@ export const photoCollageMakerTool = {
     {
       heading: "A layout for every number of photos",
       paragraphs: [
-        "There are ready-made layouts for one photo up to twelve. Two photos can sit side by side or stacked. Three can go in a row, in a column, or as one big photo with two small ones. Four can form a neat 2 by 2 grid, or one big photo above three small ones. Larger sets use 3 by 2, 4 by 2, 3 by 3 and 3 by 4 grids.",
+        "There are ready-made layouts for 1, 2, 3, 4, 5, 6, 8, 9 and 12 photos. Two photos can sit side by side or stacked. Three can go in a row, in a column, or as one big photo with two small ones. Four can form a neat 2 by 2 grid, or one big photo above three small ones. Larger sets use 3 by 2, 4 by 2, 3 by 3 and 3 by 4 grids.",
         "If you add photos before choosing anything, the tool picks a layout that fits how many you added. Once you choose a layout yourself, it stays as you set it.",
       ],
     },
@@ -58,10 +60,11 @@ export const photoCollageMakerTool = {
       ],
     },
     {
-      heading: "What it does not do",
+      heading: "Choosing a layout that crops less",
       paragraphs: [
-        "This is a layout tool, not a full editor. It does not add text, stickers, filters or frames, and you cannot draw your own spaces. While you work, each photo is kept at up to 2000 pixels on its longer side to protect your phone's memory, so a single photo saved at the Big size can look a little soft.",
-        "Some picture types, such as HEIC from certain phones, may not open in Android Chrome. If a photo cannot be read, save it as JPG and try again.",
+        "Match the shape of each space to your photos. For two landscape photos, try Two stacked with the Portrait 4:5 shape. Each space is then close to the 3:2 shape of many camera photos.",
+        "Avoid putting 3:4 upright photos side by side in a Square picture. Each space is about half as wide as it is tall, so roughly a third of each photo's width is hidden. The Wide 16:9 shape keeps much more of them.",
+        "For three landscape screenshots or video frames, try Three in a column with the Tall 9:16 shape.",
       ],
     },
   ],
@@ -104,7 +107,7 @@ export const photoCollageMakerTool = {
     },
   ],
   features: [
-    "Layouts for 1 to 12 photos",
+    "Layouts for up to 12 photos",
     "Square, portrait, tall, wide, photo and A4 page shapes",
     "Zoom, slide and turn each photo",
     "Adjustable gap, border and rounded corners",
@@ -125,7 +128,6 @@ export const photoCollageMakerTool = {
     "image-cropper",
   ],
   datePublished: "2026-12-25",
-  dateModified: "2026-12-25",
+  dateModified: "2027-01-02",
 };
-
 export default photoCollageMakerTool;

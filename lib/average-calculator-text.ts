@@ -147,7 +147,7 @@ export const T = {
         return (
           "Mode: " +
           g(0) +
-          " (each appears " +
+          (g(0).includes(",") ? " (each appears " : " (appears ") +
           g(1) +
           " times, the most of any number)"
         );

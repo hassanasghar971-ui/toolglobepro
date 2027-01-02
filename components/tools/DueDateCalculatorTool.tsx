@@ -1,3 +1,4 @@
+// File path: components/tools/DueDateCalculatorTool.tsx (verify exact path in your repo)
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -14,6 +15,7 @@ import {
   fmtDate,
   icsStamp,
   milestones,
+  parseIso,
   progress,
   toIso,
   weekRows,
@@ -75,7 +77,7 @@ export default function DueDateCalculatorTool() {
   const [dates, setDates] = useState({ lmp: "", conception: "", ivf: "", scan: "" } as Record<string, string>);
   const [cycle, setCycle] = useState("28");
   const [ivfDay, setIvfDay] = useState("5");
-  const [scanW, setScanW] = useState("8");
+  const [scanW, setScanW] = useState("");
   const [scanD, setScanD] = useState("0");
   const [withKey, setWithKey] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -130,6 +132,12 @@ export default function DueDateCalculatorTool() {
   }, []);
 
   useEffect(() => {
+    if (notice === "") return undefined;
+    const id = window.setTimeout(() => setNotice(""), 6000);
+    return () => window.clearTimeout(id);
+  }, [notice]);
+
+  useEffect(() => {
     return () => {
       window.clearTimeout(armTimer.current);
     };
@@ -148,7 +156,9 @@ export default function DueDateCalculatorTool() {
 
   const ok = !view.failed && view.calc.problem === "";
   const problemText = view.calc.problem === "" ? "" : (T.problems[view.calc.problem] ?? "");
-  const warnText = ok && view.live && view.prog.warn !== "" ? (T.warns[view.prog.warn] ?? "") : "";
+  const enteredAhead = ok && view.live && (tab === "lmp" || tab === "scan") && parseIso(dateStr) > today;
+  const warnKey = enteredAhead ? "ahead" : view.prog.warn;
+  const warnText = ok && view.live && warnKey !== "" ? (T.warns[warnKey] ?? "") : "";
   const dueText = ok ? fmtDate(view.calc.due, true) : "";
 
   const rows: { label: string; value: string }[] = [];
@@ -157,7 +167,7 @@ export default function DueDateCalculatorTool() {
     if (view.live) {
       if (view.prog.total < 0) {
         rows.push({ label: T.rowNow, value: T.notStarted });
-      } else {
+      } else if (view.prog.warn !== "longago") {
         rows.push({
           label: T.rowNow,
           value: T.gest(view.prog.weeks, view.prog.days) + " (" + T.weekIn(view.prog.inWeek) + ")",
@@ -184,7 +194,11 @@ export default function DueDateCalculatorTool() {
     .join("\n");
 
   const headline = ok
-    ? T.barDue + dueText + (view.live && view.prog.total >= 0 ? " \u00b7 " + T.gest(view.prog.weeks, view.prog.days) : "")
+    ? T.barDue +
+      dueText +
+      (view.live && view.prog.total >= 0 && view.prog.warn !== "longago"
+        ? " \u00b7 " + T.gest(view.prog.weeks, view.prog.days)
+        : "")
     : T.barPrompt;
 
   const copyText = async (text: string): Promise<void> => {
@@ -253,7 +267,7 @@ export default function DueDateCalculatorTool() {
     pushUndo();
     setDates({ lmp: "", conception: "", ivf: "", scan: "" });
     setCycle("28");
-    setScanW("8");
+    setScanW("");
     setScanD("0");
     setNotice(T.resetDone);
   };
@@ -288,13 +302,12 @@ export default function DueDateCalculatorTool() {
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4 pb-4">
-      <div role="tablist" aria-label={T.tabsLabel} className="flex gap-2 overflow-x-auto pb-1">
+      <div role="group" aria-label={T.tabsLabel} className="flex gap-2 overflow-x-auto pb-1">
         {METHOD_IDS.map((id) => (
           <button
             key={id}
             type="button"
-            role="tab"
-            aria-selected={tab === id}
+            aria-pressed={tab === id}
             className={BTN + " chip border px-3"}
             style={tab === id ? ACTIVE : BORDER}
             onClick={() => {
@@ -324,7 +337,7 @@ export default function DueDateCalculatorTool() {
               id="dd-date"
               type="date"
               dir="ltr"
-              className="input min-h-11 w-full"
+              className="input min-h-11 w-full text-base"
               min={minDate}
               max={maxDate}
               value={dateStr}
@@ -351,7 +364,7 @@ export default function DueDateCalculatorTool() {
               type="text"
               inputMode="numeric"
               dir="ltr"
-              className="input min-h-11 w-full"
+              className="input min-h-11 w-full text-base"
               value={cycle}
               onChange={(e) => setCycle(digits(e.target.value))}
             />
@@ -391,7 +404,8 @@ export default function DueDateCalculatorTool() {
                   type="text"
                   inputMode="numeric"
                   dir="ltr"
-                  className="input min-h-11 w-full"
+                  placeholder="8"
+                  className="input min-h-11 w-full text-base"
                   value={scanW}
                   onChange={(e) => setScanW(digits(e.target.value))}
                 />
@@ -405,7 +419,7 @@ export default function DueDateCalculatorTool() {
                   type="text"
                   inputMode="numeric"
                   dir="ltr"
-                  className="input min-h-11 w-full"
+                  className="input min-h-11 w-full text-base"
                   value={scanD}
                   onChange={(e) => setScanD(digits(e.target.value))}
                 />
@@ -443,6 +457,7 @@ export default function DueDateCalculatorTool() {
               <p className="text-sm">{T.dueLabel}</p>
               <p className="text-xl font-bold">{dueText}</p>
             </div>
+            <p className="text-xs opacity-80">{T.estimateNote}</p>
             {warnText !== "" && (
               <div className="rounded-xl border p-3 text-sm" style={AMBER}>
                 <strong>{T.checkWord}</strong> {warnText}
@@ -522,7 +537,7 @@ export default function DueDateCalculatorTool() {
       </p>
 
       <div className="sticky bottom-0 z-10 flex flex-col gap-1 rounded-xl border p-2" style={BAR}>
-        <p className="truncate text-sm font-semibold">{headline}</p>
+        <p className="break-words text-sm font-semibold">{headline}</p>
         <p className="min-h-5 text-xs" role="status" aria-live="polite">
           {notice}
         </p>

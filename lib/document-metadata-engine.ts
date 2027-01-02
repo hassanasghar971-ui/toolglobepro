@@ -1,3 +1,4 @@
+// File path: lib/document-metadata-engine.ts (verify exact path in your repo)
 /* Document metadata engine. Pure functions, no DOM. Reads and rewrites the ZIP container of Office and OpenDocument files. */
 
 export const MAX_FILES = 25;
@@ -149,6 +150,7 @@ const ODF_FIELDS: FieldSpec[] = [
 
 const OOXML_EXTRA: [string, string[]][] = [
   ["comments", ["word/comments", "xl/comments", "xl/threadedComments/", "ppt/comments/", "ppt/commentAuthors"]],
+  ["revisions", ["xl/revisions/"]],
   ["people", ["word/people.xml", "xl/persons/", "ppt/authors.xml"]],
   ["externalLinks", ["xl/externalLinks/"]],
   ["embedded", ["word/embeddings/", "xl/embeddings/", "ppt/embeddings/"]],
@@ -450,7 +452,10 @@ function collect(doc: Loaded, texts: Record<string, string>, entries: ZipEntry[]
     const thumbs = entries.filter((e) => e.name.indexOf("docProps/thumbnail") === 0).map((e) => e.name);
     if (thumbs.length > 0) out.push({ id: "preview", group: "preview", value: thumbs.join(", ") });
   } else {
-    const names = attrValues(texts[META] ?? "", "meta:user-defined", "meta:name");
+    const meta = texts[META] ?? "";
+    const tpl = attrValues(meta, "meta:template", "xlink:title").concat(attrValues(meta, "meta:template", "xlink:href"));
+    if (tpl.length > 0) out.push({ id: "template", group: "software", value: clip(tpl.join(", "), 140) });
+    const names = attrValues(meta, "meta:user-defined", "meta:name");
     if (names.length > 0) out.push({ id: "custom", group: "custom", value: clip(names.join(", "), 140) });
     const thumbs = entries.filter((e) => e.name.indexOf("Thumbnails/") === 0 && e.name.charAt(e.name.length - 1) !== "/").map((e) => e.name);
     if (thumbs.length > 0) out.push({ id: "preview", group: "preview", value: thumbs.join(", ") });
@@ -502,6 +507,15 @@ async function findExtras(b: Uint8Array, doc: Loaded): Promise<{ list: Extra[]; 
     const n = countPrefix(["Pictures/"]);
     if (n > 0) list.push({ code: "media", count: n });
     signed = names.indexOf("META-INF/documentsignatures.xml") >= 0;
+    try {
+      const xml = await readXml(b, doc.entries, "content.xml");
+      const comments = (xml.match(/<office:annotation[\s>]/g) ?? []).length;
+      const tracked = (xml.match(/<(?:text:changed-region|table:cell-content-change|table:insertion|table:deletion|table:movement)[\s>]/g) ?? []).length;
+      if (comments > 0) list.push({ code: "comments", count: comments });
+      if (tracked > 0) list.push({ code: "tracked", count: tracked });
+    } catch {
+      /* only an extra hint */
+    }
   }
   return { list, signed };
 }
@@ -652,6 +666,11 @@ export async function cleanFile(b: Uint8Array, opts: Options): Promise<CleanResu
       if (rels !== rels0) changed[RELS] = rels;
       if (ct !== ct0) changed[CTYPES] = ct;
     } else {
+      if (on("software")) {
+        const cur = changed[META] ?? texts[META] ?? "";
+        const next = removeTag(cur, "meta:template");
+        if (next !== cur) changed[META] = next;
+      }
       if (on("custom")) {
         const cur = changed[META] ?? texts[META] ?? "";
         if (cur !== "") {
@@ -739,7 +758,7 @@ export function exampleFiles(): { name: string; bytes: Uint8Array }[] {
       '<Relationships xmlns="' + NS_PKG + 'relationships">' +
         '<Relationship Id="rId1" Type="' + NS_REL + 'officeDocument" Target="word/document.xml"/>' +
         '<Relationship Id="rId2" Type="' + NS_PKG + 'relationships/metadata/core-properties" Target="docProps/core.xml"/>' +
-        '<Relationship Id="rId3" Type="' + NS_PKG + 'relationships/extended-properties" Target="docProps/app.xml"/>' +
+        '<Relationship Id="rId3" Type="' + NS_REL + 'extended-properties" Target="docProps/app.xml"/>' +
         '<Relationship Id="rId4" Type="' + NS_PKG + 'relationships/custom-properties" Target="docProps/custom.xml"/>' +
         '<Relationship Id="rId5" Type="' + NS_PKG + 'relationships/metadata/thumbnail" Target="docProps/thumbnail.jpeg"/>' +
         "</Relationships>"
@@ -765,12 +784,12 @@ export function exampleFiles(): { name: string; bytes: Uint8Array }[] {
     ),
     text(
       APP,
-      '<Properties xmlns="' + CT_PREFIX.replace("application/vnd.openxmlformats-officedocument.", "") + '">' +
+      '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">' +
         "<Template>Normal.dotm</Template><TotalTime>312</TotalTime><Application>Microsoft Office Word</Application><Company>Northwind Traders</Company><Manager>Priya Shah</Manager><AppVersion>16.0000</AppVersion></Properties>"
     ),
     text(
       CUSTOM,
-      "<Properties>" +
+      '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">' +
         '<property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" pid="2" name="Department"><vt:lpwstr>HR</vt:lpwstr></property>' +
         '<property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" pid="3" name="ProjectCode"><vt:lpwstr>ORCHID-17</vt:lpwstr></property></Properties>'
     ),
